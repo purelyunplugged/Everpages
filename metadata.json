@@ -1,0 +1,6 @@
+{
+  "name": "Everpages",
+  "description": "A little place for all the pieces of your life — a digital scrapbook, photo album, memory journal, and private diary.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

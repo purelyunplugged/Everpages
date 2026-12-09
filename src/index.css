@@ -1,0 +1,750 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Official Everpages Five-Color Palette (Exact HEX values preserved) */
+    --crimson-violet: #5B0435;
+    --terracotta-clay: #A4524C;
+    --sandy-brown: #EDA062;
+    --sandy-clay: #E0AE7F;
+    --chocolate-plum: #633F34;
+
+    /* Tinted Paper & High-Readability Variations derived strictly from the Official Palette */
+    --paper-ivory: #FBF4EC;
+    --paper-warm: #F7ECDF;
+    --paper-parchment: #F3E2CE;
+    --paper-clay-light: #EBD2B7;
+    --paper-clay-soft: #E5BA93;
+    --plum-deep: #3D211B;
+
+    /* Semantic Application UI Tokens */
+    --ep-ui-bg: #F5E8D8;
+    --ep-ui-surface: var(--paper-ivory);
+    --ep-ui-surface-alt: var(--paper-parchment);
+    --ep-ui-nav: #EEDCC5;
+    --ep-ui-nav-active: var(--crimson-violet);
+    --ep-ui-primary: var(--crimson-violet);
+    --ep-ui-secondary: var(--terracotta-clay);
+    --ep-ui-highlight: var(--sandy-brown);
+    --ep-ui-ink: var(--chocolate-plum);
+    --ep-ui-ink-strong: var(--crimson-violet);
+    --ep-ui-border: rgba(99, 63, 52, 0.2);
+
+    /* Alias variables mapped cleanly */
+    --ep-cream: var(--paper-parchment);
+    --ep-pink: #EBD0C9;
+    --ep-sage: var(--paper-clay-light);
+    --ep-brown: var(--chocolate-plum);
+    --ep-ink: var(--chocolate-plum);
+    --ep-lavender: #E8D5DF;
+    --ep-butter: #F6DFC2;
+    --ep-paper: var(--paper-ivory);
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--ep-ui-bg);
+    color: var(--ep-ui-ink);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+.font-serif-display {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.font-editorial {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-handwritten {
+  font-family: 'Caveat', cursive;
+}
+
+.font-typewriter {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+}
+
+.font-sans-ui {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Lightweight inline SVG micro-fiber paper texture overlay */
+.paper-fiber-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+}
+
+/* Warm Atelier Desk / Library Surface */
+.bg-linen-grain {
+  background-color: #EFE0CD;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23f)' opacity='0.045'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 18% 8%, rgba(251, 244, 236, 0.72), transparent 52%),
+    radial-gradient(ellipse at 85% 92%, rgba(224, 174, 127, 0.32), transparent 56%),
+    repeating-linear-gradient(90deg, rgba(99, 63, 52, 0.022) 0px, rgba(99, 63, 52, 0.022) 1px, transparent 1px, transparent 5px),
+    repeating-linear-gradient(0deg, rgba(99, 63, 52, 0.018) 0px, rgba(99, 63, 52, 0.018) 1px, transparent 1px, transparent 5px);
+}
+
+/* Rich Oak & Linen Scrapbook Desk Surface (for Editor stage) */
+.bg-studio-desk {
+  background-color: #DFC0A0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23d)' opacity='0.055'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 42%, rgba(251, 244, 236, 0.42), rgba(99, 63, 52, 0.14) 85%),
+    repeating-linear-gradient(92deg, rgba(99, 63, 52, 0.03) 0px, rgba(99, 63, 52, 0.03) 2px, transparent 2px, transparent 18px);
+}
+
+/* Antique Wooden Shelf / Drawer Surface */
+.bg-walnut-grain {
+  background-color: #633F34;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(251, 244, 236, 0.03) 0px, rgba(251, 244, 236, 0.03) 2px, transparent 2px, transparent 11px),
+    linear-gradient(180deg, #744A3D 0%, #633F34 45%, #4A2C23 100%);
+}
+
+/* ================================
+   EXTRAORDINARY PAPER LIBRARY (22 Distinct Materials)
+   ================================ */
+
+/* 1. Vintage Cream Stationery */
+.paper-cream {
+  background-color: #FBF4EC;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(224, 174, 127, 0.16) 100%);
+}
+
+/* 2. Warm Handmade Parchment */
+.paper-parchment {
+  background-color: #F3E2CE;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23p)' opacity='0.065'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 18% 18%, rgba(251, 244, 236, 0.55), transparent 52%),
+    radial-gradient(circle at 84% 86%, rgba(164, 82, 76, 0.12), transparent 54%),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(99, 63, 52, 0.12) 100%);
+}
+
+/* 3. Crisp Cotton Archival Paper */
+.paper-plain {
+  background-color: #FFFDF9;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23c)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+/* 4. Cold-Press Cotton Heavy Cardstock */
+.paper-cotton {
+  background-color: #FAF1E6;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='ct'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23ct)' opacity='0.06'/%3E%3C/svg%3E"),
+    inset 0 0 0 1px rgba(99, 63, 52, 0.08);
+  box-shadow: inset 0 0 28px rgba(224, 174, 127, 0.18);
+}
+
+/* 5. Old Notebook Ruled Paper */
+.paper-lined {
+  background-color: #FCF6EE;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='ln'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23ln)' opacity='0.035'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, transparent 58px, rgba(164, 82, 76, 0.42) 58px, rgba(164, 82, 76, 0.42) 59.5px, transparent 59.5px, transparent 63px, rgba(164, 82, 76, 0.22) 63px, rgba(164, 82, 76, 0.22) 64px, transparent 64px),
+    repeating-linear-gradient(transparent, transparent 31px, rgba(99, 63, 52, 0.14) 31px, rgba(99, 63, 52, 0.14) 32px);
+}
+
+/* 6. Drafting Grid Ledger Paper */
+.paper-grid {
+  background-color: #FAF1E6;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.035'/%3E%3C/svg%3E"),
+    linear-gradient(to right, rgba(99, 63, 52, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 63, 52, 0.11) 1px, transparent 1px),
+    linear-gradient(to right, rgba(164, 82, 76, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(164, 82, 76, 0.08) 1px, transparent 1px);
+  background-size: 160px 160px, 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+}
+
+/* 7. Antique Letter Stationery (ruled + warm engraved perimeter border) */
+.paper-letter {
+  background-color: #FBF4EC;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='lt'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23lt)' opacity='0.045'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 0%, rgba(237, 160, 98, 0.09), transparent 55%);
+  box-shadow:
+    inset 0 0 0 18px #FBF4EC,
+    inset 0 0 0 19px rgba(91, 4, 53, 0.18),
+    inset 0 0 0 22px #FBF4EC,
+    inset 0 0 0 23px rgba(164, 82, 76, 0.15);
+}
+
+/* 8. Vintage Aged Paper */
+.paper-vintage {
+  background-color: #EBD2B7;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23v)' opacity='0.075'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 20% 20%, rgba(164, 82, 76, 0.11), transparent 55%),
+    radial-gradient(circle at 85% 80%, rgba(99, 63, 52, 0.15), transparent 50%),
+    linear-gradient(135deg, rgba(251, 244, 236, 0.18), transparent 45%, rgba(91, 4, 53, 0.06) 100%);
+}
+
+/* 9. Textured Terracotta Paper */
+.paper-terracotta {
+  background-color: #DFB5A4;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='tr'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23tr)' opacity='0.085'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 75% 20%, rgba(251, 244, 236, 0.25), transparent 50%),
+    radial-gradient(circle at 20% 85%, rgba(164, 82, 76, 0.18), transparent 55%);
+}
+
+/* 10. Faded Burgundy Velvet Paper */
+.paper-burgundy {
+  background-color: #6B1F43;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='bg'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23bg)' opacity='0.08'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 30% 20%, rgba(237, 160, 98, 0.14), transparent 58%),
+    radial-gradient(ellipse at 80% 85%, rgba(45, 4, 26, 0.35), transparent 60%);
+  color: #FBF4EC;
+}
+
+/* 11. Clay Blush Paper (legacy 'pink' ID harmonized to palette) */
+.paper-pink {
+  background-color: #F4DCD7;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='pk'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23pk)' opacity='0.05'/%3E%3C/svg%3E"),
+    radial-gradient(rgba(164, 82, 76, 0.1) 1px, transparent 0);
+  background-size: 160px 160px, 22px 22px;
+}
+
+/* 12. Watercolor Wash Paper */
+.paper-watercolor {
+  background-color: #FAF2E8;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='wc'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23wc)' opacity='0.065'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 18% 22%, rgba(237, 160, 98, 0.22), transparent 55%),
+    radial-gradient(ellipse at 82% 35%, rgba(164, 82, 76, 0.14), transparent 48%),
+    radial-gradient(ellipse at 45% 88%, rgba(224, 174, 127, 0.24), transparent 52%);
+}
+
+/* 13. Woven Linen Paper */
+.paper-linen {
+  background-color: #F4E6D6;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(99, 63, 52, 0.045) 0px, rgba(99, 63, 52, 0.045) 1px, transparent 1px, transparent 4px),
+    repeating-linear-gradient(0deg, rgba(99, 63, 52, 0.045) 0px, rgba(99, 63, 52, 0.045) 1px, transparent 1px, transparent 4px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='lnn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23lnn)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+/* 14. Recycled Flecked Kraft Paper */
+.paper-recycled {
+  background-color: #E7CEB1;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='rc'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23rc)' opacity='0.08'/%3E%3Ccircle cx='28' cy='42' r='1.1' fill='%23633F34' opacity='0.28'/%3E%3Ccircle cx='112' cy='24' r='0.9' fill='%23A4524C' opacity='0.25'/%3E%3Cpath d='M65 88 L71 85' stroke='%23633F34' stroke-width='0.9' opacity='0.26'/%3E%3Cpath d='M134 118 L129 124' stroke='%235B0435' stroke-width='0.8' opacity='0.2'/%3E%3Ccircle cx='44' cy='135' r='1' fill='%23633F34' opacity='0.22'/%3E%3C/svg%3E");
+}
+
+/* 15. Pressed Botanical Paper */
+.paper-botanical {
+  background-color: #F7EBDC;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='bt'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23bt)' opacity='0.05'/%3E%3Cg opacity='0.18' fill='none' stroke='%23633F34' stroke-width='1'%3E%3Cpath d='M26 52 Q36 32 54 26'/%3E%3Cellipse cx='35' cy='38' rx='6' ry='2.5' transform='rotate(-38 35 38)' fill='%23A4524C' opacity='0.45'/%3E%3Cellipse cx='44' cy='31' rx='5' ry='2.2' transform='rotate(-22 44 31)' fill='%23EDA062' opacity='0.5'/%3E%3Cpath d='M132 145 Q140 124 128 106'/%3E%3Cellipse cx='134' cy='125' rx='5.5' ry='2.2' transform='rotate(28 134 125)' fill='%23633F34' opacity='0.35'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* 16. Subtle Floral Paper */
+.paper-floral {
+  background-color: #FAF0E4;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg opacity='0.24'%3E%3Ccircle cx='22' cy='24' r='3.5' fill='%23A4524C'/%3E%3Ccircle cx='18' cy='21' r='2.5' fill='%23EDA062'/%3E%3Ccircle cx='26' cy='21' r='2.5' fill='%23EDA062'/%3E%3Ccircle cx='22' cy='28' r='2.5' fill='%23E0AE7F'/%3E%3Ccircle cx='68' cy='68' r='3' fill='%235B0435'/%3E%3Ccircle cx='64' cy='65' r='2.3' fill='%23A4524C'/%3E%3Ccircle cx='72' cy='65' r='2.3' fill='%23A4524C'/%3E%3Cpath d='M68 71 Q72 80 78 82' stroke='%23633F34' fill='none' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+}
+
+/* 17. Vintage Newspaper Broadsheet */
+.paper-newspaper {
+  background-color: #EDE1D0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='np'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23np)' opacity='0.07'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, transparent 32.5%, rgba(99, 63, 52, 0.14) 32.5%, rgba(99, 63, 52, 0.14) 32.7%, transparent 32.7%, transparent 66%, rgba(99, 63, 52, 0.14) 66%, rgba(99, 63, 52, 0.14) 66.2%, transparent 66.2%),
+    repeating-linear-gradient(0deg, rgba(99, 63, 52, 0.055) 0px, rgba(99, 63, 52, 0.055) 1px, transparent 1px, transparent 10px);
+}
+
+/* 18. Antiquarian Old Book Page */
+.paper-bookpage {
+  background-color: #EFE1CA;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='bp'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23bp)' opacity='0.065'/%3E%3Crect x='26' y='26' width='168' height='168' fill='none' stroke='%23633F34' stroke-opacity='0.14' stroke-width='1'/%3E%3Cpath d='M36 46 H184 M36 58 H172 M36 70 H184 M36 82 H164 M36 94 H184 M36 106 H178 M36 118 H184 M36 130 H156 M36 142 H184 M36 154 H174 M36 166 H168 M36 178 H142' stroke='%23633F34' stroke-opacity='0.1' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(99, 63, 52, 0.14) 100%);
+}
+
+/* 19. Faintly Tea-Stained Paper */
+.paper-stained {
+  background-color: #EED9BE;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='st'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23st)' opacity='0.08'/%3E%3Ccircle cx='145' cy='48' r='26' fill='none' stroke='%23A4524C' stroke-opacity='0.12' stroke-width='2.5'/%3E%3Ccircle cx='145' cy='48' r='24' fill='none' stroke='%23633F34' stroke-opacity='0.08' stroke-width='1'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 25% 75%, rgba(164, 82, 76, 0.14), transparent 45%),
+    radial-gradient(circle at 78% 18%, rgba(99, 63, 52, 0.12), transparent 38%),
+    radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(99, 63, 52, 0.18) 100%);
+}
+
+/* 20. Handmade Deckle-Edge Paper (and legacy 'handmade' compatibility) */
+.paper-handmade,
+.paper-deckle {
+  background-color: #EED4B8;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='hd'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23hd)' opacity='0.085'/%3E%3C/svg%3E"),
+    linear-gradient(125deg, rgba(99, 63, 52, 0.04) 25%, transparent 25%),
+    radial-gradient(ellipse at 50% 50%, rgba(251, 244, 236, 0.25), rgba(99, 63, 52, 0.12) 100%);
+  box-shadow:
+    inset 0 0 0 10px rgba(251, 244, 236, 0.25),
+    inset 0 0 24px rgba(99, 63, 52, 0.14);
+}
+
+/* 21. Dark Plum Nocturne Album Paper */
+.paper-dark {
+  background-color: #361A1E;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='dk'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23dk)' opacity='0.07'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 30% 25%, rgba(237, 160, 98, 0.08), transparent 60%);
+  color: #FBF4EC;
+}
+
+/* 22. Translucent Tracing Vellum */
+.paper-transparent {
+  background-color: rgba(251, 244, 236, 0.62);
+  backdrop-filter: blur(4px);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='trp'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23trp)' opacity='0.04'/%3E%3C/svg%3E"),
+    linear-gradient(45deg, rgba(99, 63, 52, 0.045) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(99, 63, 52, 0.045) 25%, transparent 25%);
+  background-size: 140px 140px, 24px 24px, 24px 24px;
+}
+
+/* ================================
+   INDEPENDENT LAYERED TEXTURES (color-agnostic overlays controlled by opacity)
+   ================================ */
+
+.paper-texture-plain {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='tp'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23tp)' opacity='0.06'/%3E%3C/svg%3E");
+}
+
+.paper-texture-cream,
+.paper-texture-cotton {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='tc'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23tc)' opacity='0.085'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(60, 42, 32, 0.14) 100%);
+}
+
+.paper-texture-handmade,
+.paper-texture-deckle {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='thd'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.58' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23thd)' opacity='0.14'/%3E%3C/svg%3E"),
+    linear-gradient(125deg, rgba(60, 42, 32, 0.06) 25%, transparent 25%),
+    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.18), rgba(60, 42, 32, 0.16) 100%);
+  box-shadow:
+    inset 0 0 0 10px rgba(255, 255, 255, 0.16),
+    inset 0 0 26px rgba(40, 26, 20, 0.18);
+}
+
+.paper-texture-linen {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(60, 42, 32, 0.08) 0px, rgba(60, 42, 32, 0.08) 1px, transparent 1px, transparent 4px),
+    repeating-linear-gradient(0deg, rgba(60, 42, 32, 0.08) 0px, rgba(60, 42, 32, 0.08) 1px, transparent 1px, transparent 4px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='tlnn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23tlnn)' opacity='0.065'/%3E%3C/svg%3E");
+}
+
+.paper-texture-watercolor {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='twc'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.52' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23twc)' opacity='0.11'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 18% 22%, rgba(255, 255, 255, 0.34), transparent 55%),
+    radial-gradient(ellipse at 82% 35%, rgba(45, 35, 32, 0.14), transparent 48%),
+    radial-gradient(ellipse at 45% 88%, rgba(255, 255, 255, 0.24), transparent 52%);
+}
+
+.paper-texture-parchment,
+.paper-texture-vintage,
+.paper-texture-terracotta,
+.paper-texture-stained {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='tpr'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23tpr)' opacity='0.12'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.28), transparent 52%),
+    radial-gradient(circle at 84% 86%, rgba(48, 30, 22, 0.18), transparent 54%),
+    radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(48, 30, 22, 0.18) 100%);
+}
+
+.paper-texture-recycled {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='trc'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23trc)' opacity='0.11'/%3E%3Ccircle cx='28' cy='42' r='1.2' fill='%2330221C' opacity='0.34'/%3E%3Ccircle cx='112' cy='24' r='1' fill='%2350352C' opacity='0.3'/%3E%3Cpath d='M65 88 L71 85' stroke='%2330221C' stroke-width='1' opacity='0.32'/%3E%3Cpath d='M134 118 L129 124' stroke='%2330221C' stroke-width='0.9' opacity='0.28'/%3E%3Ccircle cx='44' cy='135' r='1.1' fill='%2330221C' opacity='0.26'/%3E%3C/svg%3E");
+}
+
+.paper-texture-lined {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='tln'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23tln)' opacity='0.055'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, transparent 58px, rgba(164, 82, 76, 0.45) 58px, rgba(164, 82, 76, 0.45) 59.5px, transparent 59.5px, transparent 63px, rgba(164, 82, 76, 0.25) 63px, rgba(164, 82, 76, 0.25) 64px, transparent 64px),
+    repeating-linear-gradient(transparent, transparent 31px, rgba(80, 65, 58, 0.2) 31px, rgba(80, 65, 58, 0.2) 32px);
+}
+
+.paper-texture-grid {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='tgd'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23tgd)' opacity='0.05'/%3E%3C/svg%3E"),
+    linear-gradient(to right, rgba(80, 65, 58, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(80, 65, 58, 0.16) 1px, transparent 1px),
+    linear-gradient(to right, rgba(80, 65, 58, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(80, 65, 58, 0.1) 1px, transparent 1px);
+  background-size: 160px 160px, 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+}
+
+.paper-texture-floral {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg opacity='0.28'%3E%3Ccircle cx='22' cy='24' r='3.5' fill='%23A4524C'/%3E%3Ccircle cx='18' cy='21' r='2.5' fill='%23FFFFFF' fill-opacity='0.75'/%3E%3Ccircle cx='26' cy='21' r='2.5' fill='%23FFFFFF' fill-opacity='0.75'/%3E%3Ccircle cx='22' cy='28' r='2.5' fill='%23E0AE7F'/%3E%3Ccircle cx='68' cy='68' r='3' fill='%235B0435'/%3E%3Ccircle cx='64' cy='65' r='2.3' fill='%23FFFFFF' fill-opacity='0.7'/%3E%3Ccircle cx='72' cy='65' r='2.3' fill='%23FFFFFF' fill-opacity='0.7'/%3E%3Cpath d='M68 71 Q72 80 78 82' stroke='%234A3C35' fill='none' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+}
+
+.paper-texture-botanical {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='tbt'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23tbt)' opacity='0.075'/%3E%3Cg opacity='0.26' fill='none' stroke='%23484F3C' stroke-width='1.1'%3E%3Cpath d='M26 52 Q36 32 54 26'/%3E%3Cellipse cx='35' cy='38' rx='6' ry='2.5' transform='rotate(-38 35 38)' fill='%236B845E' opacity='0.5'/%3E%3Cellipse cx='44' cy='31' rx='5' ry='2.2' transform='rotate(-22 44 31)' fill='%238EA37D' opacity='0.55'/%3E%3Cpath d='M132 145 Q140 124 128 106'/%3E%3Cellipse cx='134' cy='125' rx='5.5' ry='2.2' transform='rotate(28 134 125)' fill='%236B845E' opacity='0.45'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.paper-texture-letter {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='tlt'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23tlt)' opacity='0.065'/%3E%3C/svg%3E");
+  box-shadow:
+    inset 0 0 0 18px transparent,
+    inset 0 0 0 19px rgba(80, 65, 58, 0.28),
+    inset 0 0 0 23px transparent,
+    inset 0 0 0 24px rgba(80, 65, 58, 0.18);
+}
+
+.paper-texture-newspaper {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='tnp'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23tnp)' opacity='0.095'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, transparent 32.5%, rgba(60, 42, 32, 0.16) 32.5%, rgba(60, 42, 32, 0.16) 32.7%, transparent 32.7%, transparent 66%, rgba(60, 42, 32, 0.16) 66%, rgba(60, 42, 32, 0.16) 66.2%, transparent 66.2%),
+    repeating-linear-gradient(0deg, rgba(60, 42, 32, 0.08) 0px, rgba(60, 42, 32, 0.08) 1px, transparent 1px, transparent 10px);
+}
+
+.paper-texture-bookpage {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='tbp'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23tbp)' opacity='0.085'/%3E%3Crect x='26' y='26' width='168' height='168' fill='none' stroke='%2350413A' stroke-opacity='0.16' stroke-width='1'/%3E%3Cpath d='M36 46 H184 M36 58 H172 M36 70 H184 M36 82 H164 M36 94 H184 M36 106 H178 M36 118 H184 M36 130 H156 M36 142 H184 M36 154 H174 M36 166 H168 M36 178 H142' stroke='%2350413A' stroke-opacity='0.12' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(60, 42, 32, 0.15) 100%);
+}
+
+.paper-texture-pink {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='tpk'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23tpk)' opacity='0.07'/%3E%3C/svg%3E"),
+    radial-gradient(rgba(80, 65, 58, 0.14) 1px, transparent 0);
+  background-size: 160px 160px, 22px 22px;
+}
+
+.paper-texture-burgundy,
+.paper-texture-dark {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='tdk'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23tdk)' opacity='0.12'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 30% 25%, rgba(255, 255, 255, 0.1), transparent 58%),
+    radial-gradient(ellipse at 80% 85%, rgba(0, 0, 0, 0.25), transparent 60%);
+}
+
+.paper-texture-transparent {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='ttrp'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23ttrp)' opacity='0.06'/%3E%3C/svg%3E"),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.22) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.22) 25%, transparent 25%);
+  background-size: 140px 140px, 24px 24px, 24px 24px;
+}
+
+/* ================================
+   PHYSICAL OBJECT TREATMENTS
+   ================================ */
+
+/* Torn photo & handmade deckle paper edge */
+.torn-edge-photo {
+  clip-path: polygon(
+    0% 1.8%, 4% 0%, 9% 1.6%, 14% 0.2%, 19% 1.8%, 25% 0%, 30% 1.7%, 36% 0.1%, 41% 1.8%, 47% 0%, 53% 1.6%, 58% 0.2%, 64% 1.8%, 70% 0%, 76% 1.7%, 82% 0.2%, 88% 1.8%, 94% 0%, 100% 1.8%,
+    98.2% 8%, 100% 14%, 98.4% 20%, 100% 27%, 98.2% 34%, 100% 41%, 98.4% 48%, 100% 55%, 98.2% 62%, 100% 69%, 98.4% 76%, 100% 83%, 98.2% 90%, 100% 97%,
+    95% 100%, 89% 98.2%, 83% 100%, 77% 98.3%, 71% 100%, 65% 98.2%, 59% 100%, 53% 98.3%, 47% 100%, 41% 98.2%, 35% 100%, 29% 98.3%, 23% 100%, 17% 98.2%, 11% 100%, 5% 98.3%, 0% 100%,
+    1.8% 93%, 0% 86%, 1.7% 79%, 0% 72%, 1.8% 65%, 0% 58%, 1.7% 51%, 0% 44%, 1.8% 37%, 0% 30%, 1.7% 23%, 0% 16%, 1.8% 9%
+  );
+}
+
+/* Realistic serrated / torn washi tape ends + translucent rice paper fiber */
+.washi-edge {
+  clip-path: polygon(
+    1.8% 0%, 98.2% 0%, 100% 11%, 97.4% 24%, 100% 39%, 97.6% 53%, 100% 68%, 97.8% 84%, 99.6% 100%,
+    1.6% 100%, 0% 85%, 2.4% 70%, 0% 54%, 2.2% 38%, 0% 23%, 2.5% 9%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(99, 63, 52, 0.14),
+    0 2px 5px rgba(99, 63, 52, 0.16);
+}
+
+/* Die-cut sticker border & subtle vinyl elevation */
+.diecut-sticker {
+  filter:
+    drop-shadow(0 0 1.4px rgba(251, 244, 236, 0.98))
+    drop-shadow(0 0 1px rgba(251, 244, 236, 0.95))
+    drop-shadow(0 4px 7px rgba(99, 63, 52, 0.22));
+}
+
+/* Tactile book cover binding depth + stacked right paper edge */
+.book-cover-shadow {
+  box-shadow:
+    inset 6px 0 12px rgba(251, 244, 236, 0.22),
+    inset -3px 0 8px rgba(45, 22, 18, 0.28),
+    3px 0 0 #FBF4EC,
+    4px 0 0 rgba(99, 63, 52, 0.22),
+    6px 0 0 #F3E2CE,
+    7px 0 0 rgba(99, 63, 52, 0.18),
+    0 18px 34px -10px rgba(91, 4, 53, 0.26),
+    0 6px 12px -3px rgba(99, 63, 52, 0.2);
+}
+
+/* Physical open paper stack beneath the editor sheet */
+.paper-sheet-shadow {
+  box-shadow:
+    3px 3px 0 #F7ECDF,
+    4px 4px 0 rgba(99, 63, 52, 0.22),
+    7px 7px 0 #EEDBC6,
+    8px 8px 0 rgba(99, 63, 52, 0.16),
+    0 18px 42px -8px rgba(99, 63, 52, 0.3),
+    0 32px 64px -16px rgba(91, 4, 53, 0.16);
+}
+
+/* Subtle glossy photographic finish sheen */
+.photo-gloss-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    128deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.04) 28%,
+    transparent 48%,
+    rgba(99, 63, 52, 0.06) 100%
+  );
+  pointer-events: none;
+}
+
+/* Embossed stationery card */
+.stationery-card {
+  background-color: #FBF4EC;
+  border: 1px solid rgba(99, 63, 52, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 10px 26px -10px rgba(99, 63, 52, 0.18),
+    0 2px 6px -2px rgba(91, 4, 53, 0.08);
+}
+
+/* Print / PDF Export Mode */
+@media print {
+  body {
+    background: white !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-page-break {
+    page-break-after: always;
+    break-after: page;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(99, 63, 52, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(91, 4, 53, 0.45);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes epFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes epPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes epFlutter {
+  0%, 100% { transform: rotate(-2deg) scale(1); }
+  50% { transform: rotate(3deg) scale(1.04); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-ep-float {
+    animation: epFloat 3.6s ease-in-out infinite;
+  }
+  .animate-ep-pulse {
+    animation: epPulse 2.8s ease-in-out infinite;
+  }
+  .animate-ep-flutter {
+    animation: epFlutter 3.2s ease-in-out infinite;
+  }
+  .animate-vinyl-spin {
+    animation: vinylSpin 3.6s linear infinite;
+  }
+}
+
+@keyframes vinylSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.turntable-walnut {
+  background-color: #543228;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 232, 208, 0.025) 0px,
+      rgba(255, 232, 208, 0.025) 2px,
+      transparent 2px,
+      transparent 9px
+    ),
+    radial-gradient(ellipse at 25% 15%, rgba(237, 160, 98, 0.14), transparent 55%),
+    linear-gradient(155deg, #633F34 0%, #4A2B23 55%, #3B1E19 100%);
+}
+
+/* ================================
+   THE READING ROOM — WALL & WOODEN BOOKSHELVES
+   ================================ */
+.reading-room-wall {
+  background-color: #EFE0CC;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(237, 160, 98, 0.22), transparent 55%),
+    radial-gradient(ellipse at 12% 35%, rgba(251, 244, 236, 0.45), transparent 48%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(99, 63, 52, 0.025) 0px,
+      rgba(99, 63, 52, 0.025) 1px,
+      transparent 1px,
+      transparent 44px
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='rw'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23rw)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+.shelf-plank-walnut {
+  background-color: #633F34;
+  background-image:
+    linear-gradient(180deg, rgba(251, 244, 236, 0.22) 0px, rgba(251, 244, 236, 0.06) 3px, transparent 5px),
+    repeating-linear-gradient(
+      90deg,
+      rgba(251, 244, 236, 0.03) 0px,
+      rgba(251, 244, 236, 0.03) 3px,
+      transparent 3px,
+      transparent 14px
+    ),
+    linear-gradient(180deg, #7A4F41 0%, #633F34 48%, #472921 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 230, 0.28),
+    inset 0 -3px 6px rgba(34, 16, 12, 0.45),
+    0 12px 22px -6px rgba(45, 22, 16, 0.45),
+    0 4px 8px -2px rgba(45, 22, 16, 0.28);
+}
+
+.shelf-plank-oak {
+  background-color: #9C7152;
+  background-image:
+    linear-gradient(180deg, rgba(251, 244, 236, 0.28) 0px, rgba(251, 244, 236, 0.08) 3px, transparent 5px),
+    repeating-linear-gradient(
+      90deg,
+      rgba(99, 63, 52, 0.045) 0px,
+      rgba(99, 63, 52, 0.045) 2px,
+      transparent 2px,
+      transparent 16px
+    ),
+    linear-gradient(180deg, #B58765 0%, #966B4C 52%, #754E36 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 236, 0.35),
+    inset 0 -3px 6px rgba(61, 33, 27, 0.35),
+    0 12px 22px -6px rgba(61, 33, 27, 0.36),
+    0 4px 8px -2px rgba(61, 33, 27, 0.22);
+}
+
+.shelf-plank-boutique {
+  background-color: #7E483C;
+  background-image:
+    linear-gradient(180deg, rgba(251, 244, 236, 0.24) 0px, rgba(251, 244, 236, 0.06) 3px, transparent 5px),
+    repeating-linear-gradient(
+      90deg,
+      rgba(251, 244, 236, 0.03) 0px,
+      rgba(251, 244, 236, 0.03) 2px,
+      transparent 2px,
+      transparent 12px
+    ),
+    linear-gradient(180deg, #955648 0%, #784237 50%, #582E26 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 230, 0.28),
+    inset 0 -3px 6px rgba(45, 20, 16, 0.4),
+    0 12px 22px -6px rgba(55, 24, 18, 0.4),
+    0 4px 8px -2px rgba(55, 24, 18, 0.24);
+}
+
+.shelf-alcove-shadow {
+  background: linear-gradient(
+    180deg,
+    rgba(61, 33, 27, 0.22) 0%,
+    rgba(61, 33, 27, 0.04) 24%,
+    transparent 55%,
+    rgba(61, 33, 27, 0.14) 100%
+  );
+}
+
+/* Spine materials */
+.spine-material-linen {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0px, rgba(255, 255, 255, 0.05) 1px, transparent 1px, transparent 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0px, rgba(0, 0, 0, 0.06) 1px, transparent 1px, transparent 3px);
+}
+
+.spine-material-cloth {
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.035) 0px, rgba(255, 255, 255, 0.035) 1px, transparent 1px, transparent 4px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.045) 0px, rgba(0, 0, 0, 0.045) 1px, transparent 1px, transparent 4px);
+}
+
+.spine-material-leather {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.35' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23l)' opacity='0.11'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0%, transparent 18%, transparent 78%, rgba(0, 0, 0, 0.28) 100%);
+}
+
+.spine-material-embossed {
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.06) 1px, transparent 1.5px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, transparent 20%, transparent 80%, rgba(0, 0, 0, 0.22) 100%);
+  background-size: 6px 6px, 100% 100%;
+}
+
+.spine-material-buckram {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 2px);
+}
+
+.spine-material-matte {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23m)' opacity='0.055'/%3E%3C/svg%3E");
+}
+
+/* Library checkout card lines */
+.library-card-lines {
+  background-color: #FCF7ED;
+  background-image:
+    linear-gradient(90deg, transparent 48px, rgba(164, 82, 76, 0.45) 48px, rgba(164, 82, 76, 0.45) 49.5px, transparent 49.5px),
+    repeating-linear-gradient(transparent, transparent 27px, rgba(93, 122, 148, 0.28) 27px, rgba(93, 122, 148, 0.28) 28px);
+}
+

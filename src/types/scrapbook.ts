@@ -1,0 +1,841 @@
+export type PrivacyLevel = 'private' | 'shared' | 'collaborative' | 'public';
+
+export type PaperStyle =
+  | 'plain'
+  | 'cream'
+  | 'parchment'
+  | 'lined'
+  | 'grid'
+  | 'letter'
+  | 'vintage'
+  | 'terracotta'
+  | 'burgundy'
+  | 'pink'
+  | 'watercolor'
+  | 'cotton'
+  | 'linen'
+  | 'recycled'
+  | 'botanical'
+  | 'floral'
+  | 'newspaper'
+  | 'bookpage'
+  | 'stained'
+  | 'handmade'
+  | 'deckle'
+  | 'dark'
+  | 'transparent';
+
+export type PhotoFrameStyle =
+  | 'polaroid'
+  | 'film'
+  | 'instant'
+  | 'rounded'
+  | 'filmstrip'
+  | 'contact'
+  | 'torn'
+  | 'none';
+
+export type TextVariant =
+  | 'heading'
+  | 'subheading'
+  | 'caption'
+  | 'paragraph'
+  | 'handwritten'
+  | 'quote'
+  | 'date'
+  | 'location'
+  | 'list'
+  | 'bubble'
+  | 'journal'
+  | 'letter'
+  | 'typewriter'
+  | 'newspaper'
+  | 'labelmaker'
+  | 'marker';
+
+export type ElementType = 'photo' | 'text' | 'sticker' | 'washi' | 'decoration' | 'pocket' | 'music';
+
+export interface PhotoCrop {
+  zoom: number; // 1 to 2.5
+  offsetX: number; // -50 to 50 %
+  offsetY: number; // -50 to 50 %
+}
+
+export type SecretRevealAnimation = 'unfold' | 'envelope' | 'flip' | 'peel' | 'compartment';
+
+export interface HiddenLayerContent {
+  id: string;
+  title: string;
+  story: string;
+  photoSrc?: string;
+  animation: SecretRevealAnimation;
+  privacy: PrivacyLevel;
+  indicatorStyle: 'corner' | 'star' | 'seal' | 'subtle';
+}
+
+/* Part 1 — The Little Pocket */
+export type PocketDesign =
+  | 'vintage-envelope'
+  | 'folded-paper'
+  | 'floral'
+  | 'notebook'
+  | 'vellum'
+  | 'library-card';
+
+export type PocketShape = 'classic' | 'pointed-flap' | 'scalloped' | 'notch';
+
+export type PocketPattern = 'solid' | 'dots' | 'stripes' | 'floral' | 'grid';
+
+export type PocketItemType =
+  | 'photo'
+  | 'note'
+  | 'letter'
+  | 'quote'
+  | 'ticket'
+  | 'memory'
+  | 'drawing'
+  | 'card';
+
+export interface PocketItem {
+  id: string;
+  type: PocketItemType;
+  title: string;
+  content: string;
+  photoSrc?: string;
+  drawingDataUrl?: string;
+  dateISO?: string;
+  caption?: string;
+  paperColor?: string;
+}
+
+export interface LittlePocketConfig {
+  design: PocketDesign;
+  shape: PocketShape;
+  color: string;
+  pattern: PocketPattern;
+  label?: string;
+  hasWashiTape?: boolean;
+  washiAssetId?: string;
+  hasPaperClip?: boolean;
+  stickerId?: string;
+  items: PocketItem[];
+}
+
+/* Part 4 — Photo Behind the Photo */
+export interface PhotoBehindStory {
+  before?: string;
+  during?: string;
+  after?: string;
+  whoWasThere?: string;
+  rememberedMost?: string;
+  howIFelt?: string;
+  whySpecial?: string;
+  extraPhotos: string[];
+  audioDataUrl?: string;
+  notes?: string;
+  privacy: PrivacyLevel;
+  attachAsSecretLayer?: boolean;
+}
+
+export interface ScrapbookElement {
+  id: string;
+  type: ElementType;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  zIndex: number;
+  locked: boolean;
+  opacity: number;
+
+  // Photo properties
+  src?: string;
+  frameStyle?: PhotoFrameStyle;
+  borderColor?: string;
+  borderWidth?: number;
+  shadowIntensity?: 'none' | 'soft' | 'lifted';
+  crop?: PhotoCrop;
+  caption?: string;
+  dateText?: string;
+  locationText?: string;
+  sideNote?: string;
+  photoShape?: 'rect' | 'circle' | 'arch';
+  photoStory?: PhotoBehindStory;
+
+  // Text properties
+  content?: string;
+  textVariant?: TextVariant;
+  fontFamily?: 'serif' | 'sans' | 'handwritten' | 'typewriter' | 'editorial';
+  fontSize?: number;
+  textColor?: string;
+  textAlign?: 'left' | 'center' | 'right';
+  lineHeight?: number;
+  letterSpacing?: number;
+  highlightColor?: string;
+  boxBgColor?: string;
+
+  // Sticker / Washi / Decoration properties
+  assetId?: string;
+  decorationLabel?: string;
+  decorationColor?: string;
+  tintColor?: string;
+  washiColor?: string;
+  labelColor?: string;
+  accentColor?: string;
+  animatedEffect?: 'none' | 'float' | 'pulse' | 'flutter';
+
+  // Little Pocket configuration
+  pocket?: LittlePocketConfig;
+
+  // Music Memory card (Everpages Radio)
+  musicCard?: {
+    spotifyType: 'track' | 'album' | 'playlist' | 'artist';
+    spotifyId?: string;
+    spotifyUri?: string;
+    spotifyUrl?: string;
+    title: string;
+    subtitle: string;
+    albumName?: string;
+    artworkUrl?: string;
+    story?: string;
+    person?: string;
+    year?: string;
+    sourceMusicMemoryId?: string;
+  };
+
+  // Secret Layers: attached hidden memory
+  hiddenLayer?: HiddenLayerContent;
+
+  // Cross-links for Memory Connections
+  sourceQuoteId?: string;
+  sourceKeepsakeId?: string;
+}
+
+export interface ScrapbookPalette {
+  id: string;
+  name: string;
+  description?: string;
+  isCustom?: boolean;
+  colors: {
+    background: string;
+    paper: string;
+    heading: string;
+    text: string;
+    accent: string;
+    highlight: string;
+    border: string;
+  };
+}
+
+export interface BookTheme {
+  name?: string;
+  coverColor?: string;
+  coverAccent?: string;
+  coverPattern?: 'linen' | 'botanical' | 'stripes' | 'minimal' | 'vintage-frame';
+  defaultPaperStyle: PaperStyle;
+  defaultPaperColor?: string;
+  defaultBackgroundColor?: string;
+  defaultTextureIntensity?: number;
+  defaultFontFamily?: ScrapbookElement['fontFamily'];
+  defaultHeadingColor?: string;
+  defaultTextColor?: string;
+  defaultPaletteId?: string;
+  defaultStickerCategory?: string;
+  defaultWashiId?: string;
+  defaultFrameStyle?: PhotoFrameStyle;
+  decorativeColors?: string[];
+}
+
+export interface SavedDesignPreset {
+  id: string;
+  name: string;
+  kind: 'palette' | 'paper' | 'page-background' | 'book-theme' | 'text-style' | 'decorative';
+  createdAt: string;
+  palette?: ScrapbookPalette;
+  paper?: {
+    paperStyle: PaperStyle;
+    paperColor?: string;
+    backgroundColor?: string;
+    textureIntensity?: number;
+  };
+  bookTheme?: BookTheme;
+  textStyle?: {
+    fontFamily?: ScrapbookElement['fontFamily'];
+    fontSize?: number;
+    textColor?: string;
+    highlightColor?: string;
+    boxBgColor?: string;
+    borderColor?: string;
+    borderWidth?: number;
+  };
+  decorative?: {
+    washiColor?: string;
+    tintColor?: string;
+    decorationColor?: string;
+    labelColor?: string;
+    borderColor?: string;
+    pocketColor?: string;
+  };
+}
+
+export interface ScrapbookPage {
+  id: string;
+  title: string;
+  paperStyle: PaperStyle;
+  backgroundColor?: string;
+  paperColor?: string;
+  textureIntensity?: number; // 0..100
+  paletteId?: string;
+  headingColor?: string;
+  textColor?: string;
+  defaultFontFamily?: ScrapbookElement['fontFamily'];
+  defaultFrameStyle?: PhotoFrameStyle;
+  stickerCollection?: string;
+  washiCollection?: string;
+  decorativeColors?: string[];
+  privacy: PrivacyLevel;
+  elements: ScrapbookElement[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ScrapbookBook {
+  id: string;
+  title: string;
+  subtitle?: string;
+  collection: string;
+  coverColor: string;
+  coverAccent: string;
+  coverPattern: 'linen' | 'botanical' | 'stripes' | 'minimal' | 'vintage-frame';
+  coverImage?: string;
+  theme?: BookTheme;
+  privacy: PrivacyLevel;
+  contributionsEnabled: boolean;
+  publicShareSlug?: string;
+  sharedWith: string[];
+  pages: ScrapbookPage[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type DiaryMood =
+  | 'peaceful'
+  | 'grateful'
+  | 'nostalgic'
+  | 'joyful'
+  | 'reflective'
+  | 'melancholy'
+  | 'cozy'
+  | 'hopeful';
+
+export interface DiaryEntry {
+  id: string;
+  title: string;
+  content: string;
+  dateISO: string; // YYYY-MM-DD
+  timeStr: string; // HH:MM
+  mood: DiaryMood;
+  tags: string[];
+  photos: string[];
+  favorite: boolean;
+  notes?: string;
+  privacy: 'private';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ContributionInvite {
+  id: string;
+  bookId: string;
+  pageId?: string;
+  inviteCode: string;
+  recipientName: string;
+  message: string;
+  createdAt: string;
+  active: boolean;
+}
+
+export interface PendingContribution {
+  id: string;
+  bookId: string;
+  pageId?: string;
+  contributorName: string;
+  relationship: string;
+  type: 'photo' | 'memory' | 'caption' | 'quote' | 'drawing' | 'sticker';
+  title: string;
+  body: string;
+  photoSrc?: string;
+  drawingDataUrl?: string;
+  stickerId?: string;
+  caption?: string;
+  submittedAt: string;
+  status: 'pending' | 'accepted' | 'rejected' | 'changes-requested';
+  ownerFeedback?: string;
+  reviewedAt?: string;
+}
+
+export interface MemoryJarNote {
+  id: string;
+  text: string;
+  photoSrc?: string;
+  dateISO: string;
+  mood: DiaryMood;
+  person?: string;
+  category: string;
+  stickerId?: string;
+  paperColor: string;
+  createdAt: string;
+}
+
+export interface FutureLetter {
+  id: string;
+  title: string;
+  recipientType: 'future-self' | 'younger-self' | 'future-family' | 'friend' | 'family-member';
+  recipientName: string;
+  body: string;
+  photos: string[];
+  envelopeColor: string;
+  stampId: string;
+  sealColor: string;
+  openDateISO: string; // Enforced opening date YYYY-MM-DD
+  openedAt?: string;
+  createdAt: string;
+}
+
+export type LittleDetailCategory =
+  | 'conversation'
+  | 'thought'
+  | 'inside-joke'
+  | 'favorite-moment'
+  | 'quote-said'
+  | 'small-win'
+  | 'surprise';
+
+export interface LittleDetail {
+  id: string;
+  content: string;
+  category: LittleDetailCategory;
+  person?: string;
+  tags: string[];
+  dateISO: string;
+  paperTint: string;
+  createdAt: string;
+}
+
+/* Part 2 — Things People Said */
+export type QuoteVisualStyle =
+  | 'typewriter'
+  | 'handwritten'
+  | 'polaroid'
+  | 'newspaper'
+  | 'speech-bubble'
+  | 'paper-strip';
+
+export interface SpokenQuote {
+  id: string;
+  quote: string;
+  speaker: string;
+  dateISO: string;
+  photoSrc?: string;
+  location?: string;
+  context?: string;
+  tags: string[];
+  linkedBookId?: string;
+  linkedPageId?: string;
+  visualStyle: QuoteVisualStyle;
+  paperColor?: string;
+  privacy: PrivacyLevel;
+  createdAt: string;
+}
+
+/* Part 3 — Digital Keepsake Drawer */
+export type KeepsakeCategory =
+  | 'Concert Ticket'
+  | 'Cinema Ticket'
+  | 'Boarding Pass'
+  | 'Restaurant Menu'
+  | 'Postcard'
+  | 'Greeting Card'
+  | 'Handwritten Letter'
+  | 'Receipt'
+  | 'Invitation'
+  | 'Pressed Flower'
+  | 'Little Drawing'
+  | 'Map'
+  | 'Souvenir'
+  | 'Old Photograph';
+
+export interface KeepsakeObject {
+  id: string;
+  title: string;
+  dateISO: string;
+  description: string;
+  category: KeepsakeCategory;
+  compartment: string;
+  collectionName?: string;
+  person?: string;
+  location?: string;
+  photoSrc?: string;
+  linkedBookId?: string;
+  linkedPageId?: string;
+  privacy: PrivacyLevel;
+  createdAt: string;
+}
+
+/* Part 5 — Living Seasons */
+export type SeasonName = 'spring' | 'summer' | 'autumn' | 'winter';
+
+/* Part 7 — Memory Connections */
+export type MemoryNodeType =
+  | 'photo'
+  | 'person'
+  | 'location'
+  | 'quote'
+  | 'keepsake'
+  | 'letter'
+  | 'page'
+  | 'family-story'
+  | 'jar';
+
+export interface MemoryConnection {
+  id: string;
+  fromType: MemoryNodeType;
+  fromId: string;
+  fromLabel: string;
+  toType: MemoryNodeType;
+  toId: string;
+  toLabel: string;
+  note?: string;
+  createdAt: string;
+}
+
+/* Part 8 — Memory Collections */
+export interface MemoryCollectionItemRef {
+  id: string;
+  type: MemoryNodeType;
+  refId: string;
+  title: string;
+  subtitle?: string;
+  imageSrc?: string;
+  bookId?: string;
+  pageIndex?: number;
+}
+
+export interface MemoryCollection {
+  id: string;
+  title: string;
+  description: string;
+  coverColor: string;
+  coverAccent: string;
+  coverImage?: string;
+  items: MemoryCollectionItemRef[];
+  privacy: PrivacyLevel;
+  createdAt: string;
+}
+
+export interface ConstellationStar {
+  id: string;
+  constellationId: string;
+  title: string;
+  note: string;
+  dateISO: string;
+  person?: string;
+  place?: string;
+  photoSrc?: string;
+  linkedBookId?: string;
+  linkedPageId?: string;
+  x: number; // 8..92 percentage
+  y: number; // 10..90 percentage
+  size: 'sm' | 'md' | 'lg';
+}
+
+export interface ConstellationGroup {
+  id: string;
+  name: string;
+  theme: string;
+  color: string;
+  connections: Array<[string, string]>; // pairs of star IDs
+}
+
+export interface PlaceMemory {
+  id: string;
+  title: string;
+  story: string;
+  dateISO: string;
+  people: string[];
+  photos: string[];
+  linkedBookId?: string;
+  linkedPageId?: string;
+}
+
+export interface MemoryPlace {
+  id: string;
+  name: string;
+  region: string;
+  x: number; // 6..94 percentage on illustrated map
+  y: number; // 10..90 percentage on illustrated map
+  pinColor: string;
+  memories: PlaceMemory[];
+}
+
+export interface FamilyMember {
+  id: string;
+  name: string;
+  photoSrc?: string;
+  birthdayISO?: string;
+  relationship: string;
+  bio: string;
+  importantDates: Array<{ label: string; dateISO: string }>;
+  parentIds: string[];
+  partnerId?: string;
+  stories: string[];
+  linkedBookId?: string;
+  privacy: 'private';
+}
+
+export interface AppSettings {
+  ownerName: string;
+  diaryPin: string;
+  diaryLockEnabled: boolean;
+  defaultPrivacy: PrivacyLevel;
+  familyTreeEnabled?: boolean;
+  subtleSurprisesEnabled?: boolean;
+  todaysCornerEnabled?: boolean;
+  activeSeason?: SeasonName | null;
+  seasonalSuggestionEnabled?: boolean;
+}
+
+/* Everpages Radio — Music Memories & Personal Music Collections */
+export type MusicRefType = 'track' | 'album' | 'playlist' | 'artist';
+
+export interface MusicMemory {
+  id: string;
+  spotifyType: MusicRefType;
+  spotifyId: string;
+  spotifyUri: string;
+  spotifyUrl: string;
+  title: string;
+  subtitle: string; // Artist or playlist owner
+  albumName?: string;
+  artworkUrl?: string;
+  releaseDate?: string;
+  durationMs?: number;
+  story: string;
+  person?: string;
+  year?: string;
+  mood?: string;
+  linkedBookId?: string;
+  linkedPageId?: string;
+  privacy: PrivacyLevel;
+  createdAt: string;
+}
+
+export interface MusicCollectionEntry {
+  id: string;
+  spotifyType: MusicRefType;
+  spotifyId: string;
+  spotifyUri: string;
+  spotifyUrl: string;
+  title: string;
+  subtitle: string;
+  artworkUrl?: string;
+  note?: string;
+}
+
+export interface MusicCollection {
+  id: string;
+  title: string;
+  description: string;
+  coverColor: string;
+  coverAccent: string;
+  coverArtworkUrl?: string;
+  linkedBookIds: string[];
+  items: MusicCollectionEntry[];
+  privacy: PrivacyLevel;
+  createdAt: string;
+}
+
+/* The Reading Room — Personal Library & Book Journal */
+export type ReadingStatus = 'read' | 'currently-reading' | 'want-to-read' | 'just-bought';
+
+export type SpineMaterial = 'linen' | 'cloth' | 'matte' | 'leather' | 'embossed' | 'buckram';
+
+export type SpineBorderStyle =
+  | 'none'
+  | 'double-rule'
+  | 'filigree'
+  | 'bands'
+  | 'corner-frame'
+  | 'minimal-tick';
+
+export type SpineIllustration =
+  | 'none'
+  | 'star'
+  | 'botanical'
+  | 'moon'
+  | 'crown'
+  | 'key'
+  | 'compass'
+  | 'flower'
+  | 'ribbon';
+
+export interface BookSpineDesign {
+  presetId: string;
+  color: string;
+  accentColor: string;
+  material: SpineMaterial;
+  titleTypography: 'serif' | 'editorial' | 'handwritten' | 'typewriter' | 'sans';
+  authorTypography: 'serif' | 'sans' | 'typewriter' | 'handwritten';
+  borderStyle: SpineBorderStyle;
+  goldFoil: boolean;
+  illustration: SpineIllustration;
+  heightPx: number;
+  widthPx: number;
+}
+
+export type BookQuoteStyle = 'typewriter' | 'serif' | 'handwritten' | 'editorial' | 'clipping';
+
+export interface BookQuote {
+  id: string;
+  quote: string;
+  pageNumber?: string;
+  personalNote?: string;
+  whyItMatters?: string;
+  style: BookQuoteStyle;
+  createdAt: string;
+}
+
+export interface BookReadingNote {
+  id: string;
+  content: string;
+  pageNumber?: string;
+  createdAt: string;
+}
+
+export interface BookReadingMemory {
+  id: string;
+  title: string;
+  story: string;
+  dateISO?: string;
+  people?: string;
+  photoSrc?: string;
+  linkedScrapbookBookId?: string;
+  createdAt: string;
+}
+
+export interface DigitalBookmark {
+  enabled: boolean;
+  color: string;
+  accentColor: string;
+  pattern: 'solid' | 'botanical' | 'stripes' | 'stars' | 'pressed-flower';
+  ribbonTail: boolean;
+  inscription?: string;
+  pageMark?: number;
+}
+
+export interface LibraryCheckoutCard {
+  accessionNo?: string;
+  borrowerName?: string;
+  dueOrFinishDate?: string;
+  notes: string;
+  entries: Array<{ id: string; dateISO: string; reader: string; note: string }>;
+}
+
+export interface BookplateDesign {
+  enabled: boolean;
+  ownerLine: string;
+  inscription?: string;
+  style: 'botanical' | 'crest' | 'minimalist' | 'vintage-folio';
+  paperColor: string;
+  inkColor: string;
+}
+
+export interface ReadingRoomBook {
+  id: string;
+  title: string;
+  author: string;
+  isbn?: string;
+  publisher?: string;
+  genre: string;
+  publicationYear?: string;
+  pageCount?: number;
+  coverImage?: string;
+  description?: string;
+  status: ReadingStatus;
+  collectionIds: string[];
+  tags: string[];
+  dateAdded: string;
+  startDate?: string;
+  finishDate?: string;
+  currentPage?: number;
+  rating?: number;
+  // Wishlist fields
+  wishlistPriority?: 'high' | 'medium' | 'someday';
+  whyWantToRead?: string;
+  wishlistNotes?: string;
+  // Purchase fields
+  purchaseDate?: string;
+  boughtWhere?: string;
+  purchasePrice?: string;
+  whyBought?: string;
+  wasGift?: boolean;
+  giftFrom?: string;
+  purchaseNotes?: string;
+  // Personal Reading Journal
+  journalThoughts?: string;
+  personalReview?: string;
+  favouriteCharacters?: string;
+  favouriteMoments?: string;
+  whatILearned?: string;
+  howIFelt?: string;
+  wouldRecommend?: 'yes' | 'maybe' | 'no' | '';
+  recommendationNote?: string;
+  finalReflection?: string;
+  // Rich Sub-collections
+  quotes: BookQuote[];
+  readingNotes: BookReadingNote[];
+  readingMemories: BookReadingMemory[];
+  // Physical & Keepsake Details
+  spine: BookSpineDesign;
+  bookmark?: DigitalBookmark;
+  libraryCard?: LibraryCheckoutCard;
+  bookplate?: BookplateDesign;
+  updatedAt: string;
+}
+
+export interface ReadingShelfCollection {
+  id: string;
+  name: string;
+  description?: string;
+  isPreset?: boolean;
+  createdAt: string;
+}
+
+export interface EverpagesStore {
+  version: number;
+  books: ScrapbookBook[];
+  diaryEntries: DiaryEntry[];
+  invites: ContributionInvite[];
+  contributions: PendingContribution[];
+  memoryJar: MemoryJarNote[];
+  futureLetters: FutureLetter[];
+  littleDetails: LittleDetail[];
+  spokenQuotes: SpokenQuote[];
+  keepsakes: KeepsakeObject[];
+  memoryConnections: MemoryConnection[];
+  memoryCollections: MemoryCollection[];
+  musicMemories: MusicMemory[];
+  musicCollections: MusicCollection[];
+  constellations: ConstellationGroup[];
+  constellationStars: ConstellationStar[];
+  memoryPlaces: MemoryPlace[];
+  familyMembers: FamilyMember[];
+  customPalettes: ScrapbookPalette[];
+  savedDesigns: SavedDesignPreset[];
+  readingBooks: ReadingRoomBook[];
+  readingCollections: ReadingShelfCollection[];
+  bookOfTheMonthId?: string | null;
+  settings: AppSettings;
+  lastSavedAt: string;
+}
