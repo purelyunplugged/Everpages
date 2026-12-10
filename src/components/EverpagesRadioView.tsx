@@ -171,7 +171,8 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
     uiStatus === 'CONNECTED' ||
     uiStatus === 'PLAYING' ||
     uiStatus === 'PAUSED' ||
-    uiStatus === 'PREMIUM_REQUIRED';
+    uiStatus === 'PREMIUM_REQUIRED' ||
+    (Boolean(profile) && uiStatus !== 'NOT_CONNECTED' && uiStatus !== 'NOT_AUTHORIZED');
 
   const loadLibraryTab = useCallback(
     async (tab: LibrarySubTab) => {
@@ -180,21 +181,39 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
       try {
         if (tab === 'playlists') {
           const res = await fetchUserPlaylists(20, 0);
-          setPlaylists(res.items || []);
+          setPlaylists(
+            (res?.items || []).filter(
+              (pl): pl is SpotifyPlaylistSummary => Boolean(pl && pl.id && pl.uri)
+            )
+          );
         } else if (tab === 'tracks') {
           const res = await fetchSavedTracks(20, 0);
-          setSavedTracks((res.items || []).map((x) => x.track).filter(Boolean));
+          setSavedTracks(
+            (res?.items || [])
+              .map((x) => x?.track)
+              .filter((t): t is SpotifyTrack => Boolean(t && t.id && t.uri))
+          );
         } else if (tab === 'albums') {
           const res = await fetchSavedAlbums(20, 0);
-          setSavedAlbums((res.items || []).map((x) => x.album).filter(Boolean));
+          setSavedAlbums(
+            (res?.items || [])
+              .map((x) => x?.album)
+              .filter((a): a is SpotifyAlbumSummary => Boolean(a && a.id && a.uri))
+          );
         } else if (tab === 'recent') {
           const res = await fetchRecentlyPlayed(20);
           setRecentTracks(
-            (res.items || []).map((x) => ({ track: x.track, playedAt: x.played_at }))
+            (res?.items || [])
+              .filter((x) => Boolean(x?.track && x.track.id && x.track.uri))
+              .map((x) => ({ track: x.track, playedAt: x.played_at }))
           );
         } else if (tab === 'artists') {
           const res = await fetchFollowedArtists(20);
-          setFollowedArtists(res.artists?.items || []);
+          setFollowedArtists(
+            (res?.artists?.items || []).filter(
+              (a): a is SpotifyArtistSummary => Boolean(a && a.id && a.uri)
+            )
+          );
         }
       } catch (err) {
         handleApiError(err);
@@ -229,12 +248,19 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
     setLoadingLib(true);
     try {
       const res = await fetchPlaylistItems(pl.id, 25, 0);
-      setPlaylistEntries(res.items || []);
-    } catch (err) {
+      const normalized = (res?.items || [])
+        .map((entry) => {
+          if (!entry) return null;
+          const legacyTrack = (entry as unknown as { track?: SpotifyTrack | null }).track;
+          const resolvedItem = entry.item ?? legacyTrack ?? null;
+          return { ...entry, item: resolvedItem };
+        })
+        .filter((entry): entry is SpotifyPlaylistItemEntry => Boolean(entry));
+      setPlaylistEntries(normalized);
+    } catch {
       setPlaylistItemsNotice(
         'Track items for this playlist could not be loaded under Personal tier. Try opening it directly in Spotify.'
       );
-      handleApiError(err);
     } finally {
       setLoadingLib(false);
     }
@@ -248,7 +274,9 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
     setLoadingLib(true);
     try {
       const res = await fetchAlbumTracks(album.id, 25);
-      setAlbumTracks(res.items || []);
+      setAlbumTracks(
+        (res?.items || []).filter((t): t is SpotifyTrack => Boolean(t && t.id && t.uri))
+      );
     } catch (err) {
       handleApiError(err);
     } finally {
@@ -264,7 +292,9 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
     setLoadingLib(true);
     try {
       const res = await fetchArtistAlbums(artist.id, 10);
-      setArtistAlbums(res.items || []);
+      setArtistAlbums(
+        (res?.items || []).filter((a): a is SpotifyAlbumSummary => Boolean(a && a.id && a.uri))
+      );
     } catch (err) {
       handleApiError(err);
     } finally {
@@ -282,7 +312,7 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
     setSelectedArtist(null);
     try {
       const res = await searchSpotifyCatalog(q, ['track', 'album', 'artist', 'playlist'], 10);
-      setSearchResult(res);
+      setSearchResult(res || null);
     } catch (err) {
       handleApiError(err);
     } finally {
@@ -614,7 +644,27 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
               <p className="text-[#633F34] leading-relaxed">{notice.message}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {config.appUrl && (
+              <a
+                href={config.appUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#F5E6D4] hover:bg-[#EDA062]/45 text-[#5B0435] text-xs font-medium whitespace-nowrap"
+              >
+                <span>Open in Own Tab</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
+            {!config.configured && (
+              <button
+                type="button"
+                onClick={() => setMainTab('guide')}
+                className="px-3 py-1.5 rounded-lg bg-[#EDA062] text-[#5B0435] text-xs font-semibold cursor-pointer whitespace-nowrap"
+              >
+                Setup & Callback URL
+              </button>
+            )}
             {(notice.status === 'NOT_AUTHORIZED' || notice.status === 'USER_NOT_ALLOWED') && (
               <button
                 type="button"
@@ -716,11 +766,18 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
               <button
                 type="button"
                 onClick={connectSpotify}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5B0435] hover:bg-[#720A45] text-[#FBF4EC] text-xs font-semibold cursor-pointer whitespace-nowrap"
+                disabled={uiStatus === 'CONNECTING'}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5B0435] hover:bg-[#720A45] text-[#FBF4EC] text-xs font-semibold cursor-pointer whitespace-nowrap disabled:opacity-65"
               >
                 <SpotifyBrandMark className="w-4 h-4" tone="green" />
-                <span>Connect Spotify</span>
+                <span>{uiStatus === 'CONNECTING' ? 'Connecting…' : 'Connect Spotify'}</span>
               </button>
+              {notice && (
+                <div className="max-w-lg mx-auto rounded-xl bg-[#F5E6D4] border border-[#A4524C]/35 p-3 text-xs text-[#633F34] text-left space-y-1">
+                  <p className="font-semibold text-[#5B0435]">{notice.title}</p>
+                  <p className="leading-relaxed">{notice.message}</p>
+                </div>
+              )}
             </div>
           ) : (
             <>
@@ -1177,47 +1234,49 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
 
                   {libraryTab === 'search' && searchResult && (
                     <div className="space-y-6">
-                      {searchResult.tracks?.items && searchResult.tracks.items.length > 0 && (
+                      {searchResult.tracks?.items && searchResult.tracks.items.filter(Boolean).length > 0 && (
                         <div className="space-y-2">
                           <h3 className="font-serif-display text-lg font-semibold text-[#5B0435]">
                             Tracks
                           </h3>
-                          {searchResult.tracks.items.map((t, i) =>
-                            renderTrackRow(t, 'search', i)
-                          )}
+                          {searchResult.tracks.items
+                            .filter((t): t is SpotifyTrack => Boolean(t && t.id && t.uri))
+                            .map((t, i) => renderTrackRow(t, 'search', i))}
                         </div>
                       )}
-                      {searchResult.albums?.items && searchResult.albums.items.length > 0 && (
+                      {searchResult.albums?.items && searchResult.albums.items.filter(Boolean).length > 0 && (
                         <div className="space-y-2">
                           <h3 className="font-serif-display text-lg font-semibold text-[#5B0435]">
                             Albums
                           </h3>
                           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-                            {searchResult.albums.items.map((alb) => (
-                              <button
-                                key={alb.id}
-                                type="button"
-                                onClick={() => handleOpenAlbum(alb)}
-                                className="text-left bg-[#FBF4EC] border border-[#633F34]/18 rounded-xl p-3 cursor-pointer space-y-2"
-                              >
-                                <div className="aspect-square rounded-lg overflow-hidden bg-[#5B0435]">
-                                  {alb.images?.[0]?.url && (
-                                    <img
-                                      src={alb.images[0].url}
-                                      alt={alb.name}
-                                      referrerPolicy="no-referrer"
-                                      className="w-full h-full object-cover"
-                                    />
-                                  )}
-                                </div>
-                                <p className="text-xs font-semibold text-[#5B0435] truncate">
-                                  {alb.name}
-                                </p>
-                                <p className="text-[11px] text-[#633F34] truncate">
-                                  {alb.artists?.map((a) => a.name).join(', ')}
-                                </p>
-                              </button>
-                            ))}
+                            {searchResult.albums.items
+                              .filter((alb): alb is SpotifyAlbumSummary => Boolean(alb && alb.id && alb.uri))
+                              .map((alb) => (
+                                <button
+                                  key={alb.id}
+                                  type="button"
+                                  onClick={() => handleOpenAlbum(alb)}
+                                  className="text-left bg-[#FBF4EC] border border-[#633F34]/18 rounded-xl p-3 cursor-pointer space-y-2"
+                                >
+                                  <div className="aspect-square rounded-lg overflow-hidden bg-[#5B0435]">
+                                    {alb.images?.[0]?.url && (
+                                      <img
+                                        src={alb.images[0].url}
+                                        alt={alb.name}
+                                        referrerPolicy="no-referrer"
+                                        className="w-full h-full object-cover"
+                                      />
+                                    )}
+                                  </div>
+                                  <p className="text-xs font-semibold text-[#5B0435] truncate">
+                                    {alb.name}
+                                  </p>
+                                  <p className="text-[11px] text-[#633F34] truncate">
+                                    {alb.artists?.map((a) => a.name).join(', ')}
+                                  </p>
+                                </button>
+                              ))}
                           </div>
                         </div>
                       )}
@@ -1662,11 +1721,10 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
 
           <div className="bg-[#FBF4EC] border border-[#633F34]/20 rounded-2xl p-6 space-y-3">
             <h3 className="font-serif-display text-xl font-semibold text-[#5B0435]">
-              Dashboard Redirect URI & Client ID
+              Dashboard Redirect URI &amp; Secrets
             </h3>
             <p className="text-xs text-[#633F34] leading-relaxed">
-              This app uses browser PKCE OAuth, so no Client Secret is exposed. Add your Client ID as{' '}
-              <code>VITE_SPOTIFY_CLIENT_ID</code> (or <code>SPOTIFY_CLIENT_ID</code>) and register this exact Redirect URI in{' '}
+              Open{' '}
               <a
                 href="https://developer.spotify.com/dashboard"
                 target="_blank"
@@ -1675,7 +1733,7 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
               >
                 Spotify Developer Dashboard
               </a>
-              :
+              , save both your Development &amp; Shared <code>/auth/callback</code> Redirect URIs below, and set <code>SPOTIFY_CLIENT_ID</code> and <code>SPOTIFY_CLIENT_SECRET</code> inside AI Studio <strong>Settings &gt; Secrets</strong>:
             </p>
             <div className="flex items-center gap-2 bg-[#F5E6D4] border border-[#633F34]/20 rounded-xl p-2.5">
               <code className="text-xs text-[#5B0435] flex-1 truncate">{config.redirectUri}</code>
@@ -1692,9 +1750,15 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
                 <span>{copiedUri ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
-            <p className="text-[11px] text-[#633F34]/80">
-              Current Client ID status: {config.configured ? 'Configured' : 'Not yet configured in environment'}
-            </p>
+            <div className="text-[11px] text-[#633F34]/85 space-y-1">
+              <p>
+                <strong>SPOTIFY_CLIENT_ID:</strong> {config.configured ? 'Configured' : 'Not yet set in Secrets'}
+              </p>
+              <p>
+                <strong>SPOTIFY_CLIENT_SECRET:</strong>{' '}
+                Optional (Server-side PKCE authorization active)
+              </p>
+            </div>
           </div>
         </section>
       )}

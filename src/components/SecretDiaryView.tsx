@@ -324,7 +324,9 @@ export const SecretDiaryView: React.FC<SecretDiaryViewProps> = ({
           ) : (
             <div className="space-y-2.5 overflow-y-auto flex-1 pr-1">
               {filteredEntries.length === 0 ? (
-                <p className="text-xs text-[#633F34]/75 text-center py-8">No diary entries match this filter yet.</p>
+                <p className="text-xs text-[#633F34]/75 text-center py-8">
+                  Some words are still waiting to be written.
+                </p>
               ) : (
                 filteredEntries.map((entry) => {
                   const active = activeEntry?.id === entry.id;

@@ -1,5 +1,16 @@
 import { EverpagesStore } from '../types/scrapbook';
 import { createSeedReadingBooks, PRESET_READING_COLLECTIONS } from './readingRoomData';
+import { createSeedMoodboards, createSeedOpenWhenNotes } from './stage1SeedData';
+import {
+  createSeedMuseumRooms,
+  createSeedTraditionSubmissions,
+  createSeedTraditions,
+  createSeedUnsentLetters,
+} from './stage2SeedData';
+import {
+  createSeedChampagnePromises,
+  createSeedRecipeBook,
+} from './champagneAndRecipeSeed';
 
 export function createSeedStore(): EverpagesStore {
   const now = '2026-12-09T09:00:00.000Z';
@@ -1364,5 +1375,13 @@ export function createSeedStore(): EverpagesStore {
     readingBooks: createSeedReadingBooks(),
     readingCollections: PRESET_READING_COLLECTIONS,
     bookOfTheMonthId: 'rbook-secret-garden',
+    moodboards: createSeedMoodboards(),
+    openWhenNotes: createSeedOpenWhenNotes(),
+    museumRooms: createSeedMuseumRooms(),
+    unsentLetters: createSeedUnsentLetters(),
+    traditions: createSeedTraditions(),
+    traditionSubmissions: createSeedTraditionSubmissions(),
+    champagnePromises: createSeedChampagnePromises(),
+    recipeBook: createSeedRecipeBook(),
   };
 }

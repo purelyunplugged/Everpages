@@ -954,10 +954,10 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
         <div className="mt-10 stationery-card border border-[#633F34]/20 rounded-xl p-12 text-center max-w-lg mx-auto">
           <FolderPlus className="w-10 h-10 text-[#A4524C] mx-auto mb-3 opacity-80" />
           <h2 className="font-serif-display text-xl font-semibold text-[#5B0435]">
-            No books match here yet
+            A new little world is waiting to be created.
           </h2>
           <p className="text-sm text-[#633F34] mt-1.5 mb-5">
-            Start a new keepsake album or clear your search filter to see your collection.
+            Begin another page of your story or clear your search filter to see your keepsake shelf.
           </p>
           <button
             onClick={openCreateModal}

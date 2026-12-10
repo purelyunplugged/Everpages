@@ -2,26 +2,34 @@ import React, { useState } from 'react';
 import {
   Archive,
   Award,
+  BookHeart,
   BookOpen,
   Check,
+  ChefHat,
   Clock,
   Compass,
   Disc3,
   Feather,
   FolderHeart,
   GitFork,
+  HeartHandshake,
   Home,
+  Landmark,
   Library,
   Link2,
   Lock,
   Mail,
+  MailOpen,
   Menu,
   MessageCircleHeart,
+  Palette,
   Search,
   Settings,
+  Shuffle,
   Sparkles,
   Stars,
   Users,
+  Wine,
   X,
 } from 'lucide-react';
 
@@ -29,6 +37,13 @@ export type NavSection =
   | 'home'
   | 'books'
   | 'readingroom'
+  | 'champagne'
+  | 'recipes'
+  | 'moodboards'
+  | 'openwhen'
+  | 'museum'
+  | 'unsent'
+  | 'traditions'
   | 'diary'
   | 'quotes'
   | 'keepsakes'
@@ -51,7 +66,9 @@ export type NavSection =
 interface SidebarProps {
   activeSection: NavSection;
   onSelectSection: (section: NavSection) => void;
+  onOpenDiscover?: () => void;
   pendingContributionsCount: number;
+  pendingTraditionsCount?: number;
   familyTreeEnabled?: boolean;
   saveStatus: 'saved' | 'saving' | 'error';
   lastSavedAt: string;
@@ -67,7 +84,9 @@ interface NavItemDef {
 export const Sidebar: React.FC<SidebarProps> = ({
   activeSection,
   onSelectSection,
+  onOpenDiscover,
   pendingContributionsCount,
+  pendingTraditionsCount = 0,
   familyTreeEnabled = true,
   saveStatus,
   lastSavedAt,
@@ -80,7 +99,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       items: [
         { id: 'home', label: 'Home', Icon: Home },
         { id: 'books', label: 'My Books', Icon: BookOpen },
+        { id: 'moodboards', label: 'Moodboards', Icon: Palette },
         { id: 'readingroom', label: 'Reading Room', Icon: Library },
+        { id: 'champagne', label: 'Champagne Promises', Icon: Wine },
+        { id: 'recipes', label: 'Recipe Book', Icon: ChefHat },
         { id: 'diary', label: 'Secret Diary', Icon: Lock },
         {
           id: 'contributions',
@@ -98,8 +120,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { id: 'keepsakes', label: 'Keepsake Drawer', Icon: Archive },
         { id: 'collections', label: 'Collections', Icon: FolderHeart },
         { id: 'jar', label: 'Memory Jar', Icon: Sparkles },
+        { id: 'openwhen', label: 'Open When...', Icon: HeartHandshake },
+        { id: 'unsent', label: 'Unsent Letters', Icon: MailOpen },
         { id: 'letters', label: 'Future Letters', Icon: Mail },
-        { id: 'details', label: 'Little Details', Icon: Feather },
+        { id: 'details', label: 'Ordinary Days', Icon: Feather },
         { id: 'timemachine', label: 'Time Machine', Icon: Clock },
         { id: 'ceremony', label: 'Yearbook', Icon: Award },
       ],
@@ -107,8 +131,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       heading: 'Memory Worlds',
       items: [
+        { id: 'museum', label: 'Secret Museum', Icon: Landmark },
+        {
+          id: 'traditions',
+          label: 'Tiny Traditions',
+          Icon: BookHeart,
+          badge: pendingTraditionsCount > 0 ? pendingTraditionsCount : undefined,
+        },
         { id: 'connections', label: 'Connections', Icon: Link2 },
-        { id: 'constellations', label: 'Constellation', Icon: Stars },
+        { id: 'constellations', label: 'Observatory', Icon: Stars },
         { id: 'map', label: 'Memory Map', Icon: Compass },
         ...(familyTreeEnabled ? [{ id: 'family' as const, label: 'Family Tree', Icon: GitFork }] : []),
       ],
@@ -127,7 +158,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const mobilePrimary: NavItemDef[] = [
     { id: 'home', label: 'Home', Icon: Home },
     { id: 'books', label: 'Books', Icon: BookOpen },
-    { id: 'quotes', label: 'Quotes', Icon: MessageCircleHeart },
+    { id: 'moodboards', label: 'Moods', Icon: Palette },
     { id: 'keepsakes', label: 'Drawer', Icon: Archive },
   ];
 
@@ -147,7 +178,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Embossed Crest & Brand */}
           <button
             onClick={() => onSelectSection('home')}
-            className="text-left group w-full mb-5 pb-4 border-b border-[#633F34]/15 focus-visible:outline-2 focus-visible:outline-[#5B0435] rounded-lg px-1.5 pt-1 cursor-pointer"
+            className="text-left group w-full mb-4 pb-4 border-b border-[#633F34]/15 focus-visible:outline-2 focus-visible:outline-[#5B0435] rounded-lg px-1.5 pt-1 cursor-pointer"
           >
             <div className="flex items-center gap-3">
               <div className="relative w-9 h-9 rounded-lg bg-[#5B0435] text-[#FBF4EC] flex items-center justify-center shadow-[0_3px_8px_rgba(91,4,53,0.28)] border border-[#EDA062]/45 shrink-0">
@@ -173,6 +204,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
               A little place for all the pieces of your life.
             </p>
           </button>
+
+          {onOpenDiscover && (
+            <button
+              type="button"
+              onClick={onOpenDiscover}
+              className="w-full mb-4 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#5B0435] to-[#7A124C] text-[#FBF4EC] text-xs font-semibold shadow-sm hover:shadow-md transition-all cursor-pointer border border-[#EDA062]/35"
+            >
+              <span className="flex items-center gap-2">
+                <Shuffle className="w-4 h-4 text-[#EDA062]" />
+                <span>Discover a Memory</span>
+              </span>
+              <span className="text-[10px] text-[#EDA062] font-normal">Surprise</span>
+            </button>
+          )}
 
           {/* Primary Nav Groups */}
           <nav className="space-y-4" aria-label="Primary navigation">
@@ -240,7 +285,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 ? 'Saving locally...'
                 : saveStatus === 'error'
                   ? 'Storage limit reached'
-                  : 'Saved on device'}
+                  : 'Tucked safely into your memories.'}
             </span>
           </div>
           <p className="mt-1 text-[11px] text-[#633F34]/80 tabular-nums">
@@ -280,9 +325,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
         >
           <Menu className="w-4 h-4 mb-0.5" />
           <span>Explore</span>
-          {pendingContributionsCount > 0 && (
+          {pendingContributionsCount + pendingTraditionsCount > 0 && (
             <span className="absolute top-0.5 right-1.5 w-4 h-4 rounded-full bg-[#A4524C] text-[#FBF4EC] text-[10px] flex items-center justify-center tabular-nums">
-              {pendingContributionsCount}
+              {pendingContributionsCount + pendingTraditionsCount}
             </span>
           )}
         </button>
@@ -308,6 +353,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <X className="w-5 h-5" />
               </button>
             </div>
+            {onOpenDiscover && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMoreOpen(false);
+                  onOpenDiscover();
+                }}
+                className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#5B0435] text-[#FBF4EC] text-xs font-semibold cursor-pointer"
+              >
+                <Shuffle className="w-4 h-4 text-[#EDA062]" />
+                <span>Look What We Found · Discover</span>
+              </button>
+            )}
             <div className="grid grid-cols-2 gap-2">
               {allItems.map(({ id, label, Icon, badge }) => (
                 <button

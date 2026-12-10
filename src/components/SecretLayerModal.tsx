@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Lock, MailOpen, Sparkles, X } from 'lucide-react';
+import { Feather, Lock, MailOpen, Sparkles, X } from 'lucide-react';
 import { HiddenLayerContent } from '../types/scrapbook';
 import { PrivacyIndicator } from './PrivacyBadge';
 
@@ -79,8 +79,14 @@ export const SecretLayerModal: React.FC<SecretLayerModalProps> = ({ hiddenLayer,
           {hiddenLayer.title}
         </h2>
 
-        <div className="mt-1.5 flex items-center gap-2">
+        <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <PrivacyIndicator privacy={hiddenLayer.privacy} />
+          {hiddenLayer.isSecretDiaryParagraph && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#5B0435] text-[#EDA062] text-[10px] font-semibold uppercase tracking-wider">
+              <Feather className="w-3 h-3" />
+              <span>Secret Diary Paragraph</span>
+            </span>
+          )}
           {hiddenLayer.privacy === 'private' && (
             <span className="text-[11px] text-[#633F34] flex items-center gap-1">
               <Lock className="w-3 h-3 text-[#5B0435]" /> Hidden from shared views
@@ -99,8 +105,20 @@ export const SecretLayerModal: React.FC<SecretLayerModalProps> = ({ hiddenLayer,
           </div>
         )}
 
-        <div className="mt-5 p-4 rounded-xl bg-white/85 border border-[#633F34]/15">
-          <p className="font-handwritten text-2xl text-[#633F34] leading-relaxed whitespace-pre-wrap">
+        <div
+          className={`mt-5 p-4 rounded-xl border ${
+            hiddenLayer.isSecretDiaryParagraph
+              ? 'bg-[#FFFDF8] border-[#5B0435]/25 shadow-inner'
+              : 'bg-white/85 border-[#633F34]/15'
+          }`}
+        >
+          <p
+            className={`${
+              hiddenLayer.isSecretDiaryParagraph
+                ? 'font-serif-display italic text-lg text-[#5B0435]'
+                : 'font-handwritten text-2xl text-[#633F34]'
+            } leading-relaxed whitespace-pre-wrap`}
+          >
             {hiddenLayer.story}
           </p>
         </div>

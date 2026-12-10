@@ -1,21 +1,25 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpDown,
   Award,
   BarChart3,
   BookOpen,
+  ChefHat,
   FolderPlus,
   Layers,
   Library,
   Plus,
   Search,
   Trash2,
+  Wine,
   X,
 } from 'lucide-react';
 import {
+  ChampagnePromisesState,
   ReadingRoomBook,
   ReadingShelfCollection,
   ReadingStatus,
+  RecipeBookState,
   ScrapbookBook,
   ScrapbookElement,
 } from '../types/scrapbook';
@@ -33,6 +37,10 @@ import {
 import { BookJournalModal } from './BookJournalModal';
 import { AddBookModal } from './AddBookModal';
 import { ReadingStatsPanel } from './ReadingStatsPanel';
+import { ChampagnePromisesView } from './ChampagnePromisesView';
+import { RecipeBookView } from './RecipeBookView';
+
+export type RoomTab = 'shelves' | 'collections' | 'stats' | 'champagne' | 'recipes';
 
 interface ReadingRoomViewProps {
   books: ReadingRoomBook[];
@@ -40,9 +48,14 @@ interface ReadingRoomViewProps {
   bookOfTheMonthId?: string | null;
   ownerName: string;
   scrapbooks: ScrapbookBook[];
+  champagnePromises: ChampagnePromisesState;
+  recipeBook: RecipeBookState;
+  initialTab?: RoomTab;
   onSaveBooks: (books: ReadingRoomBook[]) => void;
   onSaveCollections: (collections: ReadingShelfCollection[]) => void;
   onSetBookOfTheMonth: (bookId: string | null) => void;
+  onSaveChampagnePromises: (next: ChampagnePromisesState) => void;
+  onSaveRecipeBook: (next: RecipeBookState) => void;
   onPlaceQuoteInScrapbook: (
     bookId: string,
     pageIndex: number,
@@ -50,7 +63,6 @@ interface ReadingRoomViewProps {
   ) => void;
 }
 
-type RoomTab = 'shelves' | 'collections' | 'stats';
 type SortOption = 'dateAdded' | 'title' | 'author' | 'finishDate' | 'genre' | 'rating';
 
 function chunkArray<T>(items: T[], size: number): T[][] {
@@ -68,16 +80,25 @@ export const ReadingRoomView: React.FC<ReadingRoomViewProps> = ({
   bookOfTheMonthId,
   ownerName,
   scrapbooks,
+  champagnePromises,
+  recipeBook,
+  initialTab = 'shelves',
   onSaveBooks,
   onSaveCollections,
   onSetBookOfTheMonth,
+  onSaveChampagnePromises,
+  onSaveRecipeBook,
   onPlaceQuoteInScrapbook,
 }) => {
-  const [roomTab, setRoomTab] = useState<RoomTab>('shelves');
+  const [roomTab, setRoomTab] = useState<RoomTab>(initialTab);
   const [statusFilter, setStatusFilter] = useState<'all' | ReadingStatus>('all');
   const [collectionFilter, setCollectionFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('dateAdded');
+
+  useEffect(() => {
+    setRoomTab(initialTab);
+  }, [initialTab]);
 
   // Modals
   const [openedBookId, setOpenedBookId] = useState<string | null>(null);
@@ -387,7 +408,7 @@ export const ReadingRoomView: React.FC<ReadingRoomViewProps> = ({
 
               {/* View Tabs + Primary Action */}
               <div className="pt-2 flex flex-wrap items-center gap-2">
-                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#EBD2B7]/55 border border-[#633F34]/15">
+                <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#EBD2B7]/55 border border-[#633F34]/15">
                   <button
                     type="button"
                     onClick={() => setRoomTab('shelves')}
@@ -414,6 +435,30 @@ export const ReadingRoomView: React.FC<ReadingRoomViewProps> = ({
                   </button>
                   <button
                     type="button"
+                    onClick={() => setRoomTab('champagne')}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                      roomTab === 'champagne'
+                        ? 'bg-[#5B0435] text-[#FBF4EC] shadow-xs'
+                        : 'text-[#633F34] hover:text-[#5B0435]'
+                    }`}
+                  >
+                    <Wine className="w-3.5 h-3.5 text-[#EDA062]" />
+                    <span>Champagne Promises</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRoomTab('recipes')}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                      roomTab === 'recipes'
+                        ? 'bg-[#5B0435] text-[#FBF4EC] shadow-xs'
+                        : 'text-[#633F34] hover:text-[#5B0435]'
+                    }`}
+                  >
+                    <ChefHat className="w-3.5 h-3.5 text-[#A4524C]" />
+                    <span>Recipe Book ({recipeBook.recipes.length})</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setRoomTab('stats')}
                     className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                       roomTab === 'stats'
@@ -426,16 +471,18 @@ export const ReadingRoomView: React.FC<ReadingRoomViewProps> = ({
                   </button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    setAddModalState({ open: true, defaultStatus: 'read', editingBook: null })
-                  }
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5B0435] text-[#FBF4EC] text-xs font-medium shadow-sm hover:bg-[#49032A] cursor-pointer"
-                >
-                  <Plus className="w-4 h-4 text-[#EDA062]" />
-                  <span>Add a Book</span>
-                </button>
+                {(roomTab === 'shelves' || roomTab === 'collections') && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setAddModalState({ open: true, defaultStatus: 'read', editingBook: null })
+                    }
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5B0435] text-[#FBF4EC] text-xs font-medium shadow-sm hover:bg-[#49032A] cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4 text-[#EDA062]" />
+                    <span>Add a Book</span>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -475,7 +522,7 @@ export const ReadingRoomView: React.FC<ReadingRoomViewProps> = ({
         </header>
 
         {/* Search, Shelf Filter & Sort Ribbon (Shown on Shelves & Collections tabs) */}
-        {roomTab !== 'stats' && (
+        {(roomTab === 'shelves' || roomTab === 'collections') && (
           <div className="bg-[#FBF4EC]/90 border border-[#633F34]/20 rounded-xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             {/* Search */}
             <div className="relative flex-1 max-w-md">
@@ -739,6 +786,25 @@ export const ReadingRoomView: React.FC<ReadingRoomViewProps> = ({
         {/* TAB 3: READING LEDGER / STATISTICS */}
         {roomTab === 'stats' && (
           <ReadingStatsPanel books={books} collections={collections} />
+        )}
+
+        {/* TAB 4: THE CHAMPAGNE PROMISES (Inside The Reading Room) */}
+        {roomTab === 'champagne' && (
+          <ChampagnePromisesView
+            state={champagnePromises}
+            ownerName={ownerName}
+            onSaveState={onSaveChampagnePromises}
+          />
+        )}
+
+        {/* TAB 5: THE EVERPAGES RECIPE BOOK (Inside The Reading Room) */}
+        {roomTab === 'recipes' && (
+          <RecipeBookView
+            state={recipeBook}
+            ownerName={ownerName}
+            onSaveState={onSaveRecipeBook}
+            embeddedInReadingRoom
+          />
         )}
       </div>
     </div>

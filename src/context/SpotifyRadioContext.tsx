@@ -28,13 +28,16 @@ import {
 } from '../utils/spotifyApi';
 import {
   SpotifyConfigStatus,
-  clearSpotifySession,
-  consumePendingSameTabCallback,
+  disconnectSpotifySession,
+  fetchSpotifyAuthStatus,
+  fetchSpotifySdkToken,
   getSpotifyRedirectUri,
-  hasStoredSpotifySession,
-  resolveSpotifyConfig,
-  startSpotifyPkcePopupAuth,
+  startSpotifyPopupAuth,
 } from '../utils/spotifyAuth';
+import {
+  SpotifyPlayerInstance,
+  loadSpotifyWebPlaybackSdk,
+} from '../utils/spotifyWebPlayer';
 
 export type RadioUiStatus =
   | 'NOT_CONNECTED'
@@ -54,6 +57,14 @@ export interface RadioNotice {
   message: string;
 }
 
+export type BrowserPlayerStatus =
+  | 'idle'
+  | 'initializing'
+  | 'ready'
+  | 'needs_scope'
+  | 'iframe_restricted'
+  | 'unavailable';
+
 interface SpotifyRadioContextValue {
   config: SpotifyConfigStatus;
   uiStatus: RadioUiStatus;
@@ -63,9 +74,12 @@ interface SpotifyRadioContextValue {
   playback: SpotifyPlaybackState | null;
   liveProgressMs: number;
   devices: SpotifyDevice[];
+  browserDeviceId: string | null;
+  browserPlayerStatus: BrowserPlayerStatus;
   connectSpotify: () => Promise<void>;
-  disconnectSpotify: () => void;
+  disconnectSpotify: () => Promise<void>;
   refreshNow: (userInitiated?: boolean) => Promise<void>;
+  refreshDevices: () => Promise<void>;
   togglePlayPause: () => Promise<void>;
   playItem: (opts: { contextUri?: string; uris?: string[]; offsetPosition?: number }) => Promise<void>;
   nextTrack: () => Promise<void>;
@@ -81,21 +95,30 @@ const SpotifyRadioContext = createContext<SpotifyRadioContextValue | null>(null)
 export const SpotifyRadioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [config, setConfig] = useState<SpotifyConfigStatus>({
     configured: false,
-    clientId: '',
+    hasSecret: false,
+    canStreamInBrowser: false,
+    appUrl: typeof window !== 'undefined' ? window.location.origin : '',
     redirectUri: typeof window !== 'undefined' ? getSpotifyRedirectUri() : '',
   });
   const [connecting, setConnecting] = useState(false);
-  const [hasSession, setHasSession] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? hasStoredSpotifySession() : false
-  );
+  const [hasSession, setHasSession] = useState(false);
   const [profile, setProfile] = useState<SpotifyUserProfile | null>(null);
   const [playback, setPlayback] = useState<SpotifyPlaybackState | null>(null);
   const [liveProgressMs, setLiveProgressMs] = useState<number>(0);
   const [devices, setDevices] = useState<SpotifyDevice[]>([]);
+  const [browserDeviceId, setBrowserDeviceId] = useState<string | null>(null);
+  const [browserPlayerStatus, setBrowserPlayerStatus] = useState<BrowserPlayerStatus>('idle');
+  const [preferredDeviceId, setPreferredDeviceId] = useState<string | null>(null);
   const [notice, setNotice] = useState<RadioNotice | null>(null);
   const [terminalStatus, setTerminalStatus] = useState<RadioUiStatus | null>(null);
 
+  const playerRef = useRef<SpotifyPlayerInstance | null>(null);
+
   const mountedRef = useRef(true);
+  const sessionRef = useRef(false);
+  const consecutiveBgFailuresRef = useRef(0);
+  sessionRef.current = hasSession;
+
   useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -103,7 +126,7 @@ export const SpotifyRadioProvider: React.FC<{ children: React.ReactNode }> = ({ 
     };
   }, []);
 
-  const handleApiError = useCallback((err: unknown) => {
+  const processApiError = useCallback((err: unknown, isBackgroundPoll: boolean) => {
     if (!mountedRef.current) return;
     if (err instanceof SpotifyApiError) {
       if (err.kind === 'QUOTA_EXCEEDED') {
@@ -160,15 +183,21 @@ export const SpotifyRadioProvider: React.FC<{ children: React.ReactNode }> = ({ 
         });
         return;
       }
-      if (err.kind === 'UNAVAILABLE') {
-        setTerminalStatus('SPOTIFY_UNAVAILABLE');
+      if (err.kind === 'UNAVAILABLE' || err.kind === 'RATE_LIMITED') {
+        if (isBackgroundPoll && consecutiveBgFailuresRef.current < 3) {
+          return;
+        }
         setNotice({
           status: 'SPOTIFY_UNAVAILABLE',
-          title: 'Spotify Temporarily Unavailable',
+          title:
+            err.kind === 'RATE_LIMITED'
+              ? 'Spotify Rate Limit Reached'
+              : 'Spotify Temporarily Unavailable',
           message: err.detail,
         });
         return;
       }
+      if (isBackgroundPoll) return;
       setNotice({
         status: 'CONNECTED',
         title: 'Spotify Notice',
@@ -177,6 +206,10 @@ export const SpotifyRadioProvider: React.FC<{ children: React.ReactNode }> = ({ 
       return;
     }
 
+    console.warn('Unexpected Spotify request error:', err);
+    if (isBackgroundPoll && consecutiveBgFailuresRef.current < 3) {
+      return;
+    }
     setNotice({
       status: 'SPOTIFY_UNAVAILABLE',
       title: 'Spotify Connection Issue',
@@ -184,9 +217,16 @@ export const SpotifyRadioProvider: React.FC<{ children: React.ReactNode }> = ({ 
     });
   }, []);
 
+  const handleApiError = useCallback(
+    (err: unknown) => {
+      processApiError(err, false);
+    },
+    [processApiError]
+  );
+
   const syncAll = useCallback(
-    async (loadProfileAndDevices = false) => {
-      if (!hasStoredSpotifySession() || isQuotaBlocked()) return;
+    async (loadProfileAndDevices = false, isUserInitiated = false) => {
+      if (!sessionRef.current || isQuotaBlocked()) return;
       try {
         const tasks: Promise<unknown>[] = [fetchPlaybackState()];
         if (loadProfileAndDevices) {
@@ -198,67 +238,210 @@ export const SpotifyRadioProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
         const pbRes = results[0];
         if (pbRes.status === 'fulfilled') {
+          consecutiveBgFailuresRef.current = 0;
           const pb = pbRes.value as SpotifyPlaybackState | null;
           setPlayback(pb);
           setLiveProgressMs(pb?.progress_ms ?? 0);
           setTerminalStatus(null);
+          setNotice((prev) => {
+            if (!prev) return null;
+            if (
+              prev.status === 'SPOTIFY_UNAVAILABLE' ||
+              prev.status === 'NOT_AUTHORIZED' ||
+              (prev.status === 'CONNECTED' && pb?.is_playing)
+            ) {
+              return null;
+            }
+            return prev;
+          });
         } else {
-          handleApiError(pbRes.reason);
+          consecutiveBgFailuresRef.current += 1;
+          processApiError(pbRes.reason, !isUserInitiated);
           return;
         }
 
         if (loadProfileAndDevices) {
           const profRes = results[1];
           const devRes = results[2];
-          if (profRes?.status === 'fulfilled') {
+          if (profRes?.status === 'fulfilled' && profRes.value) {
             setProfile(profRes.value as SpotifyUserProfile);
           } else if (profRes?.status === 'rejected') {
-            handleApiError(profRes.reason);
+            const reason = profRes.reason;
+            if (
+              reason instanceof SpotifyApiError &&
+              (reason.kind === 'NOT_AUTHORIZED' ||
+                reason.kind === 'QUOTA_EXCEEDED' ||
+                reason.kind === 'USER_NOT_ALLOWED')
+            ) {
+              processApiError(reason, !isUserInitiated);
+            }
           }
-          if (devRes?.status === 'fulfilled') {
-            setDevices(((devRes.value as { devices: SpotifyDevice[] })?.devices) || []);
+          if (devRes?.status === 'fulfilled' && devRes.value) {
+            setDevices(((devRes.value as { devices?: SpotifyDevice[] })?.devices) || []);
           }
         }
       } catch (err) {
-        handleApiError(err);
+        consecutiveBgFailuresRef.current += 1;
+        processApiError(err, !isUserInitiated);
       }
     },
-    [handleApiError]
+    [processApiError]
   );
 
-  // Initial config + session hydration (NEVER auto-starts playback!)
+  // Initial config + session hydration from server HttpOnly cookie (NEVER auto-starts playback)
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const cfg = await resolveSpotifyConfig();
+      const authStatus = await fetchSpotifyAuthStatus();
       if (cancelled) return;
-      setConfig(cfg);
+      setConfig({
+        configured: authStatus.configured,
+        hasSecret: authStatus.hasSecret,
+        canStreamInBrowser: authStatus.canStreamInBrowser,
+        appUrl: authStatus.appUrl,
+        redirectUri: authStatus.redirectUri,
+      });
 
-      const cbRes = await consumePendingSameTabCallback();
-      if (cancelled) return;
-      if (cbRes.handled) {
-        if (cbRes.ok) {
-          setHasSession(true);
-          setTerminalStatus(null);
-          setNotice(null);
-        } else {
-          setNotice({
-            status: 'NOT_AUTHORIZED',
-            title: 'Spotify Authorization Incomplete',
-            message: cbRes.error || 'Please try connecting Spotify again.',
-          });
-        }
-      }
-
-      if (hasStoredSpotifySession()) {
+      if (authStatus.connected) {
+        sessionRef.current = true;
         setHasSession(true);
-        await syncAll(true);
+        await syncAll(true, false);
       }
     })();
     return () => {
       cancelled = true;
     };
   }, [syncAll]);
+
+  // Initialize official Spotify Web Playback SDK so the user's current browser/device
+  // becomes a playable Spotify Connect device alongside nearby speakers.
+  useEffect(() => {
+    if (!hasSession) {
+      playerRef.current?.disconnect();
+      playerRef.current = null;
+      setBrowserDeviceId(null);
+      setBrowserPlayerStatus('idle');
+      return;
+    }
+
+    if (!config.canStreamInBrowser) {
+      setBrowserPlayerStatus('needs_scope');
+      return;
+    }
+
+    let cancelled = false;
+    let createdPlayer: SpotifyPlayerInstance | null = null;
+    setBrowserPlayerStatus('initializing');
+
+    (async () => {
+      const loaded = await loadSpotifyWebPlaybackSdk();
+      if (cancelled) return;
+      if (!loaded || !window.Spotify?.Player) {
+        setBrowserPlayerStatus('unavailable');
+        return;
+      }
+
+      const player = new window.Spotify.Player({
+        name: 'Everpages Turntable (This Device)',
+        getOAuthToken: (cb) => {
+          fetchSpotifySdkToken().then((token) => {
+            if (token) cb(token);
+          });
+        },
+        volume: 0.75,
+      });
+      createdPlayer = player;
+      playerRef.current = player;
+
+      player.addListener('ready', ({ device_id }) => {
+        if (cancelled) return;
+        setBrowserDeviceId(device_id);
+        setBrowserPlayerStatus('ready');
+        fetchAvailableDevices(true)
+          .then((res) => {
+            if (!cancelled) setDevices(res.devices || []);
+          })
+          .catch(() => {});
+      });
+
+      player.addListener('not_ready', ({ device_id }) => {
+        if (cancelled) return;
+        setBrowserDeviceId((prev) => (prev === device_id ? null : prev));
+      });
+
+      player.addListener('player_state_changed', (state) => {
+        if (cancelled || !state) return;
+        const t = state.track_window?.current_track;
+        if (t) {
+          setPlayback((prev) => ({
+            is_playing: !state.paused,
+            progress_ms: state.position,
+            device: prev?.device,
+            item: {
+              id: t.id || prev?.item?.id || '',
+              name: t.name,
+              uri: t.uri,
+              href: prev?.item?.href || '',
+              duration_ms: state.duration || t.duration_ms,
+              external_urls: prev?.item?.external_urls || { spotify: '' },
+              artists: t.artists.map((a) => ({
+                id: '',
+                name: a.name,
+                uri: a.uri,
+                href: '',
+                external_urls: { spotify: '' },
+              })),
+              album: {
+                id: '',
+                name: t.album.name,
+                uri: t.album.uri,
+                href: '',
+                images: t.album.images,
+                external_urls: { spotify: '' },
+                artists: [],
+              },
+              type: 'track',
+            },
+          }));
+          setLiveProgressMs(state.position);
+        }
+      });
+
+      player.addListener('initialization_error', () => {
+        if (cancelled) return;
+        const inIframe = typeof window !== 'undefined' && window.self !== window.top;
+        setBrowserPlayerStatus(inIframe ? 'iframe_restricted' : 'unavailable');
+      });
+
+      player.addListener('authentication_error', () => {
+        if (cancelled) return;
+        setBrowserPlayerStatus('needs_scope');
+      });
+
+      player.addListener('account_error', () => {
+        if (cancelled) return;
+        setBrowserPlayerStatus('unavailable');
+        setNotice({
+          status: 'PREMIUM_REQUIRED',
+          title: 'Spotify Premium Required for In-Browser Playback',
+          message:
+            'Playing music directly on this device requires a Spotify Premium account.',
+        });
+      });
+
+      await player.connect();
+    })();
+
+    return () => {
+      cancelled = true;
+      if (createdPlayer) {
+        createdPlayer.disconnect();
+      }
+      if (playerRef.current === createdPlayer) {
+        playerRef.current = null;
+      }
+    };
+  }, [hasSession, config.canStreamInBrowser]);
 
   // Bounded playback state polling while connected (paused if hidden or QUOTA_EXCEEDED)
   useEffect(() => {
@@ -290,45 +473,57 @@ export const SpotifyRadioProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const connectSpotify = useCallback(async () => {
     setNotice(null);
     setTerminalStatus(null);
-    const cfg = await resolveSpotifyConfig();
-    setConfig(cfg);
-
-    if (!cfg.configured || !cfg.clientId) {
-      setNotice({
-        status: 'NOT_CONNECTED',
-        title: 'Spotify Client ID Required',
-        message:
-          'Set VITE_SPOTIFY_CLIENT_ID (or SPOTIFY_CLIENT_ID) in AI Studio Secrets / environment variables, and add the exact Redirect URI in your Spotify Developer Dashboard.',
-      });
-      return;
-    }
-
     setConnecting(true);
     try {
-      const result = await startSpotifyPkcePopupAuth(cfg.clientId);
+      // Trigger popup synchronously before any await so browser user-activation is preserved
+      const result = await startSpotifyPopupAuth();
       if (!mountedRef.current) return;
+
+      const latestStatus = await fetchSpotifyAuthStatus();
+      if (!mountedRef.current) return;
+      setConfig({
+        configured: latestStatus.configured,
+        hasSecret: latestStatus.hasSecret,
+        canStreamInBrowser: latestStatus.canStreamInBrowser,
+        appUrl: latestStatus.appUrl,
+        redirectUri: latestStatus.redirectUri,
+      });
+
       if (!result.ok) {
         setNotice({
-          status: 'NOT_AUTHORIZED',
-          title: 'Spotify Sign-In Incomplete',
+          status: latestStatus.configured ? 'NOT_AUTHORIZED' : 'NOT_CONNECTED',
+          title: latestStatus.configured
+            ? 'Spotify Sign-In Incomplete'
+            : 'Spotify Credentials Required',
           message: result.error,
         });
         return;
       }
+
       clearSpotifyApiCache();
       resetQuotaBlock();
+      consecutiveBgFailuresRef.current = 0;
+      sessionRef.current = true;
       setHasSession(true);
       setTerminalStatus(null);
-      await syncAll(true);
+      setNotice(null);
+      await syncAll(true, true);
     } finally {
       if (mountedRef.current) setConnecting(false);
     }
   }, [syncAll]);
 
-  const disconnectSpotify = useCallback(() => {
-    clearSpotifySession();
+  const disconnectSpotify = useCallback(async () => {
+    playerRef.current?.disconnect();
+    playerRef.current = null;
+    await disconnectSpotifySession();
     clearSpotifyApiCache();
+    consecutiveBgFailuresRef.current = 0;
+    sessionRef.current = false;
     setHasSession(false);
+    setBrowserDeviceId(null);
+    setBrowserPlayerStatus('idle');
+    setPreferredDeviceId(null);
     setProfile(null);
     setPlayback(null);
     setDevices([]);
@@ -341,16 +536,45 @@ export const SpotifyRadioProvider: React.FC<{ children: React.ReactNode }> = ({ 
     async (userInitiated = true) => {
       if (userInitiated) {
         clearSpotifyApiCache();
-        if (terminalStatus === 'QUOTA_EXCEEDED' && !isQuotaBlocked()) {
+        if (
+          terminalStatus === 'SPOTIFY_UNAVAILABLE' ||
+          (terminalStatus === 'QUOTA_EXCEEDED' && !isQuotaBlocked())
+        ) {
           resetQuotaBlock();
           setTerminalStatus(null);
           setNotice(null);
         }
       }
-      await syncAll(true);
+      await syncAll(true, userInitiated);
     },
     [syncAll, terminalStatus]
   );
+
+  const refreshDevices = useCallback(async () => {
+    if (!sessionRef.current) return;
+    try {
+      const res = await fetchAvailableDevices(true);
+      if (mountedRef.current) {
+        setDevices(res.devices || []);
+      }
+    } catch (err) {
+      handleApiError(err);
+    }
+  }, [handleApiError]);
+
+  const resolveTargetDeviceId = useCallback((): string | undefined => {
+    if (preferredDeviceId) {
+      if (preferredDeviceId === browserDeviceId) return browserDeviceId;
+      if (devices.some((d) => d.id === preferredDeviceId)) return preferredDeviceId;
+    }
+    return (
+      playback?.device?.id ||
+      devices.find((d) => d.is_active)?.id ||
+      browserDeviceId ||
+      devices[0]?.id ||
+      undefined
+    );
+  }, [preferredDeviceId, browserDeviceId, playback?.device?.id, devices]);
 
   const togglePlayPause = useCallback(async () => {
     if (!hasSession) {
@@ -361,12 +585,21 @@ export const SpotifyRadioProvider: React.FC<{ children: React.ReactNode }> = ({ 
       });
       return;
     }
+    playerRef.current?.activateElement().catch(() => {});
+    const targetDevice = resolveTargetDeviceId();
     try {
-      const targetDevice = playback?.device?.id || devices.find((d) => d.is_active)?.id || undefined;
       if (playback?.is_playing) {
         await pausePlayback(targetDevice);
       } else {
-        await startOrResumePlayback({ deviceId: targetDevice });
+        try {
+          await startOrResumePlayback({ deviceId: targetDevice });
+        } catch (err) {
+          if (err instanceof SpotifyApiError && err.kind === 'NO_ACTIVE_DEVICE' && targetDevice) {
+            await transferPlayback(targetDevice, true);
+          } else {
+            throw err;
+          }
+        }
       }
       setNotice(null);
       window.setTimeout(() => {
@@ -375,7 +608,7 @@ export const SpotifyRadioProvider: React.FC<{ children: React.ReactNode }> = ({ 
     } catch (err) {
       handleApiError(err);
     }
-  }, [hasSession, playback, devices, syncAll, handleApiError]);
+  }, [hasSession, resolveTargetDeviceId, playback?.is_playing, syncAll, handleApiError]);
 
   const playItem = useCallback(
     async (opts: { contextUri?: string; uris?: string[]; offsetPosition?: number }) => {
@@ -383,20 +616,30 @@ export const SpotifyRadioProvider: React.FC<{ children: React.ReactNode }> = ({ 
         setNotice({
           status: 'NOT_CONNECTED',
           title: 'Connect Spotify First',
-          message: 'Connect your Spotify account to send music to your active Spotify device.',
+          message: 'Connect your Spotify account to play music on this device or a nearby speaker.',
         });
         return;
       }
+      playerRef.current?.activateElement().catch(() => {});
+      const targetDevice = resolveTargetDeviceId();
       try {
-        const activeDevice =
-          playback?.device?.id ||
-          devices.find((d) => d.is_active)?.id ||
-          devices[0]?.id ||
-          undefined;
-        await startOrResumePlayback({
-          ...opts,
-          deviceId: activeDevice,
-        });
+        try {
+          await startOrResumePlayback({
+            ...opts,
+            deviceId: targetDevice,
+          });
+        } catch (err) {
+          if (err instanceof SpotifyApiError && err.kind === 'NO_ACTIVE_DEVICE' && targetDevice) {
+            await transferPlayback(targetDevice, false);
+            await new Promise((r) => setTimeout(r, 350));
+            await startOrResumePlayback({
+              ...opts,
+              deviceId: targetDevice,
+            });
+          } else {
+            throw err;
+          }
+        }
         setNotice(null);
         window.setTimeout(() => {
           syncAll(true);
@@ -405,35 +648,37 @@ export const SpotifyRadioProvider: React.FC<{ children: React.ReactNode }> = ({ 
         handleApiError(err);
       }
     },
-    [hasSession, playback, devices, syncAll, handleApiError]
+    [hasSession, resolveTargetDeviceId, syncAll, handleApiError]
   );
 
   const nextTrack = useCallback(async () => {
+    playerRef.current?.activateElement().catch(() => {});
     try {
-      const targetDevice = playback?.device?.id || undefined;
+      const targetDevice = resolveTargetDeviceId();
       await skipToNext(targetDevice);
       setNotice(null);
       window.setTimeout(() => syncAll(false), 450);
     } catch (err) {
       handleApiError(err);
     }
-  }, [playback?.device?.id, syncAll, handleApiError]);
+  }, [resolveTargetDeviceId, syncAll, handleApiError]);
 
   const previousTrack = useCallback(async () => {
+    playerRef.current?.activateElement().catch(() => {});
     try {
-      const targetDevice = playback?.device?.id || undefined;
+      const targetDevice = resolveTargetDeviceId();
       await skipToPrevious(targetDevice);
       setNotice(null);
       window.setTimeout(() => syncAll(false), 450);
     } catch (err) {
       handleApiError(err);
     }
-  }, [playback?.device?.id, syncAll, handleApiError]);
+  }, [resolveTargetDeviceId, syncAll, handleApiError]);
 
   const seekTo = useCallback(
     async (positionMs: number) => {
       try {
-        const targetDevice = playback?.device?.id || undefined;
+        const targetDevice = resolveTargetDeviceId();
         await seekPlayback(positionMs, targetDevice);
         setLiveProgressMs(positionMs);
         setNotice(null);
@@ -442,14 +687,22 @@ export const SpotifyRadioProvider: React.FC<{ children: React.ReactNode }> = ({ 
         handleApiError(err);
       }
     },
-    [playback?.device?.id, syncAll, handleApiError]
+    [resolveTargetDeviceId, syncAll, handleApiError]
   );
 
   const changeVolume = useCallback(
     async (volumePercent: number) => {
       try {
-        const targetDevice = playback?.device?.id || undefined;
-        await setPlaybackVolume(volumePercent, targetDevice);
+        const targetDevice = resolveTargetDeviceId();
+        if (targetDevice && targetDevice === browserDeviceId && playerRef.current) {
+          try {
+            await playerRef.current.setVolume(Math.max(0, Math.min(1, volumePercent / 100)));
+          } catch {
+            await setPlaybackVolume(volumePercent, targetDevice).catch(() => {});
+          }
+        } else {
+          await setPlaybackVolume(volumePercent, targetDevice);
+        }
         setNotice(null);
         setPlayback((prev) =>
           prev && prev.device
@@ -460,20 +713,24 @@ export const SpotifyRadioProvider: React.FC<{ children: React.ReactNode }> = ({ 
         handleApiError(err);
       }
     },
-    [playback?.device?.id, handleApiError]
+    [resolveTargetDeviceId, browserDeviceId, handleApiError]
   );
 
   const selectDevice = useCallback(
     async (deviceId: string) => {
+      if (deviceId === browserDeviceId) {
+        playerRef.current?.activateElement().catch(() => {});
+      }
+      setPreferredDeviceId(deviceId);
       try {
         await transferPlayback(deviceId, Boolean(playback?.is_playing));
         setNotice(null);
-        window.setTimeout(() => syncAll(true), 600);
+        window.setTimeout(() => syncAll(true, false), 600);
       } catch (err) {
         handleApiError(err);
       }
     },
-    [playback?.is_playing, syncAll, handleApiError]
+    [browserDeviceId, playback?.is_playing, syncAll, handleApiError]
   );
 
   const uiStatus: RadioUiStatus = useMemo(() => {
@@ -495,9 +752,12 @@ export const SpotifyRadioProvider: React.FC<{ children: React.ReactNode }> = ({ 
       playback,
       liveProgressMs,
       devices,
+      browserDeviceId,
+      browserPlayerStatus,
       connectSpotify,
       disconnectSpotify,
       refreshNow,
+      refreshDevices,
       togglePlayPause,
       playItem,
       nextTrack,
@@ -515,9 +775,12 @@ export const SpotifyRadioProvider: React.FC<{ children: React.ReactNode }> = ({ 
       playback,
       liveProgressMs,
       devices,
+      browserDeviceId,
+      browserPlayerStatus,
       connectSpotify,
       disconnectSpotify,
       refreshNow,
+      refreshDevices,
       togglePlayPause,
       playItem,
       nextTrack,

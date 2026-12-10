@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AppSettings,
+  ChampagnePromisesState,
   ConstellationGroup,
   ConstellationStar,
   ContributionInvite,
   DiaryEntry,
   EverpagesStore,
   FamilyMember,
+  FamilyTradition,
   FutureLetter,
   KeepsakeObject,
   LittleDetail,
@@ -14,17 +16,24 @@ import {
   MemoryConnection,
   MemoryJarNote,
   MemoryPlace,
+  MoodboardCanvas,
+  MuseumRoom,
   MusicCollection,
   MusicMemory,
+  OpenWhenEnvelope,
   PendingContribution,
   ReadingRoomBook,
   ReadingShelfCollection,
+  RecipeBookState,
   SavedDesignPreset,
   ScrapbookBook,
   ScrapbookElement,
+  ScrapbookPage,
   ScrapbookPalette,
   SeasonName,
   SpokenQuote,
+  TraditionSubmission,
+  UnsentLetter,
 } from './types/scrapbook';
 import { createSeedStore } from './data/seedData';
 import { loadEverpagesStore, saveEverpagesStore } from './utils/storage';
@@ -56,11 +65,19 @@ import { SpotifyRadioProvider } from './context/SpotifyRadioContext';
 import { EverpagesRadioView } from './components/EverpagesRadioView';
 import { MiniRecordPlayer } from './components/MiniRecordPlayer';
 import { ReadingRoomView } from './components/ReadingRoomView';
+import { RecipeBookView } from './components/RecipeBookView';
+import { MoodboardView } from './components/MoodboardView';
+import { OpenWhenView } from './components/OpenWhenView';
+import { SecretMuseumView } from './components/SecretMuseumView';
+import { UnsentLettersView } from './components/UnsentLettersView';
+import { TinyTraditionsView } from './components/TinyTraditionsView';
+import { DiscoverModal } from './components/DiscoverModal';
 
 export function App() {
   const [store, setStore] = useState<EverpagesStore | null>(null);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'error'>('saved');
   const [activeSection, setActiveSection] = useState<NavSection>('home');
+  const [discoverOpen, setDiscoverOpen] = useState(false);
   const [editingBookId, setEditingBookId] = useState<string | null>(null);
   const [readingState, setReadingState] = useState<{
     bookId: string;
@@ -307,6 +324,75 @@ export function App() {
     );
   }, []);
 
+  const handleSaveMoodboards = useCallback((moodboards: MoodboardCanvas[]) => {
+    setStore((prev) =>
+      prev ? { ...prev, moodboards, lastSavedAt: new Date().toISOString() } : prev
+    );
+  }, []);
+
+  const handleSaveOpenWhenNotes = useCallback((openWhenNotes: OpenWhenEnvelope[]) => {
+    setStore((prev) =>
+      prev ? { ...prev, openWhenNotes, lastSavedAt: new Date().toISOString() } : prev
+    );
+  }, []);
+
+  const handleSaveMuseumRooms = useCallback((museumRooms: MuseumRoom[]) => {
+    setStore((prev) =>
+      prev ? { ...prev, museumRooms, lastSavedAt: new Date().toISOString() } : prev
+    );
+  }, []);
+
+  const handleSaveUnsentLetters = useCallback((unsentLetters: UnsentLetter[]) => {
+    setStore((prev) =>
+      prev ? { ...prev, unsentLetters, lastSavedAt: new Date().toISOString() } : prev
+    );
+  }, []);
+
+  const handleSaveTraditions = useCallback((traditions: FamilyTradition[]) => {
+    setStore((prev) =>
+      prev ? { ...prev, traditions, lastSavedAt: new Date().toISOString() } : prev
+    );
+  }, []);
+
+  const handleSaveTraditionSubmissions = useCallback(
+    (traditionSubmissions: TraditionSubmission[]) => {
+      setStore((prev) =>
+        prev ? { ...prev, traditionSubmissions, lastSavedAt: new Date().toISOString() } : prev
+      );
+    },
+    []
+  );
+
+  const handleSaveChampagnePromises = useCallback(
+    (champagnePromises: ChampagnePromisesState) => {
+      setStore((prev) =>
+        prev ? { ...prev, champagnePromises, lastSavedAt: new Date().toISOString() } : prev
+      );
+    },
+    []
+  );
+
+  const handleSaveRecipeBook = useCallback((recipeBook: RecipeBookState) => {
+    setStore((prev) =>
+      prev ? { ...prev, recipeBook, lastSavedAt: new Date().toISOString() } : prev
+    );
+  }, []);
+
+  const handleCreatePageInBook = useCallback((bookId: string, page: ScrapbookPage) => {
+    const now = new Date().toISOString();
+    setStore((prev) =>
+      prev
+        ? {
+            ...prev,
+            books: prev.books.map((b) =>
+              b.id === bookId ? { ...b, pages: [...b.pages, page], updatedAt: now } : b
+            ),
+            lastSavedAt: now,
+          }
+        : prev
+    );
+  }, []);
+
   const handlePlaceElementInBookPage = useCallback(
     (
       bookId: string,
@@ -540,6 +626,9 @@ export function App() {
   const editingBook = editingBookId ? store.books.find((b) => b.id === editingBookId) ?? null : null;
   const readingBook = readingState ? store.books.find((b) => b.id === readingState.bookId) ?? null : null;
   const pendingCount = store.contributions.filter((c) => c.status === 'pending').length;
+  const pendingTraditionsCount = store.traditionSubmissions.filter(
+    (s) => s.status === 'pending'
+  ).length;
   const familyTreeEnabled = store.settings.familyTreeEnabled ?? true;
 
   return (
@@ -585,7 +674,9 @@ export function App() {
               setActiveSection(section);
               setEditingBookId(null);
             }}
+            onOpenDiscover={() => setDiscoverOpen(true)}
             pendingContributionsCount={pendingCount}
+            pendingTraditionsCount={pendingTraditionsCount}
             familyTreeEnabled={familyTreeEnabled}
             saveStatus={saveStatus}
             lastSavedAt={store.lastSavedAt}
@@ -620,17 +711,82 @@ export function App() {
               />
             )}
 
-            {activeSection === 'readingroom' && (
+            {(activeSection === 'readingroom' || activeSection === 'champagne') && (
               <ReadingRoomView
                 books={store.readingBooks}
                 collections={store.readingCollections}
                 bookOfTheMonthId={store.bookOfTheMonthId}
                 ownerName={store.settings.ownerName}
                 scrapbooks={store.books}
+                champagnePromises={store.champagnePromises}
+                recipeBook={store.recipeBook}
+                initialTab={activeSection === 'champagne' ? 'champagne' : 'shelves'}
                 onSaveBooks={handleSaveReadingBooks}
                 onSaveCollections={handleSaveReadingCollections}
                 onSetBookOfTheMonth={handleSetBookOfTheMonth}
+                onSaveChampagnePromises={handleSaveChampagnePromises}
+                onSaveRecipeBook={handleSaveRecipeBook}
                 onPlaceQuoteInScrapbook={handlePlaceElementInBookPage}
+              />
+            )}
+
+            {activeSection === 'recipes' && (
+              <RecipeBookView
+                state={store.recipeBook}
+                ownerName={store.settings.ownerName}
+                onSaveState={handleSaveRecipeBook}
+              />
+            )}
+
+            {activeSection === 'moodboards' && (
+              <MoodboardView
+                moodboards={store.moodboards}
+                books={store.books}
+                onSaveMoodboards={handleSaveMoodboards}
+                onPlaceInScrapbook={handlePlaceElementInBookPage}
+                onOpenReader={(bookId, pageIndex) =>
+                  setReadingState({ bookId, initialPageIndex: pageIndex })
+                }
+              />
+            )}
+
+            {activeSection === 'openwhen' && (
+              <OpenWhenView
+                envelopes={store.openWhenNotes}
+                onSaveEnvelopes={handleSaveOpenWhenNotes}
+              />
+            )}
+
+            {activeSection === 'museum' && (
+              <SecretMuseumView
+                rooms={store.museumRooms}
+                books={store.books}
+                keepsakes={store.keepsakes}
+                quotes={store.spokenQuotes}
+                onSaveRooms={handleSaveMuseumRooms}
+                onOpenReader={(bookId, pageIndex) =>
+                  setReadingState({ bookId, initialPageIndex: pageIndex })
+                }
+              />
+            )}
+
+            {activeSection === 'unsent' && (
+              <UnsentLettersView
+                letters={store.unsentLetters}
+                onSaveLetters={handleSaveUnsentLetters}
+              />
+            )}
+
+            {activeSection === 'traditions' && (
+              <TinyTraditionsView
+                traditions={store.traditions}
+                submissions={store.traditionSubmissions}
+                books={store.books}
+                onSaveTraditions={handleSaveTraditions}
+                onSaveSubmissions={handleSaveTraditionSubmissions}
+                onOpenReader={(bookId, pageIndex) =>
+                  setReadingState({ bookId, initialPageIndex: pageIndex })
+                }
               />
             )}
 
@@ -728,7 +884,10 @@ export function App() {
             {activeSection === 'details' && (
               <LittleDetailsView
                 details={store.littleDetails}
+                books={store.books}
                 onSaveDetails={handleSaveLittleDetails}
+                onCreatePageFromDetail={handleCreatePageInBook}
+                onOpenEditor={(bookId) => setEditingBookId(bookId)}
               />
             )}
 
@@ -762,10 +921,19 @@ export function App() {
                 constellations={store.constellations}
                 stars={store.constellationStars}
                 books={store.books}
+                keepsakes={store.keepsakes}
+                spokenQuotes={store.spokenQuotes}
+                memoryJar={store.memoryJar}
+                futureLetters={store.futureLetters}
+                littleDetails={store.littleDetails}
+                readingBooks={store.readingBooks}
+                diaryEntries={store.diaryEntries}
+                diaryLockEnabled={store.settings.diaryLockEnabled}
                 onSaveConstellations={handleSaveConstellations}
                 onOpenReader={(bookId, pageIndex) =>
                   setReadingState({ bookId, initialPageIndex: pageIndex })
                 }
+                onNavigateSection={(sec) => setActiveSection(sec as NavSection)}
               />
             )}
 
@@ -813,6 +981,19 @@ export function App() {
           </div>
         </>
       )}
+
+      <DiscoverModal
+        open={discoverOpen}
+        store={store}
+        onClose={() => setDiscoverOpen(false)}
+        onOpenReader={(bookId, pageIndex) =>
+          setReadingState({ bookId, initialPageIndex: pageIndex })
+        }
+        onNavigateSection={(sec) => {
+          setEditingBookId(null);
+          setActiveSection(sec);
+        }}
+      />
 
       <MiniRecordPlayer
         isEditingScrapbook={Boolean(editingBook)}

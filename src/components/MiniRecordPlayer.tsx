@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import {
   Disc3,
+  ExternalLink,
   Maximize2,
   Minimize2,
   Pause,
   Play,
   SkipForward,
+  X,
 } from 'lucide-react';
 import { useSpotifyRadio } from '../context/SpotifyRadioContext';
 import { SpotifyBrandMark } from './SpotifyBrandMark';
@@ -22,7 +24,10 @@ export const MiniRecordPlayer: React.FC<MiniRecordPlayerProps> = ({
   onExpandToRadio,
 }) => {
   const {
+    config,
     uiStatus,
+    notice,
+    clearNotice,
     playback,
     connectSpotify,
     togglePlayPause,
@@ -191,6 +196,37 @@ export const MiniRecordPlayer: React.FC<MiniRecordPlayerProps> = ({
           <Minimize2 className="w-3 h-3" />
         </button>
       </div>
+
+      {notice && (
+        <div
+          role="alert"
+          className="fixed bottom-40 md:bottom-24 right-4 z-30 no-print w-[310px] sm:w-[340px] rounded-2xl bg-[#FBF4EC] border border-[#A4524C]/45 p-3.5 shadow-xl text-xs text-[#633F34] space-y-2"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <p className="font-semibold text-[#5B0435]">{notice.title}</p>
+            <button
+              type="button"
+              onClick={clearNotice}
+              className="p-0.5 text-[#633F34]/70 hover:text-[#5B0435] cursor-pointer"
+              aria-label="Dismiss Spotify notice"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <p className="leading-relaxed text-[11px]">{notice.message}</p>
+          {config.appUrl && (
+            <a
+              href={config.appUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5B0435] hover:underline"
+            >
+              <span>Open Everpages in Own Tab</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          )}
+        </div>
+      )}
     </aside>
   );
 };

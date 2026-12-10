@@ -1,5 +1,9 @@
 import { EverpagesStore } from '../types/scrapbook';
 import { createSeedStore } from '../data/seedData';
+import {
+  createSeedChampagnePromises,
+  createSeedRecipeBook,
+} from '../data/champagneAndRecipeSeed';
 
 const DB_NAME = 'everpages_local_db';
 const DB_VERSION = 1;
@@ -56,6 +60,35 @@ export function hydrateStoreWithDefaults(raw: Partial<EverpagesStore>): Everpage
       : seed.readingCollections,
     bookOfTheMonthId:
       raw.bookOfTheMonthId !== undefined ? raw.bookOfTheMonthId : seed.bookOfTheMonthId,
+    moodboards: Array.isArray(raw.moodboards) ? raw.moodboards : seed.moodboards,
+    openWhenNotes: Array.isArray(raw.openWhenNotes) ? raw.openWhenNotes : seed.openWhenNotes,
+    museumRooms: Array.isArray(raw.museumRooms) ? raw.museumRooms : seed.museumRooms,
+    unsentLetters: Array.isArray(raw.unsentLetters) ? raw.unsentLetters : seed.unsentLetters,
+    traditions: Array.isArray(raw.traditions) ? raw.traditions : seed.traditions,
+    traditionSubmissions: Array.isArray(raw.traditionSubmissions)
+      ? raw.traditionSubmissions
+      : seed.traditionSubmissions,
+    champagnePromises:
+      raw.champagnePromises && Array.isArray(raw.champagnePromises.years)
+        ? {
+            ...createSeedChampagnePromises(),
+            ...raw.champagnePromises,
+          }
+        : seed.champagnePromises,
+    recipeBook:
+      raw.recipeBook && Array.isArray(raw.recipeBook.recipes)
+        ? {
+            ...createSeedRecipeBook(),
+            ...raw.recipeBook,
+            cookingSessions: raw.recipeBook.cookingSessions ?? {},
+            shoppingList: Array.isArray(raw.recipeBook.shoppingList)
+              ? raw.recipeBook.shoppingList
+              : [],
+            customCategories: Array.isArray(raw.recipeBook.customCategories)
+              ? raw.recipeBook.customCategories
+              : [],
+          }
+        : seed.recipeBook,
     settings: {
       ...seed.settings,
       ...(raw.settings ?? {}),

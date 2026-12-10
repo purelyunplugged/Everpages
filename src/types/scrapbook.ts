@@ -71,6 +71,7 @@ export interface HiddenLayerContent {
   animation: SecretRevealAnimation;
   privacy: PrivacyLevel;
   indicatorStyle: 'corner' | 'star' | 'seal' | 'subtle';
+  isSecretDiaryParagraph?: boolean;
 }
 
 /* Part 1 — The Little Pocket */
@@ -420,6 +421,9 @@ export interface LittleDetail {
   tags: string[];
   dateISO: string;
   paperTint: string;
+  photoSrc?: string;
+  mood?: DiaryMood;
+  convertedBookId?: string;
   createdAt: string;
 }
 
@@ -534,6 +538,18 @@ export interface MemoryCollection {
   createdAt: string;
 }
 
+export type StarVisualStyle = 'glow' | 'compass' | 'spark' | 'halo';
+
+export type ObservatoryLinkedType =
+  | 'book-page'
+  | 'diary'
+  | 'quote'
+  | 'keepsake'
+  | 'letter'
+  | 'jar'
+  | 'reading-book'
+  | 'ordinary-day';
+
 export interface ConstellationStar {
   id: string;
   constellationId: string;
@@ -545,6 +561,9 @@ export interface ConstellationStar {
   photoSrc?: string;
   linkedBookId?: string;
   linkedPageId?: string;
+  linkedItemType?: ObservatoryLinkedType;
+  linkedItemId?: string;
+  starStyle?: StarVisualStyle;
   x: number; // 8..92 percentage
   y: number; // 10..90 percentage
   size: 'sm' | 'md' | 'lg';
@@ -554,6 +573,7 @@ export interface ConstellationGroup {
   id: string;
   name: string;
   theme: string;
+  description?: string;
   color: string;
   connections: Array<[string, string]>; // pairs of star IDs
 }
@@ -812,6 +832,353 @@ export interface ReadingShelfCollection {
   createdAt: string;
 }
 
+/* Stage 1 — Moodboard of a Moment */
+export type MoodboardItemType =
+  | 'photo'
+  | 'swatch'
+  | 'texture'
+  | 'sticker'
+  | 'washi'
+  | 'quote'
+  | 'note'
+  | 'postcard'
+  | 'shape';
+
+export interface MoodboardElement {
+  id: string;
+  type: MoodboardItemType;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  zIndex: number;
+  opacity: number;
+  // Photo / Postcard
+  src?: string;
+  caption?: string;
+  // Swatch / Texture / Shape
+  color?: string;
+  label?: string;
+  textureKind?: 'linen' | 'velvet' | 'watercolor' | 'kraft' | 'silk' | 'botanical-paper';
+  shapeKind?: 'arch' | 'circle' | 'pill' | 'stamp' | 'torn-paper';
+  // Sticker / Washi
+  assetId?: string;
+  // Text / Quote / Note
+  text?: string;
+  fontFamily?: 'serif' | 'editorial' | 'handwritten' | 'typewriter' | 'sans';
+  textColor?: string;
+  bgColor?: string;
+}
+
+export interface MoodboardCanvas {
+  id: string;
+  title: string;
+  themeName: string;
+  memoryNote: string;
+  dateISO: string;
+  canvasBgColor: string;
+  paperTexture: PaperStyle;
+  paletteSwatches: string[];
+  linkedBookId?: string;
+  linkedPageId?: string;
+  elements: MoodboardElement[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* Stage 1 — Open When... Sealed Messages */
+export type OpenWhenEnvelopeStyle =
+  | 'vintage-parchment'
+  | 'pressed-botanical'
+  | 'crimson-ribbon'
+  | 'airmail-stripe'
+  | 'linen-keepsake';
+
+export interface OpenWhenEnvelope {
+  id: string;
+  instruction: string; // e.g. "Open when you are sad"
+  recipientName: string;
+  senderName?: string;
+  message: string;
+  photos: string[];
+  envelopeStyle: OpenWhenEnvelopeStyle;
+  envelopeColor: string;
+  sealColor: string;
+  unlockDateISO?: string;
+  privacy: PrivacyLevel;
+  openedAt?: string;
+  createdAt: string;
+}
+
+/* Stage 2 — The Secret Museum */
+export type MuseumRoomStyle =
+  | 'linen-gallery'
+  | 'walnut-cabinet'
+  | 'velvet-exhibition'
+  | 'parchment-salon';
+
+export interface MuseumExhibit {
+  id: string;
+  exhibitNumber: string; // e.g. "EX-001"
+  title: string;
+  subtitle?: string;
+  category:
+    | 'Photograph'
+    | 'Keepsake'
+    | 'Letter'
+    | 'Quote'
+    | 'Artifact'
+    | 'Story';
+  story: string;
+  dateISO: string;
+  people: string;
+  location?: string;
+  whyItMatters: string;
+  photoSrc?: string;
+  linkedBookId?: string;
+  linkedPageIndex?: number;
+  createdAt: string;
+}
+
+export interface MuseumRoom {
+  id: string;
+  name: string;
+  description: string;
+  themeStyle: MuseumRoomStyle;
+  wallColor: string;
+  accentColor: string;
+  privacy: PrivacyLevel;
+  exhibits: MuseumExhibit[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* Stage 2 — Letters That Never Had to Be Sent */
+export type UnsentRecipientCategory =
+  | 'future-self'
+  | 'younger-self'
+  | 'family-member'
+  | 'friend'
+  | 'someone-i-miss'
+  | 'someone-to-thank'
+  | 'someone-i-cannot-speak-to';
+
+export type UnsentLetterStatus = 'private' | 'shared' | 'future' | 'archived';
+
+export interface UnsentLetter {
+  id: string;
+  title: string;
+  recipientCategory: UnsentRecipientCategory;
+  recipientName: string;
+  senderName?: string;
+  body: string;
+  paperStyle: 'cream' | 'parchment' | 'lined' | 'floral' | 'dark' | 'vintage';
+  fontFamily: 'handwritten' | 'typewriter' | 'serif';
+  envelopeColor: string;
+  sealColor: string;
+  ribbonColor: string;
+  stampId: string;
+  postmarkLabel?: string;
+  writtenDateISO: string;
+  openDateISO?: string; // Enforced when status === 'future' or set explicitly
+  status: UnsentLetterStatus;
+  sealed: boolean;
+  openedAt?: string;
+  photos: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* Stage 2 — Tiny Traditions Archive */
+export interface TraditionStoryEntry {
+  id: string;
+  author: string;
+  text: string;
+  addedAt: string;
+}
+
+export interface FamilyTradition {
+  id: string;
+  collection: string;
+  title: string;
+  description: string;
+  dateOrFrequency: string;
+  peopleInvolved: string;
+  personalStories: TraditionStoryEntry[];
+  recipe?: {
+    prepTime?: string;
+    serves?: string;
+    ingredients: string[];
+    steps: string;
+    originNote?: string;
+  };
+  photographs: string[];
+  connectedBookId?: string;
+  privacy: PrivacyLevel;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TraditionSubmission {
+  id: string;
+  traditionId?: string;
+  targetCollection: string;
+  title: string;
+  contributorName: string;
+  relationship: string;
+  story: string;
+  photoSrc?: string;
+  recipeNote?: string;
+  submittedAt: string;
+  status: 'pending' | 'approved' | 'declined';
+}
+
+/* Feature 1 — The Champagne Promises */
+export type ChampagneBottleKey = 'dreams' | 'adventures' | 'growth' | 'happiness' | 'wishes';
+
+export type ChampagneGoalStatus = 'working' | 'achieved' | 'changed' | 'released';
+
+export type ChalkFontOption = 'caveat' | 'fraunces-italic' | 'playfair-italic' | 'typewriter';
+
+export interface ChampagneGoal {
+  id: string;
+  bottleKey: ChampagneBottleKey;
+  text: string;
+  originalText: string;
+  status: ChampagneGoalStatus;
+  goldenStarAttached: boolean;
+  personalNote?: string;
+  fontFamily: ChalkFontOption;
+  fontSizePx: number;
+  yearReflection?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ChampagneAnnualCollection {
+  year: number;
+  goals: ChampagneGoal[];
+  yearEndSummary?: string;
+  createdAt: string;
+}
+
+export interface ChampagneFutureLetter {
+  id: string;
+  year: number;
+  title: string;
+  dateWrittenISO: string;
+  openDateISO?: string;
+  content: string;
+  waxSealColor: string;
+  envelopeStyle: 'cream-gold' | 'crimson-velvet' | 'parchment-botanical';
+  privacy: PrivacyLevel;
+  openedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ChampagnePromisesState {
+  activeYear: number;
+  years: ChampagneAnnualCollection[];
+  futureLetters: ChampagneFutureLetter[];
+}
+
+/* Feature 2 — The Everpages Recipe Book */
+export type RecipeDifficulty = 'Easy' | 'Medium' | 'A Labour of Love';
+
+export interface RecipeIngredient {
+  id: string;
+  name: string;
+  quantity: number;
+  unit: string;
+  note?: string;
+}
+
+export interface RecipeStep {
+  id: string;
+  stepNumber: number;
+  instruction: string;
+  timerMinutes?: number;
+  tip?: string;
+}
+
+export interface RecipePersonalNote {
+  whatIChanged: string;
+  workedWell: string;
+  doDifferently: string;
+  madeForWhom: string;
+  everyoneEnjoyed: string;
+  memories: string;
+  rating?: number;
+  isAbsoluteFavourite?: boolean;
+  definitelyMakeAgain?: boolean;
+  updatedAt?: string;
+}
+
+export interface FamilyRecipeProvenance {
+  sharedBy: string;
+  relationship?: string;
+  familyStory?: string;
+  traditions?: string;
+  handwrittenScanSrc?: string;
+  privacy: PrivacyLevel;
+}
+
+export interface RecipeBookEntry {
+  id: string;
+  title: string;
+  subtitle?: string;
+  mainPhotoSrc?: string;
+  galleryPhotos: string[];
+  description: string;
+  ingredients: RecipeIngredient[];
+  portions: number;
+  prepTimeMinutes: number;
+  cookTimeMinutes: number;
+  difficulty: RecipeDifficulty;
+  steps: RecipeStep[];
+  personalNotes: string;
+  notebook: RecipePersonalNote;
+  category: string;
+  tags: string[];
+  dateAddedISO: string;
+  lastCookedISO?: string;
+  sourceOrAuthor?: string;
+  isFamilyRecipe?: boolean;
+  familyProvenance?: FamilyRecipeProvenance;
+  privacy: PrivacyLevel;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RecipeCookingSession {
+  recipeId: string;
+  checkedIngredientIds: string[];
+  checkedStepIds: string[];
+  activePortions: number;
+  manualIngredientOverrides?: Record<string, number>;
+  focusMode?: boolean;
+  focusStepIndex?: number;
+  updatedAt: string;
+}
+
+export interface ShoppingListItem {
+  id: string;
+  name: string;
+  quantity: number;
+  unit: string;
+  checked: boolean;
+  sourceRecipeTitles: string[];
+}
+
+export interface RecipeBookState {
+  recipes: RecipeBookEntry[];
+  customCategories: string[];
+  cookingSessions: Record<string, RecipeCookingSession>;
+  shoppingList: ShoppingListItem[];
+}
+
 export interface EverpagesStore {
   version: number;
   books: ScrapbookBook[];
@@ -836,6 +1203,14 @@ export interface EverpagesStore {
   readingBooks: ReadingRoomBook[];
   readingCollections: ReadingShelfCollection[];
   bookOfTheMonthId?: string | null;
+  moodboards: MoodboardCanvas[];
+  openWhenNotes: OpenWhenEnvelope[];
+  museumRooms: MuseumRoom[];
+  unsentLetters: UnsentLetter[];
+  traditions: FamilyTradition[];
+  traditionSubmissions: TraditionSubmission[];
+  champagnePromises: ChampagnePromisesState;
+  recipeBook: RecipeBookState;
   settings: AppSettings;
   lastSavedAt: string;
 }

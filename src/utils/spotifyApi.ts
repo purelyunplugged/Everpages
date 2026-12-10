@@ -1,13 +1,7 @@
-// Official Spotify Web API (Personal Tier OpenAPI specification) client
+// Official Spotify Web API (Personal Tier OpenAPI specification) client via authenticated server proxy
 // Source of truth: https://developer.spotify.com/reference/web-api/open-api-schema-personal.yaml
 
-import {
-  clearSpotifySession,
-  getValidSpotifyAccessToken,
-  refreshSpotifyAccessToken,
-} from './spotifyAuth';
-
-const SPOTIFY_API_BASE = 'https://api.spotify.com/v1';
+const SPOTIFY_API_BASE = '/api/spotify/v1';
 
 export type SpotifyErrorKind =
   | 'QUOTA_EXCEEDED'
@@ -290,27 +284,15 @@ async function requestSpotify<T>(
     }
   }
 
-  let token = await getValidSpotifyAccessToken();
-  if (!token) {
-    throw new SpotifyApiError('Spotify session expired or not connected', {
-      status: 401,
-      kind: 'NOT_AUTHORIZED',
-      detail: 'Please connect or reauthorize your Spotify account.',
-    });
-  }
-
   const maxRateLimitRetries = 2;
-  let refreshedOn401 = false;
 
   for (let attempt = 0; ; attempt++) {
     let response: Response;
     try {
       response = await fetch(url, {
         method,
-        headers: {
-          Authorization: `Bearer ${token}`,
-          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-        },
+        credentials: 'include',
+        headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
     } catch {
@@ -322,23 +304,15 @@ async function requestSpotify<T>(
       });
     }
 
-    if (response.status === 204 && allowEmpty204) {
+    if (response.status === 204 || response.status === 205) {
       return null as T;
     }
 
-    // Handle 401 once via forced refresh
-    if (response.status === 401 && !refreshedOn401) {
-      refreshedOn401 = true;
-      const freshToken = await refreshSpotifyAccessToken(true);
-      if (freshToken) {
-        token = freshToken;
-        continue;
-      }
-      clearSpotifySession();
+    if (response.status === 401) {
       throw new SpotifyApiError('Spotify authorization expired', {
         status: 401,
         kind: 'NOT_AUTHORIZED',
-        detail: 'Your Spotify session could not be refreshed. Please sign in with Spotify again.',
+        detail: 'Please sign in with Spotify to connect or refresh your session.',
       });
     }
 
@@ -386,17 +360,16 @@ async function requestSpotify<T>(
       const msg = errBody.error?.message || `Spotify error (${response.status})`;
       const reason = errBody.error?.reason ?? null;
 
-      if (response.status === 401) {
-        clearSpotifySession();
-        throw new SpotifyApiError(msg, {
-          status: 401,
-          kind: 'NOT_AUTHORIZED',
-          reason,
-          detail: 'Please sign in with Spotify again to refresh authorization.',
-        });
-      }
-
       if (response.status === 403) {
+        if (msg.toLowerCase() === 'forbidden origin') {
+          throw new SpotifyApiError(msg, {
+            status: 403,
+            kind: 'UNAVAILABLE',
+            reason,
+            detail:
+              'Request origin mismatch. Refresh the page or open Everpages from its primary URL.',
+          });
+        }
         const classified = classify403Error(msg, reason, isPlaybackControl);
         throw new SpotifyApiError(msg, {
           status: 403,
@@ -439,10 +412,26 @@ async function requestSpotify<T>(
       });
     }
 
-    const text = await response.text();
-    const data = text ? (JSON.parse(text) as T) : (null as T);
+    const text = (await response.text()).trim();
+    let data: T = null as T;
+    if (text) {
+      try {
+        data = JSON.parse(text) as T;
+      } catch {
+        if (allowEmpty204 || isPlaybackControl) {
+          data = null as T;
+        } else {
+          throw new SpotifyApiError('Unexpected response from Spotify', {
+            status: response.status,
+            kind: 'UNAVAILABLE',
+            detail:
+              'Received an unexpected response from Spotify. Please try refreshing your Spotify Library.',
+          });
+        }
+      }
+    }
 
-    if (method === 'GET' && cacheTtlMs > 0) {
+    if (method === 'GET' && cacheTtlMs > 0 && data !== null) {
       readCache.set(url, { expiresAt: Date.now() + cacheTtlMs, data });
     }
     return data;
@@ -460,9 +449,11 @@ export function fetchPlaybackState(): Promise<SpotifyPlaybackState | null> {
   );
 }
 
-export function fetchAvailableDevices(): Promise<{ devices: SpotifyDevice[] }> {
+export function fetchAvailableDevices(
+  skipCache = false
+): Promise<{ devices: SpotifyDevice[] }> {
   return requestSpotify<{ devices: SpotifyDevice[] }>('/me/player/devices', {
-    cacheTtlMs: 10_000,
+    cacheTtlMs: skipCache ? 0 : 10_000,
   });
 }
 

@@ -3514,6 +3514,7 @@ export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
                             animation: selectedElement.type === 'photo' ? 'flip' : 'unfold',
                             privacy: 'private',
                             indicatorStyle: 'corner',
+                            isSecretDiaryParagraph: false,
                           },
                         })
                       }
@@ -3549,9 +3550,81 @@ export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
                           false
                         )
                       }
-                      placeholder="Hidden story, note, or memory..."
+                      placeholder={
+                        selectedElement.hiddenLayer.isSecretDiaryParagraph
+                          ? 'Write a private diary paragraph hidden beneath this element...'
+                          : 'Hidden story, note, or memory...'
+                      }
                       className="w-full px-2 py-1 border border-[#633F34]/20 rounded text-[#633F34]"
                     />
+
+                    {/* Optional Hidden Photograph */}
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <label className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-[#FBF4EC] hover:bg-[#F3E2CE] border border-[#633F34]/20 text-[11px] font-medium text-[#5B0435] cursor-pointer">
+                        <ImagePlus className="w-3.5 h-3.5 text-[#A4524C]" />
+                        <span>{selectedElement.hiddenLayer.photoSrc ? 'Replace Hidden Photo' : 'Attach Hidden Photo'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file || !selectedElement.hiddenLayer) return;
+                            try {
+                              const dataUrl = await readAndOptimizeImageFile(file, 900);
+                              updateElement(selectedElement.id, {
+                                hiddenLayer: { ...selectedElement.hiddenLayer, photoSrc: dataUrl },
+                              });
+                            } catch {
+                              // ignore invalid image
+                            }
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                      {selectedElement.hiddenLayer.photoSrc && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateElement(selectedElement.id, {
+                              hiddenLayer: { ...selectedElement.hiddenLayer!, photoSrc: undefined },
+                            })
+                          }
+                          className="text-[11px] text-[#A4524C] hover:underline cursor-pointer"
+                        >
+                          Remove Photo
+                        </button>
+                      )}
+                    </div>
+
+                    {selectedElement.hiddenLayer.photoSrc && (
+                      <img
+                        src={selectedElement.hiddenLayer.photoSrc}
+                        alt="Hidden attachment preview"
+                        className="w-full h-24 object-cover rounded border border-[#633F34]/15"
+                      />
+                    )}
+
+                    {/* Secret Diary Paragraph Toggle */}
+                    <label className="flex items-center gap-2 px-2 py-1.5 rounded bg-[#FBF4EC] border border-[#633F34]/15 text-[11px] text-[#5B0435] font-medium cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(selectedElement.hiddenLayer.isSecretDiaryParagraph)}
+                        onChange={(e) =>
+                          updateElement(selectedElement.id, {
+                            hiddenLayer: {
+                              ...selectedElement.hiddenLayer!,
+                              isSecretDiaryParagraph: e.target.checked,
+                              privacy: e.target.checked ? 'private' : selectedElement.hiddenLayer!.privacy,
+                            },
+                          })
+                        }
+                        className="rounded border-[#633F34]"
+                      />
+                      <Lock className="w-3 h-3 text-[#5B0435]" />
+                      <span>Secret Diary Paragraph (Private Journal Ink)</span>
+                    </label>
+
                     <div className="grid grid-cols-2 gap-1.5">
                       <select
                         value={selectedElement.hiddenLayer.animation}
