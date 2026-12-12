@@ -26,6 +26,7 @@ import {
   SpokenQuote,
   StarVisualStyle,
 } from '../types/scrapbook';
+import { PALETTE_ACCENT_SWATCHES } from '../data/scrapbookPalettes';
 
 interface MemoryConstellationViewProps {
   constellations: ConstellationGroup[];
@@ -44,7 +45,7 @@ interface MemoryConstellationViewProps {
   onNavigateSection?: (section: string) => void;
 }
 
-const CONSTELLATION_COLORS = ['#EDA062', '#E0AE7F', '#F2DCDA', '#FBF4EC', '#A4524C', '#C4D1B8'];
+const CONSTELLATION_COLORS = PALETTE_ACCENT_SWATCHES.map((s) => s.value);
 
 interface ArchiveCandidate {
   id: string;
@@ -1171,19 +1172,24 @@ export const MemoryConstellationView: React.FC<MemoryConstellationViewProps> = (
                 placeholder="Longer constellation description (optional)"
                 className="w-full px-3 py-2 bg-white border border-[#633F34]/25 rounded-lg text-[#633F34]"
               />
-              <div className="flex gap-2 items-center">
-                <span className="text-[#633F34]">Color:</span>
-                {CONSTELLATION_COLORS.map((c) => (
-                  <button
-                    type="button"
-                    key={c}
-                    onClick={() => setGroupColor(c)}
-                    style={{ backgroundColor: c }}
-                    className={`w-7 h-7 rounded-full border-2 cursor-pointer ${
-                      groupColor === c ? 'border-[#5B0435] scale-110' : 'border-black/15'
-                    }`}
-                  />
-                ))}
+              <div className="space-y-1.5">
+                <span className="text-[#633F34] block">Constellation Color:</span>
+                <div className="flex flex-wrap gap-2 items-center">
+                  {PALETTE_ACCENT_SWATCHES.map((swatch) => (
+                    <button
+                      type="button"
+                      key={swatch.value}
+                      title={swatch.label}
+                      onClick={() => setGroupColor(swatch.value)}
+                      style={{ backgroundColor: swatch.value }}
+                      className={`w-6 h-6 rounded-full border-2 cursor-pointer transition-transform ${
+                        groupColor === swatch.value
+                          ? 'border-[#5B0435] ring-2 ring-[#EDA062] scale-110'
+                          : 'border-black/15 hover:scale-105'
+                      }`}
+                    />
+                  ))}
+                </div>
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button

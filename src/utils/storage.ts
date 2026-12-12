@@ -29,41 +29,350 @@ function openDatabase(): Promise<IDBDatabase> {
   });
 }
 
+function sanitizeWarmHex(
+  input: string | undefined,
+  mode: 'surface' | 'accent',
+  fallback: string
+): string {
+  if (!input || typeof input !== 'string') return fallback;
+  const trimmed = input.trim();
+  const match = /^#([0-9a-fA-F]{6})$/.exec(trimmed);
+  if (!match) return fallback;
+  const hex = `#${match[1].toUpperCase()}`;
+  const exactAllowed = new Set([
+    '#5B0435',
+    '#49032B',
+    '#3E0524',
+    '#74184A',
+    '#A4524C',
+    '#843B37',
+    '#B96452',
+    '#C67C46',
+    '#EDA062',
+    '#D58648',
+    '#E0AE7F',
+    '#633F34',
+    '#472A22',
+    '#3D211B',
+    '#FBF4EC',
+    '#F7E9D7',
+    '#F6E3CA',
+    '#F3E2CE',
+    '#F5D6B5',
+    '#EEDCC5',
+    '#EFC6A8',
+    '#E9BFB2',
+    '#E8C9AA',
+    '#DCACA1',
+    '#F5E6D4',
+    '#FFFDF9',
+    '#FFFDF8',
+  ]);
+  if (exactAllowed.has(hex)) return hex;
+
+  const r = parseInt(hex.slice(1, 3), 16) / 255;
+  const g = parseInt(hex.slice(3, 5), 16) / 255;
+  const b = parseInt(hex.slice(5, 7), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  const sat = max === 0 ? 0 : d / max;
+  let hue = 0;
+  if (d !== 0) {
+    if (max === r) hue = ((g - b) / d) % 6;
+    else if (max === g) hue = (b - r) / d + 2;
+    else hue = (r - g) / d + 4;
+    hue = Math.round(hue * 60);
+    if (hue < 0) hue += 360;
+  }
+
+  // Keep genuine warm creams / ivories / walnut browns / deep crimson violet
+  const isWarmCream = max >= 0.85 && sat <= 0.16 && hue >= 20 && hue <= 36;
+  const isWarmBrown = hue >= 10 && hue <= 30 && max <= 0.56 && sat <= 0.62;
+  const isCrimsonShade = hue >= 322 && hue <= 332 && max <= 0.39;
+  const isTerracottaShade = (hue <= 14 || hue >= 355) && max <= 0.68 && sat >= 0.38 && sat <= 0.65;
+  const isSandyShade = hue >= 22 && hue <= 33 && max >= 0.58 && sat <= 0.62;
+  if (isWarmCream || isWarmBrown || isCrimsonShade || isTerracottaShade || isSandyShade) {
+    return hex;
+  }
+
+  // Map off-palette purple, pink, yellow, green, or blue into the 5-color warm palette
+  if (mode === 'surface') {
+    if (max < 0.36) return '#5B0435';
+    if (max < 0.68) return '#E0AE7F';
+    if (sat > 0.3) return '#E8C9AA';
+    return '#F3E2CE';
+  }
+  if (hue >= 34 && hue <= 75) return '#EDA062';
+  if (hue >= 245 && hue <= 338) return max > 0.62 ? '#A4524C' : '#5B0435';
+  if (hue > 338 || hue < 18) return max > 0.78 ? '#E0AE7F' : '#A4524C';
+  return '#633F34';
+}
+
 export function hydrateStoreWithDefaults(raw: Partial<EverpagesStore>): EverpagesStore {
   const seed = createSeedStore();
+  const rawBooks = Array.isArray(raw.books) ? raw.books : seed.books;
+  const books = rawBooks.map((b) => ({
+    ...b,
+    coverColor: sanitizeWarmHex(b.coverColor, 'accent', '#5B0435'),
+    theme: b.theme
+      ? {
+          ...b.theme,
+          coverColor: sanitizeWarmHex(b.theme.coverColor, 'accent', '#5B0435'),
+          coverAccent: sanitizeWarmHex(b.theme.coverAccent, 'accent', '#EDA062'),
+          defaultHeadingColor: sanitizeWarmHex(b.theme.defaultHeadingColor, 'accent', '#5B0435'),
+          defaultTextColor: sanitizeWarmHex(b.theme.defaultTextColor, 'accent', '#633F34'),
+          defaultPaperColor: b.theme.defaultPaperColor
+            ? sanitizeWarmHex(b.theme.defaultPaperColor, 'surface', '#FBF4EC')
+            : b.theme.defaultPaperColor,
+          defaultBackgroundColor: b.theme.defaultBackgroundColor
+            ? sanitizeWarmHex(b.theme.defaultBackgroundColor, 'surface', '#EEDCC5')
+            : b.theme.defaultBackgroundColor,
+          decorativeColors: Array.isArray(b.theme.decorativeColors)
+            ? b.theme.decorativeColors.map((dc) => sanitizeWarmHex(dc, 'accent', '#A4524C'))
+            : b.theme.decorativeColors,
+        }
+      : b.theme,
+    pages: Array.isArray(b.pages)
+      ? b.pages.map((p) => ({
+          ...p,
+          paperColor: p.paperColor
+            ? sanitizeWarmHex(p.paperColor, 'surface', '#FBF4EC')
+            : p.paperColor,
+          backgroundColor: p.backgroundColor
+            ? sanitizeWarmHex(p.backgroundColor, 'surface', '#EEDCC5')
+            : p.backgroundColor,
+          headingColor: p.headingColor
+            ? sanitizeWarmHex(p.headingColor, 'accent', '#5B0435')
+            : p.headingColor,
+          textColor: p.textColor
+            ? sanitizeWarmHex(p.textColor, 'accent', '#633F34')
+            : p.textColor,
+          elements: Array.isArray(p.elements)
+            ? p.elements.map((el) => ({
+                ...el,
+                textColor: el.textColor
+                  ? sanitizeWarmHex(el.textColor, 'accent', '#633F34')
+                  : el.textColor,
+                boxBgColor: el.boxBgColor
+                  ? sanitizeWarmHex(el.boxBgColor, 'surface', '#FBF4EC')
+                  : el.boxBgColor,
+                borderColor: el.borderColor
+                  ? sanitizeWarmHex(el.borderColor, 'accent', '#633F34')
+                  : el.borderColor,
+                highlightColor: el.highlightColor
+                  ? sanitizeWarmHex(el.highlightColor, 'surface', '#E0AE7F')
+                  : el.highlightColor,
+                decorationColor: el.decorationColor
+                  ? sanitizeWarmHex(el.decorationColor, 'accent', '#A4524C')
+                  : el.decorationColor,
+                tintColor: el.tintColor
+                  ? sanitizeWarmHex(el.tintColor, 'accent', '#A4524C')
+                  : el.tintColor,
+                washiColor: el.washiColor
+                  ? sanitizeWarmHex(el.washiColor, 'surface', '#E0AE7F')
+                  : el.washiColor,
+                labelColor: el.labelColor
+                  ? sanitizeWarmHex(el.labelColor, 'accent', '#633F34')
+                  : el.labelColor,
+                accentColor: el.accentColor
+                  ? sanitizeWarmHex(el.accentColor, 'accent', '#EDA062')
+                  : el.accentColor,
+                pocket: el.pocket
+                  ? {
+                      ...el.pocket,
+                      color: sanitizeWarmHex(el.pocket.color, 'surface', '#E8C9AA'),
+                      items: Array.isArray(el.pocket.items)
+                        ? el.pocket.items.map((it) => ({
+                            ...it,
+                            paperColor: it.paperColor
+                              ? sanitizeWarmHex(it.paperColor, 'surface', '#FBF4EC')
+                              : it.paperColor,
+                          }))
+                        : el.pocket.items,
+                    }
+                  : el.pocket,
+              }))
+            : [],
+        }))
+      : [],
+  }));
+
+  const futureLetters = (Array.isArray(raw.futureLetters) ? raw.futureLetters : seed.futureLetters).map(
+    (ltr) => ({
+      ...ltr,
+      envelopeColor: sanitizeWarmHex(ltr.envelopeColor, 'surface', '#F3E2CE'),
+      sealColor: sanitizeWarmHex(ltr.sealColor, 'accent', '#5B0435'),
+    })
+  );
+
+  const littleDetails = (Array.isArray(raw.littleDetails) ? raw.littleDetails : seed.littleDetails).map(
+    (d) => ({
+      ...d,
+      paperTint: sanitizeWarmHex(d.paperTint, 'surface', '#FBF4EC'),
+    })
+  );
+
+  const openWhenNotes = (Array.isArray(raw.openWhenNotes) ? raw.openWhenNotes : seed.openWhenNotes).map(
+    (env) => ({
+      ...env,
+      envelopeColor: sanitizeWarmHex(env.envelopeColor, 'surface', '#F3E2CE'),
+      sealColor: sanitizeWarmHex(env.sealColor, 'accent', '#5B0435'),
+    })
+  );
+
+  const unsentLetters = (Array.isArray(raw.unsentLetters) ? raw.unsentLetters : seed.unsentLetters).map(
+    (ltr) => ({
+      ...ltr,
+      envelopeColor: sanitizeWarmHex(ltr.envelopeColor, 'surface', '#F3E2CE'),
+      sealColor: sanitizeWarmHex(ltr.sealColor, 'accent', '#5B0435'),
+      ribbonColor: sanitizeWarmHex(ltr.ribbonColor, 'accent', '#EDA062'),
+    })
+  );
+
+  const memoryJar = (Array.isArray(raw.memoryJar) ? raw.memoryJar : seed.memoryJar).map((note) => ({
+    ...note,
+    paperColor: sanitizeWarmHex(note.paperColor, 'surface', '#F6E3CA'),
+  }));
+
+  const spokenQuotes = (Array.isArray(raw.spokenQuotes) ? raw.spokenQuotes : seed.spokenQuotes).map(
+    (q) => ({
+      ...q,
+      paperColor: q.paperColor
+        ? sanitizeWarmHex(q.paperColor, 'surface', '#FBF4EC')
+        : q.paperColor,
+    })
+  );
+
+  const memoryCollections = (
+    Array.isArray(raw.memoryCollections) ? raw.memoryCollections : seed.memoryCollections
+  ).map((mc) => ({
+    ...mc,
+    coverColor: sanitizeWarmHex(mc.coverColor, 'accent', '#5B0435'),
+    coverAccent: sanitizeWarmHex(mc.coverAccent, 'accent', '#EDA062'),
+  }));
+
+  const musicCollections = (
+    Array.isArray(raw.musicCollections) ? raw.musicCollections : seed.musicCollections
+  ).map((mc) => ({
+    ...mc,
+    coverColor: sanitizeWarmHex(mc.coverColor, 'accent', '#5B0435'),
+    coverAccent: sanitizeWarmHex(mc.coverAccent, 'accent', '#EDA062'),
+  }));
+
+  const memoryPlaces = (
+    Array.isArray(raw.memoryPlaces) ? raw.memoryPlaces : seed.memoryPlaces
+  ).map((pl) => ({
+    ...pl,
+    pinColor: sanitizeWarmHex(pl.pinColor, 'accent', '#A4524C'),
+  }));
+
+  const constellations = (Array.isArray(raw.constellations) ? raw.constellations : seed.constellations).map(
+    (c) => ({
+      ...c,
+      color: sanitizeWarmHex(c.color, 'accent', '#EDA062'),
+    })
+  );
+
+  const readingBooks = (Array.isArray(raw.readingBooks) ? raw.readingBooks : seed.readingBooks).map(
+    (rb) => ({
+      ...rb,
+      spine: rb.spine
+        ? {
+            ...rb.spine,
+            color: sanitizeWarmHex(rb.spine.color, 'accent', '#5B0435'),
+            accentColor: sanitizeWarmHex(rb.spine.accentColor, 'accent', '#EDA062'),
+          }
+        : rb.spine,
+      bookmark: rb.bookmark
+        ? {
+            ...rb.bookmark,
+            color: sanitizeWarmHex(rb.bookmark.color, 'accent', '#5B0435'),
+            accentColor: sanitizeWarmHex(rb.bookmark.accentColor, 'accent', '#EDA062'),
+          }
+        : rb.bookmark,
+      bookplate: rb.bookplate
+        ? {
+            ...rb.bookplate,
+            paperColor: sanitizeWarmHex(rb.bookplate.paperColor, 'surface', '#FBF4EC'),
+            inkColor: sanitizeWarmHex(rb.bookplate.inkColor, 'accent', '#633F34'),
+          }
+        : rb.bookplate,
+    })
+  );
+
+  const moodboards = (Array.isArray(raw.moodboards) ? raw.moodboards : seed.moodboards).map((mb) => ({
+    ...mb,
+    canvasBgColor: sanitizeWarmHex(mb.canvasBgColor, 'surface', '#FBF4EC'),
+    paletteSwatches: Array.isArray(mb.paletteSwatches)
+      ? mb.paletteSwatches.map((s) => sanitizeWarmHex(s, 'accent', '#A4524C'))
+      : mb.paletteSwatches,
+    elements: Array.isArray(mb.elements)
+      ? mb.elements.map((el) => ({
+          ...el,
+          color: el.color ? sanitizeWarmHex(el.color, 'accent', '#A4524C') : el.color,
+          textColor: el.textColor ? sanitizeWarmHex(el.textColor, 'accent', '#5B0435') : el.textColor,
+          bgColor: el.bgColor ? sanitizeWarmHex(el.bgColor, 'surface', '#FBF4EC') : el.bgColor,
+        }))
+      : [],
+  }));
+
+  const museumRooms = (Array.isArray(raw.museumRooms) ? raw.museumRooms : seed.museumRooms).map(
+    (room) => ({
+      ...room,
+      wallColor: sanitizeWarmHex(room.wallColor, 'surface', '#EFE0CD'),
+      accentColor: sanitizeWarmHex(room.accentColor, 'accent', '#5B0435'),
+    })
+  );
+
+  const customPalettes = (
+    Array.isArray(raw.customPalettes) ? raw.customPalettes : seed.customPalettes
+  ).map((cp) => ({
+    ...cp,
+    colors: {
+      background: sanitizeWarmHex(cp.colors.background, 'surface', '#EEDCC5'),
+      paper: sanitizeWarmHex(cp.colors.paper, 'surface', '#FBF4EC'),
+      heading: sanitizeWarmHex(cp.colors.heading, 'accent', '#5B0435'),
+      text: sanitizeWarmHex(cp.colors.text, 'accent', '#633F34'),
+      accent: sanitizeWarmHex(cp.colors.accent, 'accent', '#A4524C'),
+      highlight: sanitizeWarmHex(cp.colors.highlight, 'surface', '#E0AE7F'),
+      border: sanitizeWarmHex(cp.colors.border, 'accent', '#633F34'),
+    },
+  }));
+
   return {
     version: typeof raw.version === 'number' ? raw.version : 3,
-    books: Array.isArray(raw.books) ? raw.books : seed.books,
+    books,
     diaryEntries: Array.isArray(raw.diaryEntries) ? raw.diaryEntries : seed.diaryEntries,
     invites: Array.isArray(raw.invites) ? raw.invites : seed.invites,
     contributions: Array.isArray(raw.contributions) ? raw.contributions : seed.contributions,
-    memoryJar: Array.isArray(raw.memoryJar) ? raw.memoryJar : seed.memoryJar,
-    futureLetters: Array.isArray(raw.futureLetters) ? raw.futureLetters : seed.futureLetters,
-    littleDetails: Array.isArray(raw.littleDetails) ? raw.littleDetails : seed.littleDetails,
-    spokenQuotes: Array.isArray(raw.spokenQuotes) ? raw.spokenQuotes : seed.spokenQuotes,
+    memoryJar,
+    futureLetters,
+    littleDetails,
+    spokenQuotes,
     keepsakes: Array.isArray(raw.keepsakes) ? raw.keepsakes : seed.keepsakes,
     memoryConnections: Array.isArray(raw.memoryConnections) ? raw.memoryConnections : seed.memoryConnections,
-    memoryCollections: Array.isArray(raw.memoryCollections) ? raw.memoryCollections : seed.memoryCollections,
+    memoryCollections,
+    memoryPlaces,
     musicMemories: Array.isArray(raw.musicMemories) ? raw.musicMemories : seed.musicMemories,
-    musicCollections: Array.isArray(raw.musicCollections) ? raw.musicCollections : seed.musicCollections,
-    constellations: Array.isArray(raw.constellations) ? raw.constellations : seed.constellations,
+    musicCollections,
+    constellations,
     constellationStars: Array.isArray(raw.constellationStars)
       ? raw.constellationStars
       : seed.constellationStars,
-    memoryPlaces: Array.isArray(raw.memoryPlaces) ? raw.memoryPlaces : seed.memoryPlaces,
     familyMembers: Array.isArray(raw.familyMembers) ? raw.familyMembers : seed.familyMembers,
-    customPalettes: Array.isArray(raw.customPalettes) ? raw.customPalettes : seed.customPalettes,
+    customPalettes,
     savedDesigns: Array.isArray(raw.savedDesigns) ? raw.savedDesigns : seed.savedDesigns,
-    readingBooks: Array.isArray(raw.readingBooks) ? raw.readingBooks : seed.readingBooks,
+    readingBooks,
     readingCollections: Array.isArray(raw.readingCollections)
       ? raw.readingCollections
       : seed.readingCollections,
     bookOfTheMonthId:
       raw.bookOfTheMonthId !== undefined ? raw.bookOfTheMonthId : seed.bookOfTheMonthId,
-    moodboards: Array.isArray(raw.moodboards) ? raw.moodboards : seed.moodboards,
-    openWhenNotes: Array.isArray(raw.openWhenNotes) ? raw.openWhenNotes : seed.openWhenNotes,
-    museumRooms: Array.isArray(raw.museumRooms) ? raw.museumRooms : seed.museumRooms,
-    unsentLetters: Array.isArray(raw.unsentLetters) ? raw.unsentLetters : seed.unsentLetters,
+    moodboards,
+    openWhenNotes,
+    museumRooms,
+    unsentLetters,
     traditions: Array.isArray(raw.traditions) ? raw.traditions : seed.traditions,
     traditionSubmissions: Array.isArray(raw.traditionSubmissions)
       ? raw.traditionSubmissions
@@ -73,6 +382,17 @@ export function hydrateStoreWithDefaults(raw: Partial<EverpagesStore>): Everpage
         ? {
             ...createSeedChampagnePromises(),
             ...raw.champagnePromises,
+            activeYear:
+              typeof raw.champagnePromises.activeYear === 'number'
+                ? raw.champagnePromises.activeYear
+                : createSeedChampagnePromises().activeYear,
+            years: raw.champagnePromises.years,
+            futureLetters: Array.isArray(raw.champagnePromises.futureLetters)
+              ? raw.champagnePromises.futureLetters.map((fl) => ({
+                  ...fl,
+                  waxSealColor: sanitizeWarmHex(fl.waxSealColor, 'accent', '#5B0435'),
+                }))
+              : [],
           }
         : seed.champagnePromises,
     recipeBook:
@@ -89,6 +409,7 @@ export function hydrateStoreWithDefaults(raw: Partial<EverpagesStore>): Everpage
               : [],
           }
         : seed.recipeBook,
+    driveFiles: Array.isArray(raw.driveFiles) ? raw.driveFiles : [],
     settings: {
       ...seed.settings,
       ...(raw.settings ?? {}),

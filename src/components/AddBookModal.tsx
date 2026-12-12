@@ -21,6 +21,7 @@ import {
 } from '../data/readingRoomData';
 import { readAndOptimizeImageFile } from '../utils/storage';
 import { BookSpineDesigner } from './BookSpineDesigner';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface OpenLibraryResult {
   key: string;
@@ -441,6 +442,21 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                     }}
                     placeholder="Or paste cover image URL..."
                     className="w-full px-3 py-1.5 rounded-lg bg-white border border-[#633F34]/20 text-[11px]"
+                  />
+
+                  <AestheticPhotoPicker
+                    selected={coverImage}
+                    onSelect={(src) => {
+                      setCoverImage(src);
+                      setCoverUrlDraft('');
+                    }}
+                    onClear={() => {
+                      setCoverImage(undefined);
+                      setCoverUrlDraft('');
+                    }}
+                    buttonLabel="Aesthetic Pictures"
+                    gridCols={2}
+                    maxHeightClass="max-h-44"
                   />
                 </div>
 

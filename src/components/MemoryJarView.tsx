@@ -12,14 +12,16 @@ import {
 } from 'lucide-react';
 import { DiaryMood, MemoryJarNote } from '../types/scrapbook';
 import { STICKER_LIBRARY } from '../data/stickersAndWashi';
+import { PALETTE_PAPER_SWATCHES, isColorDark } from '../data/scrapbookPalettes';
 import { readAndOptimizeImageFile } from '../utils/storage';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface MemoryJarViewProps {
   notes: MemoryJarNote[];
   onSaveNotes: (notes: MemoryJarNote[]) => void;
 }
 
-const SLIP_COLORS = ['#F6E3CA', '#F2DCDA', '#EBD2B7', '#FBF4EC', '#F3CEAA', '#EEDCC5'];
+const SLIP_COLORS = PALETTE_PAPER_SWATCHES;
 const CATEGORIES = ['Everyday Joy', 'Friendship', 'Family', 'Summer', 'Quiet Days', 'Travel', 'Milestone'];
 const MOODS: DiaryMood[] = ['joyful', 'peaceful', 'grateful', 'nostalgic', 'cozy', 'reflective', 'hopeful', 'melancholy'];
 
@@ -40,7 +42,7 @@ export const MemoryJarView: React.FC<MemoryJarViewProps> = ({ notes, onSaveNotes
   const [person, setPerson] = useState('');
   const [category, setCategory] = useState('Everyday Joy');
   const [stickerId, setStickerId] = useState('flower-daisy');
-  const [paperColor, setPaperColor] = useState(SLIP_COLORS[0]);
+  const [paperColor, setPaperColor] = useState(SLIP_COLORS[2].value);
 
   const years = useMemo(() => {
     const set = new Set(notes.map((n) => n.dateISO.slice(0, 4)).filter(Boolean));
@@ -246,31 +248,38 @@ export const MemoryJarView: React.FC<MemoryJarViewProps> = ({ notes, onSaveNotes
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {recapNotes.map((n) => (
-                  <div
-                    key={n.id}
-                    className="p-4 rounded-xl border border-[#633F34]/20 shadow-xs space-y-2 paper-fiber-overlay"
-                    style={{ backgroundColor: n.paperColor }}
-                  >
-                    <div className="flex justify-between text-[11px] text-[#633F34]/80">
-                      <span className="tabular-nums">{n.dateISO}</span>
-                      <span>
-                        {n.category} · {n.mood}
-                      </span>
-                    </div>
-                    <p className="font-handwritten text-2xl text-[#5B0435] leading-snug">{n.text}</p>
-                    {n.photoSrc && (
-                      <div className="photo-gloss-sheen rounded-lg overflow-hidden border border-[#633F34]/15">
-                        <img
-                          src={n.photoSrc}
-                          alt="Memory jar"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-40 object-cover"
-                        />
+                {recapNotes.map((n) => {
+                  const darkSlip = isColorDark(n.paperColor);
+                  return (
+                    <div
+                      key={n.id}
+                      className={`p-4 rounded-xl border shadow-xs space-y-2 paper-fiber-overlay ${
+                        darkSlip ? 'border-[#EDA062]/30' : 'border-[#633F34]/20'
+                      }`}
+                      style={{ backgroundColor: n.paperColor }}
+                    >
+                      <div className={`flex justify-between text-[11px] ${darkSlip ? 'text-[#F3E2CE]' : 'text-[#633F34]/80'}`}>
+                        <span className="tabular-nums">{n.dateISO}</span>
+                        <span>
+                          {n.category} · {n.mood}
+                        </span>
                       </div>
-                    )}
-                  </div>
-                ))}
+                      <p className={`font-handwritten text-2xl leading-snug ${darkSlip ? 'text-[#FBF4EC]' : 'text-[#5B0435]'}`}>
+                        {n.text}
+                      </p>
+                      {n.photoSrc && (
+                        <div className="photo-gloss-sheen rounded-lg overflow-hidden border border-[#633F34]/15">
+                          <img
+                            src={n.photoSrc}
+                            alt="Memory jar"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-40 object-cover"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </>
           )}
@@ -344,62 +353,81 @@ export const MemoryJarView: React.FC<MemoryJarViewProps> = ({ notes, onSaveNotes
           {/* Right: Pulled Note Display + Recent Slips */}
           <div className="lg:col-span-7 space-y-6">
             <AnimatePresence mode="wait">
-              {pickedNote ? (
-                <motion.div
-                  key={pickedNote.id}
-                  initial={{ opacity: 0, y: 24, rotate: -2, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                  className="p-6 sm:p-8 rounded-2xl border border-[#633F34]/25 paper-sheet-shadow paper-fiber-overlay relative"
-                  style={{ backgroundColor: pickedNote.paperColor }}
-                >
-                  {/* Crease line down middle of unfolded slip */}
-                  <div className="absolute inset-x-6 top-1/2 h-px bg-[#633F34]/8 pointer-events-none" />
+              {pickedNote ? (() => {
+                const darkPicked = isColorDark(pickedNote.paperColor);
+                return (
+                  <motion.div
+                    key={pickedNote.id}
+                    initial={{ opacity: 0, y: 24, rotate: -2, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                    className={`p-6 sm:p-8 rounded-2xl border paper-sheet-shadow paper-fiber-overlay relative ${
+                      darkPicked ? 'border-[#EDA062]/35' : 'border-[#633F34]/25'
+                    }`}
+                    style={{ backgroundColor: pickedNote.paperColor }}
+                  >
+                    {/* Crease line down middle of unfolded slip */}
+                    <div
+                      className={`absolute inset-x-6 top-1/2 h-px pointer-events-none ${
+                        darkPicked ? 'bg-[#FBF4EC]/15' : 'bg-[#633F34]/8'
+                      }`}
+                    />
 
-                  <div className="flex items-start justify-between gap-3 relative z-10">
-                    <div className="text-xs text-[#633F34]/85 font-medium">
-                      <span className="tabular-nums">{pickedNote.dateISO}</span>
-                      <span aria-hidden="true"> · </span>
-                      <span>{pickedNote.category}</span>
-                      <span aria-hidden="true"> · </span>
-                      <span className="capitalize">{pickedNote.mood}</span>
-                      {pickedNote.person && (
-                        <>
-                          <span aria-hidden="true"> · </span>
-                          <span>with {pickedNote.person}</span>
-                        </>
-                      )}
+                    <div className="flex items-start justify-between gap-3 relative z-10">
+                      <div className={`text-xs font-medium ${darkPicked ? 'text-[#F3E2CE]' : 'text-[#633F34]/85'}`}>
+                        <span className="tabular-nums">{pickedNote.dateISO}</span>
+                        <span aria-hidden="true"> · </span>
+                        <span>{pickedNote.category}</span>
+                        <span aria-hidden="true"> · </span>
+                        <span className="capitalize">{pickedNote.mood}</span>
+                        {pickedNote.person && (
+                          <>
+                            <span aria-hidden="true"> · </span>
+                            <span>with {pickedNote.person}</span>
+                          </>
+                        )}
+                      </div>
+                      <button
+                        onClick={() => handleDeleteNote(pickedNote.id)}
+                        className={`p-1.5 rounded-lg cursor-pointer ${
+                          darkPicked
+                            ? 'hover:bg-white/10 text-[#EDA062]'
+                            : 'hover:bg-[#633F34]/10 text-[#A4524C]'
+                        }`}
+                        title="Remove from jar"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
-                    <button
-                      onClick={() => handleDeleteNote(pickedNote.id)}
-                      className="p-1.5 rounded-lg hover:bg-[#633F34]/10 text-[#A4524C] cursor-pointer"
-                      title="Remove from jar"
+
+                    <p
+                      className={`font-handwritten text-3xl mt-4 leading-snug relative z-10 ${
+                        darkPicked ? 'text-[#FBF4EC]' : 'text-[#5B0435]'
+                      }`}
                     >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
+                      {pickedNote.text}
+                    </p>
 
-                  <p className="font-handwritten text-3xl text-[#5B0435] mt-4 leading-snug relative z-10">{pickedNote.text}</p>
+                    {pickedNote.photoSrc && (
+                      <div className="mt-5 bg-[#FFFDF9] p-2.5 pb-4 border border-[#633F34]/20 shadow-sm max-w-sm rotate-1 photo-gloss-sheen relative z-10">
+                        <img
+                          src={pickedNote.photoSrc}
+                          alt="Memory jar photo"
+                          referrerPolicy="no-referrer"
+                          className="w-full aspect-[4/3] object-cover"
+                        />
+                      </div>
+                    )}
 
-                  {pickedNote.photoSrc && (
-                    <div className="mt-5 bg-[#FFFDF9] p-2.5 pb-4 border border-[#633F34]/20 shadow-sm max-w-sm rotate-1 photo-gloss-sheen relative z-10">
-                      <img
-                        src={pickedNote.photoSrc}
-                        alt="Memory jar photo"
-                        referrerPolicy="no-referrer"
-                        className="w-full aspect-[4/3] object-cover"
-                      />
-                    </div>
-                  )}
-
-                  {pickedNote.stickerId && (
-                    <div className="w-16 h-16 mt-4 ml-auto diecut-sticker relative z-10">
-                      {STICKER_LIBRARY.find((s) => s.id === pickedNote.stickerId)?.render()}
-                    </div>
-                  )}
-                </motion.div>
-              ) : (
+                    {pickedNote.stickerId && (
+                      <div className="w-16 h-16 mt-4 ml-auto diecut-sticker relative z-10">
+                        {STICKER_LIBRARY.find((s) => s.id === pickedNote.stickerId)?.render()}
+                      </div>
+                    )}
+                  </motion.div>
+                );
+              })() : (
                 <div className="p-8 rounded-2xl border border-dashed border-[#633F34]/30 bg-[#FBF4EC]/75 text-center">
                   <p className="font-serif-display text-xl text-[#5B0435]">
                     Pull a folded note from the jar
@@ -417,21 +445,32 @@ export const MemoryJarView: React.FC<MemoryJarViewProps> = ({ notes, onSaveNotes
                 Notes Inside This Jar
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {filteredNotes.map((n) => (
-                  <button
-                    key={n.id}
-                    onClick={() => setPickedNote(n)}
-                    className={`p-3.5 rounded-xl border text-left transition-transform hover:-translate-y-0.5 cursor-pointer paper-fiber-overlay ${
-                      pickedNote?.id === n.id ? 'border-[#5B0435] ring-1 ring-[#5B0435]' : 'border-[#633F34]/20'
-                    }`}
-                    style={{ backgroundColor: n.paperColor }}
-                  >
-                    <div className="text-[11px] text-[#A4524C] tabular-nums">
-                      {n.dateISO} · {n.category}
-                    </div>
-                    <p className="font-handwritten text-xl text-[#5B0435] mt-1 line-clamp-2">{n.text}</p>
-                  </button>
-                ))}
+                {filteredNotes.map((n) => {
+                  const darkCard = isColorDark(n.paperColor);
+                  return (
+                    <button
+                      key={n.id}
+                      onClick={() => setPickedNote(n)}
+                      className={`p-3.5 rounded-xl border text-left transition-transform hover:-translate-y-0.5 cursor-pointer paper-fiber-overlay ${
+                        pickedNote?.id === n.id
+                          ? darkCard
+                            ? 'border-[#EDA062] ring-1 ring-[#EDA062]'
+                            : 'border-[#5B0435] ring-1 ring-[#5B0435]'
+                          : darkCard
+                            ? 'border-[#EDA062]/25'
+                            : 'border-[#633F34]/20'
+                      }`}
+                      style={{ backgroundColor: n.paperColor }}
+                    >
+                      <div className={`text-[11px] tabular-nums ${darkCard ? 'text-[#EDA062]' : 'text-[#A4524C]'}`}>
+                        {n.dateISO} · {n.category}
+                      </div>
+                      <p className={`font-handwritten text-xl mt-1 line-clamp-2 ${darkCard ? 'text-[#FBF4EC]' : 'text-[#5B0435]'}`}>
+                        {n.text}
+                      </p>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -517,15 +556,18 @@ export const MemoryJarView: React.FC<MemoryJarViewProps> = ({ notes, onSaveNotes
 
               <div>
                 <label className="block font-medium text-[#633F34] mb-1.5">Paper Slip Color</label>
-                <div className="flex gap-2">
-                  {SLIP_COLORS.map((col) => (
+                <div className="flex flex-wrap gap-2">
+                  {SLIP_COLORS.map((swatch) => (
                     <button
                       type="button"
-                      key={col}
-                      onClick={() => setPaperColor(col)}
-                      style={{ backgroundColor: col }}
-                      className={`w-7 h-7 rounded-full border-2 cursor-pointer ${
-                        paperColor === col ? 'border-[#5B0435] scale-110' : 'border-black/15'
+                      key={swatch.value}
+                      title={swatch.label}
+                      onClick={() => setPaperColor(swatch.value)}
+                      style={{ backgroundColor: swatch.value }}
+                      className={`w-7 h-7 rounded-full border-2 cursor-pointer transition-transform ${
+                        paperColor === swatch.value
+                          ? 'border-[#5B0435] ring-2 ring-[#EDA062] scale-110'
+                          : 'border-black/15 hover:scale-105'
                       }`}
                     />
                   ))}
@@ -553,6 +595,33 @@ export const MemoryJarView: React.FC<MemoryJarViewProps> = ({ notes, onSaveNotes
                   <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
                 </label>
               </div>
+
+              {photoSrc && (
+                <div className="flex items-center gap-3">
+                  <img
+                    src={photoSrc}
+                    alt="Memory attachment"
+                    referrerPolicy="no-referrer"
+                    className="w-16 h-16 rounded-lg object-cover border border-[#633F34]/25"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setPhotoSrc(undefined)}
+                    className="text-xs text-[#A4524C] hover:underline cursor-pointer"
+                  >
+                    Remove photo
+                  </button>
+                </div>
+              )}
+
+              <AestheticPhotoPicker
+                selected={photoSrc}
+                onSelect={(src) => setPhotoSrc(src)}
+                onClear={() => setPhotoSrc(undefined)}
+                buttonLabel="Choose Aesthetic Picture"
+                gridCols={4}
+                maxHeightClass="max-h-44"
+              />
 
               <div className="flex justify-end gap-2 pt-3 border-t border-[#633F34]/15">
                 <button

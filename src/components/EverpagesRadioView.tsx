@@ -86,11 +86,19 @@ interface PickedMusicRef {
 }
 
 const COLLECTION_COVER_SWATCHES = [
-  { color: '#5B0435', accent: '#EDA062', label: 'Crimson Velvet' },
-  { color: '#A4524C', accent: '#FBF4EC', label: 'Terracotta' },
-  { color: '#EDA062', accent: '#5B0435', label: 'Warm Amber' },
+  { color: '#5B0435', accent: '#EDA062', label: 'Crimson Violet' },
+  { color: '#3E0524', accent: '#F3E2CE', label: 'Deep Wine' },
+  { color: '#74184A', accent: '#F7E9D7', label: 'Velvet Mulberry' },
+  { color: '#A4524C', accent: '#FBF4EC', label: 'Terracotta Clay' },
+  { color: '#843B37', accent: '#F3E2CE', label: 'Rust Garnet' },
+  { color: '#B96452', accent: '#FBF4EC', label: 'Spiced Clay' },
+  { color: '#C67C46', accent: '#FBF4EC', label: 'Burnished Copper' },
+  { color: '#EDA062', accent: '#5B0435', label: 'Sandy Brown' },
+  { color: '#D58648', accent: '#3D211B', label: 'Amber Ochre' },
+  { color: '#E0AE7F', accent: '#472A22', label: 'Sandy Clay' },
   { color: '#633F34', accent: '#E0AE7F', label: 'Chocolate Plum' },
-  { color: '#E0AE7F', accent: '#5B0435', label: 'Sandy Clay' },
+  { color: '#472A22', accent: '#E0AE7F', label: 'Roasted Espresso' },
+  { color: '#F3E2CE', accent: '#5B0435', label: 'Antique Sand' },
 ];
 
 export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
@@ -520,7 +528,7 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
             type="button"
             onClick={() => playItem({ uris: [t.uri] })}
             title="Play on active Spotify device (Premium required)"
-            className="w-9 h-9 rounded-lg bg-[#5B0435] hover:bg-[#720A45] text-[#FBF4EC] flex items-center justify-center cursor-pointer"
+            className="w-9 h-9 rounded-lg bg-[#5B0435] hover:bg-[#49032B] text-[#FBF4EC] flex items-center justify-center cursor-pointer"
           >
             <Play className="w-3.5 h-3.5 ml-0.5" />
           </button>
@@ -606,7 +614,7 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
               type="button"
               onClick={connectSpotify}
               disabled={uiStatus === 'CONNECTING'}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#5B0435] hover:bg-[#720A45] text-[#FBF4EC] text-xs font-semibold shadow-xs cursor-pointer whitespace-nowrap disabled:opacity-65"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#5B0435] hover:bg-[#49032B] text-[#FBF4EC] text-xs font-semibold shadow-xs cursor-pointer whitespace-nowrap disabled:opacity-65"
             >
               <SpotifyBrandMark className="w-4 h-4" tone="green" />
               <span>
@@ -767,7 +775,7 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
                 type="button"
                 onClick={connectSpotify}
                 disabled={uiStatus === 'CONNECTING'}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5B0435] hover:bg-[#720A45] text-[#FBF4EC] text-xs font-semibold cursor-pointer whitespace-nowrap disabled:opacity-65"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5B0435] hover:bg-[#49032B] text-[#FBF4EC] text-xs font-semibold cursor-pointer whitespace-nowrap disabled:opacity-65"
               >
                 <SpotifyBrandMark className="w-4 h-4" tone="green" />
                 <span>{uiStatus === 'CONNECTING' ? 'Connecting…' : 'Connect Spotify'}</span>
@@ -841,7 +849,7 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
                   </div>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 rounded-xl bg-[#5B0435] hover:bg-[#720A45] text-[#FBF4EC] text-xs font-semibold cursor-pointer whitespace-nowrap"
+                    className="px-5 py-2.5 rounded-xl bg-[#5B0435] hover:bg-[#49032B] text-[#FBF4EC] text-xs font-semibold cursor-pointer whitespace-nowrap"
                   >
                     Search Catalog
                   </button>
@@ -2021,18 +2029,19 @@ export const EverpagesRadioView: React.FC<EverpagesRadioViewProps> = ({
                 />
               </div>
               <div>
-                <label className="block font-medium text-[#5B0435] mb-1">Sleeve Color</label>
-                <div className="flex gap-2">
+                <label className="block font-medium text-[#5B0435] mb-1.5">Sleeve Color</label>
+                <div className="flex flex-wrap gap-2">
                   {COLLECTION_COVER_SWATCHES.map((sw, idx) => (
                     <button
                       type="button"
                       key={sw.label}
+                      title={sw.label}
                       onClick={() => setNewColColorIdx(idx)}
                       style={{ backgroundColor: sw.color }}
-                      className={`w-7 h-7 rounded-full border cursor-pointer ${
+                      className={`w-7 h-7 rounded-full border cursor-pointer transition-transform ${
                         newColColorIdx === idx
-                          ? 'ring-2 ring-offset-2 ring-[#5B0435]'
-                          : 'border-black/20'
+                          ? 'ring-2 ring-offset-2 ring-[#5B0435] scale-110'
+                          : 'border-black/20 hover:scale-105'
                       }`}
                     />
                   ))}

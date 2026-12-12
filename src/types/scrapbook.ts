@@ -1056,10 +1056,17 @@ export interface ChampagneGoal {
   updatedAt: string;
 }
 
+export interface ChampagneBottleCelebration {
+  poppedAt: string;
+  sipsTaken: number; // 0 to 5 sips per poured glass
+  toastedNote?: string;
+}
+
 export interface ChampagneAnnualCollection {
   year: number;
   goals: ChampagneGoal[];
   yearEndSummary?: string;
+  poppedBottles?: Partial<Record<ChampagneBottleKey, ChampagneBottleCelebration>>;
   createdAt: string;
 }
 
@@ -1179,6 +1186,17 @@ export interface RecipeBookState {
   shoppingList: ShoppingListItem[];
 }
 
+export interface DriveStoredFileRecord {
+  id: string;
+  driveFileId: string;
+  folderId: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  uploadDate: string;
+  webViewLink?: string;
+}
+
 export interface EverpagesStore {
   version: number;
   books: ScrapbookBook[];
@@ -1211,6 +1229,7 @@ export interface EverpagesStore {
   traditionSubmissions: TraditionSubmission[];
   champagnePromises: ChampagnePromisesState;
   recipeBook: RecipeBookState;
+  driveFiles: DriveStoredFileRecord[];
   settings: AppSettings;
   lastSavedAt: string;
 }

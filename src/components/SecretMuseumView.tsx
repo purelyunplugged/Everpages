@@ -26,8 +26,13 @@ import {
   ScrapbookBook,
   SpokenQuote,
 } from '../types/scrapbook';
-import { isColorDark } from '../data/scrapbookPalettes';
+import {
+  PALETTE_ACCENT_SWATCHES,
+  PALETTE_PAPER_SWATCHES,
+  isColorDark,
+} from '../data/scrapbookPalettes';
 import { readAndOptimizeImageFile } from '../utils/storage';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface SecretMuseumViewProps {
   rooms: MuseumRoom[];
@@ -846,25 +851,64 @@ export const SecretMuseumView: React.FC<SecretMuseumViewProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-4 pt-1 text-xs">
-              <label className="flex items-center gap-2">
-                <span className="font-medium text-[#5B0435]">Wall Color:</span>
-                <input
-                  type="color"
-                  value={roomWall}
-                  onChange={(e) => setRoomWall(e.target.value)}
-                  className="w-8 h-7 rounded border border-[#633F34]/20 cursor-pointer"
-                />
-              </label>
-              <label className="flex items-center gap-2">
-                <span className="font-medium text-[#5B0435]">Plaque Accent:</span>
-                <input
-                  type="color"
-                  value={roomAccent}
-                  onChange={(e) => setRoomAccent(e.target.value)}
-                  className="w-8 h-7 rounded border border-[#633F34]/20 cursor-pointer"
-                />
-              </label>
+            <div className="space-y-3 pt-1 text-xs">
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="font-medium text-[#5B0435]">Wall Color</span>
+                  <input
+                    type="color"
+                    aria-label="Custom wall color"
+                    value={roomWall}
+                    onChange={(e) => setRoomWall(e.target.value)}
+                    className="w-7 h-6 rounded border border-[#633F34]/20 cursor-pointer"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {PALETTE_PAPER_SWATCHES.map((sw) => (
+                    <button
+                      type="button"
+                      key={sw.value}
+                      title={sw.label}
+                      onClick={() => setRoomWall(sw.value)}
+                      style={{ backgroundColor: sw.value }}
+                      className={`w-6 h-6 rounded-full border cursor-pointer transition-transform ${
+                        roomWall.toUpperCase() === sw.value
+                          ? 'border-[#5B0435] ring-2 ring-[#EDA062] scale-110'
+                          : 'border-black/15 hover:scale-105'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="font-medium text-[#5B0435]">Plaque Accent</span>
+                  <input
+                    type="color"
+                    aria-label="Custom plaque accent"
+                    value={roomAccent}
+                    onChange={(e) => setRoomAccent(e.target.value)}
+                    className="w-7 h-6 rounded border border-[#633F34]/20 cursor-pointer"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {PALETTE_ACCENT_SWATCHES.map((sw) => (
+                    <button
+                      type="button"
+                      key={sw.value}
+                      title={sw.label}
+                      onClick={() => setRoomAccent(sw.value)}
+                      style={{ backgroundColor: sw.value }}
+                      className={`w-6 h-6 rounded-full border cursor-pointer transition-transform ${
+                        roomAccent.toUpperCase() === sw.value
+                          ? 'border-[#5B0435] ring-2 ring-[#EDA062] scale-110'
+                          : 'border-black/15 hover:scale-105'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
             </div>
 
             <div className="flex items-center justify-between pt-3 border-t border-[#633F34]/15">
@@ -1094,27 +1138,39 @@ export const SecretMuseumView: React.FC<SecretMuseumViewProps> = ({
               />
             </div>
 
-            <div className="flex items-center justify-between gap-3 pt-1">
-              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EEDCC5] text-xs font-medium text-[#5B0435] cursor-pointer hover:bg-[#EDA062]/50">
-                <ImagePlus className="w-4 h-4 text-[#A4524C]" />
-                <span>{exPhoto ? 'Change Photograph' : 'Upload Photograph'}</span>
-                <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
-              </label>
-              {exPhoto && (
-                <button
-                  type="button"
-                  onClick={() => setExPhoto(undefined)}
-                  className="text-xs text-[#A4524C] hover:underline cursor-pointer"
-                >
-                  Remove photo
-                </button>
-              )}
+            <div className="space-y-2 pt-1">
+              <div className="flex items-center justify-between gap-3">
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EEDCC5] text-xs font-medium text-[#5B0435] cursor-pointer hover:bg-[#EDA062]/50">
+                  <ImagePlus className="w-4 h-4 text-[#A4524C]" />
+                  <span>{exPhoto ? 'Change Photograph' : 'Upload Photograph'}</span>
+                  <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+                </label>
+                {exPhoto && (
+                  <button
+                    type="button"
+                    onClick={() => setExPhoto(undefined)}
+                    className="text-xs text-[#A4524C] hover:underline cursor-pointer"
+                  >
+                    Remove photo
+                  </button>
+                )}
+              </div>
+
+              <AestheticPhotoPicker
+                selected={exPhoto}
+                onSelect={(src) => setExPhoto(src)}
+                onClear={() => setExPhoto(undefined)}
+                buttonLabel="Choose Aesthetic Picture"
+                gridCols={4}
+                maxHeightClass="max-h-44"
+              />
             </div>
 
             {exPhoto && (
               <img
                 src={exPhoto}
                 alt="Preview"
+                referrerPolicy="no-referrer"
                 className="h-28 w-44 object-cover rounded-lg border border-[#633F34]/20"
               />
             )}

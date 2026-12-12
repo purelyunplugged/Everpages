@@ -18,8 +18,10 @@ import {
   ScrapbookElement,
   SpokenQuote,
 } from '../types/scrapbook';
+import { PALETTE_PAPER_SWATCHES, isColorDark } from '../data/scrapbookPalettes';
 import { readAndOptimizeImageFile } from '../utils/storage';
 import { PrivacyIndicator } from './PrivacyBadge';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface ThingsPeopleSaidViewProps {
   quotes: SpokenQuote[];
@@ -46,13 +48,10 @@ const STYLE_OPTIONS: Array<{
   { id: 'paper-strip', label: 'Decorative paper strip', description: 'Taped ribbon strip for margins' },
 ];
 
-const PAPER_TINTS = [
-  { label: 'Warm Ivory', color: '#FBF4EC' },
-  { label: 'Soft Parchment', color: '#F5E6D4' },
-  { label: 'Sandy Clay', color: '#EDD2B5' },
-  { label: 'Blush Paper', color: '#F2DCDA' },
-  { label: 'Apricot Tint', color: '#FBE5CF' },
-];
+const PAPER_TINTS = PALETTE_PAPER_SWATCHES.map((s) => ({
+  label: s.label,
+  color: s.value,
+}));
 
 export const ThingsPeopleSaidView: React.FC<ThingsPeopleSaidViewProps> = ({
   quotes,
@@ -261,6 +260,7 @@ export const ThingsPeopleSaidView: React.FC<ThingsPeopleSaidViewProps> = ({
       });
     } else {
       const mapped = styleMap[placingQuote.visualStyle];
+      const cardBg = placingQuote.paperColor || '#FBF4EC';
       onPlaceQuoteInBook(targetBookId, safeIdx, {
         type: 'text',
         x: 140 + Math.round(Math.random() * 120),
@@ -276,8 +276,8 @@ export const ThingsPeopleSaidView: React.FC<ThingsPeopleSaidViewProps> = ({
         textVariant: mapped.textVariant,
         fontFamily: mapped.fontFamily,
         fontSize: mapped.fontSize,
-        textColor: '#5B0435',
-        boxBgColor: placingQuote.paperColor || '#FBF4EC',
+        textColor: isColorDark(cardBg) ? '#FBF4EC' : '#5B0435',
+        boxBgColor: cardBg,
         textAlign: 'left',
         lineHeight: 1.45,
         sourceQuoteId: placingQuote.id,
@@ -312,7 +312,7 @@ export const ThingsPeopleSaidView: React.FC<ThingsPeopleSaidViewProps> = ({
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-xl hover:bg-[#720A45] transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-xl hover:bg-[#49032B] transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
         >
           <Plus className="w-4 h-4" />
           <span>Save a Quote</span>
@@ -402,12 +402,15 @@ export const ThingsPeopleSaidView: React.FC<ThingsPeopleSaidViewProps> = ({
               ? Math.max(0, linkedBook.pages.findIndex((p) => p.id === item.linkedPageId))
               : 0;
             const bg = item.paperColor || '#FBF4EC';
+            const darkQuoteCard = isColorDark(bg);
             const tilt = idx % 3 === 0 ? '-rotate-[0.6deg]' : idx % 3 === 1 ? 'rotate-[0.5deg]' : '';
 
             return (
               <article
                 key={item.id}
-                className={`group relative rounded-xl border border-[#633F34]/20 shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between gap-4 paper-fiber-overlay ${tilt} hover:rotate-0`}
+                className={`group relative rounded-xl border shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between gap-4 paper-fiber-overlay ${
+                  darkQuoteCard ? 'border-[#EDA062]/30' : 'border-[#633F34]/20'
+                } ${tilt} hover:rotate-0`}
                 style={{ backgroundColor: bg }}
               >
                 {/* Decorative Top Detail per Visual Style */}
@@ -415,13 +418,23 @@ export const ThingsPeopleSaidView: React.FC<ThingsPeopleSaidViewProps> = ({
                   <div className="h-3.5 -mt-7 mx-auto w-24 bg-[#EDA062]/75 border border-[#633F34]/15 rotate-[-1.5deg] shadow-xs washi-edge" />
                 )}
                 {item.visualStyle === 'newspaper' && (
-                  <div className="border-b-2 border-double border-[#633F34]/40 pb-1.5 flex items-center justify-between text-[10px] uppercase tracking-widest text-[#633F34] font-serif-display">
+                  <div
+                    className={`border-b-2 border-double pb-1.5 flex items-center justify-between text-[10px] uppercase tracking-widest font-serif-display ${
+                      darkQuoteCard
+                        ? 'border-[#FBF4EC]/35 text-[#F3E2CE]'
+                        : 'border-[#633F34]/40 text-[#633F34]'
+                    }`}
+                  >
                     <span>Daily Chronicle</span>
                     <span className="tabular-nums">{item.dateISO}</span>
                   </div>
                 )}
                 {item.visualStyle === 'typewriter' && (
-                  <div className="text-[10px] font-typewriter uppercase tracking-wider text-[#A4524C]">
+                  <div
+                    className={`text-[10px] font-typewriter uppercase tracking-wider ${
+                      darkQuoteCard ? 'text-[#EDA062]' : 'text-[#A4524C]'
+                    }`}
+                  >
                     Typed Slip · {item.dateISO}
                   </div>
                 )}
@@ -446,48 +459,70 @@ export const ThingsPeopleSaidView: React.FC<ThingsPeopleSaidViewProps> = ({
 
                 {/* Quote Body by Visual Style */}
                 {item.visualStyle === 'speech-bubble' ? (
-                  <div className="relative bg-white/90 border border-[#A4524C]/30 rounded-2xl p-4 shadow-xs">
+                  <div className="relative bg-white/95 border border-[#A4524C]/30 rounded-2xl p-4 shadow-xs">
                     <p className="font-handwritten text-2xl text-[#5B0435] leading-snug">
                       “{item.quote}”
                     </p>
-                    <div className="w-3.5 h-3.5 bg-white/90 border-r border-b border-[#A4524C]/30 rotate-45 absolute -bottom-2 left-7" />
+                    <div className="w-3.5 h-3.5 bg-white/95 border-r border-b border-[#A4524C]/30 rotate-45 absolute -bottom-2 left-7" />
                   </div>
                 ) : item.visualStyle === 'typewriter' ? (
-                  <blockquote className="font-typewriter text-sm sm:text-[15px] text-[#3B231E] leading-relaxed">
+                  <blockquote
+                    className={`font-typewriter text-sm sm:text-[15px] leading-relaxed ${
+                      darkQuoteCard ? 'text-[#FBF4EC]' : 'text-[#3B231E]'
+                    }`}
+                  >
                     “{item.quote}”
                   </blockquote>
                 ) : item.visualStyle === 'newspaper' ? (
-                  <blockquote className="font-serif-display text-lg font-medium text-[#3B231E] leading-snug">
+                  <blockquote
+                    className={`font-serif-display text-lg font-medium leading-snug ${
+                      darkQuoteCard ? 'text-[#FBF4EC]' : 'text-[#3B231E]'
+                    }`}
+                  >
                     “{item.quote}”
                   </blockquote>
                 ) : item.visualStyle === 'paper-strip' ? (
-                  <blockquote className="bg-[#5B0435] text-[#FBF4EC] px-3.5 py-2.5 font-typewriter text-sm leading-relaxed shadow-xs">
+                  <blockquote
+                    className={`px-3.5 py-2.5 font-typewriter text-sm leading-relaxed shadow-xs ${
+                      darkQuoteCard
+                        ? 'bg-[#FBF4EC] text-[#5B0435]'
+                        : 'bg-[#5B0435] text-[#FBF4EC]'
+                    }`}
+                  >
                     “{item.quote}”
                   </blockquote>
                 ) : (
-                  <blockquote className="font-handwritten text-2xl text-[#5B0435] leading-snug">
+                  <blockquote
+                    className={`font-handwritten text-2xl leading-snug ${
+                      darkQuoteCard ? 'text-[#FBF4EC]' : 'text-[#5B0435]'
+                    }`}
+                  >
                     “{item.quote}”
                   </blockquote>
                 )}
 
                 {/* Context & Speaker */}
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#633F34]">
-                    <span className="font-semibold text-[#5B0435]">— {item.speaker}</span>
+                  <div className={`flex items-center justify-between gap-2 text-xs ${darkQuoteCard ? 'text-[#F3E2CE]' : 'text-[#633F34]'}`}>
+                    <span className={`font-semibold ${darkQuoteCard ? 'text-[#FBF4EC]' : 'text-[#5B0435]'}`}>
+                      — {item.speaker}
+                    </span>
                     <PrivacyIndicator privacy={item.privacy} />
                   </div>
 
                   {item.context && (
-                    <p className="text-xs text-[#633F34]/90 leading-relaxed">{item.context}</p>
+                    <p className={`text-xs leading-relaxed ${darkQuoteCard ? 'text-[#F7E9D7]/90' : 'text-[#633F34]/90'}`}>
+                      {item.context}
+                    </p>
                   )}
 
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#633F34]/80">
+                  <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] ${darkQuoteCard ? 'text-[#F3E2CE]/85' : 'text-[#633F34]/80'}`}>
                     <span className="tabular-nums">{item.dateISO}</span>
                     {item.location && (
                       <>
                         <span aria-hidden="true">·</span>
                         <span className="inline-flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-[#A4524C]" />
+                          <MapPin className={`w-3 h-3 ${darkQuoteCard ? 'text-[#EDA062]' : 'text-[#A4524C]'}`} />
                           <span>{item.location}</span>
                         </span>
                       </>
@@ -502,13 +537,21 @@ export const ThingsPeopleSaidView: React.FC<ThingsPeopleSaidViewProps> = ({
                 </div>
 
                 {/* Actions Footer */}
-                <div className="pt-3 border-t border-[#633F34]/15 flex items-center justify-between gap-2">
+                <div
+                  className={`pt-3 border-t flex items-center justify-between gap-2 ${
+                    darkQuoteCard ? 'border-[#FBF4EC]/18' : 'border-[#633F34]/15'
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => openPlaceDialog(item)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#E0AE7F]/45 hover:bg-[#EDA062]/55 text-[#5B0435] text-[11px] font-medium rounded-lg cursor-pointer whitespace-nowrap"
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium rounded-lg cursor-pointer whitespace-nowrap ${
+                      darkQuoteCard
+                        ? 'bg-[#EDA062] hover:bg-[#E0AE7F] text-[#3D211B]'
+                        : 'bg-[#E0AE7F]/45 hover:bg-[#EDA062]/55 text-[#5B0435]'
+                    }`}
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-[#A4524C]" />
+                    <Sparkles className={`w-3.5 h-3.5 ${darkQuoteCard ? 'text-[#5B0435]' : 'text-[#A4524C]'}`} />
                     <span>Add to Scrapbook</span>
                   </button>
 
@@ -518,7 +561,11 @@ export const ThingsPeopleSaidView: React.FC<ThingsPeopleSaidViewProps> = ({
                         type="button"
                         onClick={() => onOpenReader(linkedBook.id, linkedPageIndex)}
                         title={`Open in ${linkedBook.title}`}
-                        className="p-1.5 rounded-lg text-[#633F34] hover:bg-[#633F34]/10 cursor-pointer"
+                        className={`p-1.5 rounded-lg cursor-pointer ${
+                          darkQuoteCard
+                            ? 'text-[#F3E2CE] hover:bg-white/10'
+                            : 'text-[#633F34] hover:bg-[#633F34]/10'
+                        }`}
                       >
                         <BookOpen className="w-3.5 h-3.5" />
                       </button>
@@ -527,7 +574,11 @@ export const ThingsPeopleSaidView: React.FC<ThingsPeopleSaidViewProps> = ({
                       type="button"
                       onClick={() => openEditModal(item)}
                       title="Edit quote"
-                      className="p-1.5 rounded-lg text-[#633F34] hover:bg-[#633F34]/10 cursor-pointer"
+                      className={`p-1.5 rounded-lg cursor-pointer ${
+                        darkQuoteCard
+                          ? 'text-[#F3E2CE] hover:bg-white/10'
+                          : 'text-[#633F34] hover:bg-[#633F34]/10'
+                      }`}
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
@@ -535,7 +586,11 @@ export const ThingsPeopleSaidView: React.FC<ThingsPeopleSaidViewProps> = ({
                       type="button"
                       onClick={() => handleDelete(item.id)}
                       title="Delete quote"
-                      className="p-1.5 rounded-lg text-[#A4524C] hover:bg-[#A4524C]/15 cursor-pointer"
+                      className={`p-1.5 rounded-lg cursor-pointer ${
+                        darkQuoteCard
+                          ? 'text-[#EDA062] hover:bg-white/10'
+                          : 'text-[#A4524C] hover:bg-[#A4524C]/15'
+                      }`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -687,17 +742,17 @@ export const ThingsPeopleSaidView: React.FC<ThingsPeopleSaidViewProps> = ({
                   <label className="block text-xs font-medium text-[#633F34] mb-1.5">
                     Paper Tint
                   </label>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {PAPER_TINTS.map((tint) => (
                       <button
                         type="button"
                         key={tint.color}
                         title={tint.label}
                         onClick={() => setPaperColor(tint.color)}
-                        className={`w-7 h-7 rounded-full border-2 cursor-pointer ${
+                        className={`w-6 h-6 rounded-full border-2 cursor-pointer transition-transform ${
                           paperColor === tint.color
-                            ? 'border-[#5B0435] scale-110'
-                            : 'border-[#633F34]/25'
+                            ? 'border-[#5B0435] ring-2 ring-[#EDA062] scale-110'
+                            : 'border-[#633F34]/25 hover:scale-105'
                         }`}
                         style={{ backgroundColor: tint.color }}
                       />
@@ -705,8 +760,8 @@ export const ThingsPeopleSaidView: React.FC<ThingsPeopleSaidViewProps> = ({
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-[#633F34] mb-1.5">
+                <div className="space-y-2">
+                  <label className="block text-xs font-medium text-[#633F34]">
                     Optional Photograph
                   </label>
                   <div className="flex items-center gap-2">
@@ -716,15 +771,31 @@ export const ThingsPeopleSaidView: React.FC<ThingsPeopleSaidViewProps> = ({
                       <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
                     </label>
                     {photoSrc && (
-                      <button
-                        type="button"
-                        onClick={() => setPhotoSrc(undefined)}
-                        className="text-xs text-[#A4524C] hover:underline cursor-pointer"
-                      >
-                        Remove
-                      </button>
+                      <>
+                        <img
+                          src={photoSrc}
+                          alt="Quote attachment"
+                          referrerPolicy="no-referrer"
+                          className="w-9 h-9 rounded object-cover border border-[#633F34]/20"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setPhotoSrc(undefined)}
+                          className="text-xs text-[#A4524C] hover:underline cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      </>
                     )}
                   </div>
+                  <AestheticPhotoPicker
+                    selected={photoSrc}
+                    onSelect={(src) => setPhotoSrc(src)}
+                    onClear={() => setPhotoSrc(undefined)}
+                    buttonLabel="Choose Aesthetic Picture"
+                    gridCols={4}
+                    maxHeightClass="max-h-44"
+                  />
                 </div>
               </div>
 
@@ -802,7 +873,7 @@ export const ThingsPeopleSaidView: React.FC<ThingsPeopleSaidViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#5B0435] text-[#FBF4EC] text-xs font-medium rounded-lg hover:bg-[#720A45] cursor-pointer"
+                  className="px-5 py-2 bg-[#5B0435] text-[#FBF4EC] text-xs font-medium rounded-lg hover:bg-[#49032B] cursor-pointer"
                 >
                   {editingQuote ? 'Save Changes' : 'Save Quote'}
                 </button>

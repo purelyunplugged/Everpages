@@ -38,8 +38,8 @@ const NODE_TYPE_COLORS: Record<MemoryNodeType, string> = {
   page: '#5B0435',
   person: '#633F34',
   location: '#EDA062',
-  quote: '#8C3B4A',
-  keepsake: '#B87643',
+  quote: '#A4524C',
+  keepsake: '#E0AE7F',
   letter: '#5B0435',
   'family-story': '#633F34',
   jar: '#A4524C',
@@ -297,7 +297,7 @@ export const MemoryConnectionsView: React.FC<MemoryConnectionsViewProps> = ({
         <button
           type="button"
           onClick={openLinkModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-xl hover:bg-[#720A45] transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-xl hover:bg-[#49032B] transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
         >
           <Plus className="w-4 h-4" />
           <span>Link Two Memories</span>

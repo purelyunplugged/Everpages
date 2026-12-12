@@ -20,6 +20,7 @@ import {
   renderOAuthCallbackHtml,
   saveSessionEntry,
 } from './server/oauthHelpers.ts';
+import { createGoogleDriveRouter } from './server/googleDriveRoutes.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -162,7 +163,12 @@ async function startServer() {
 
   // CRITICAL: Nginx terminates TLS upstream and forwards X-Forwarded-Proto: https.
   app.set('trust proxy', 1);
-  app.use(express.json());
+
+  // Mount Google Drive raw/chunked file routes BEFORE global express.json() so uploading
+  // .json backups or binary files is never rejected by Express JSON limits (HTTP 413).
+  app.use('/api/drive', createGoogleDriveRouter());
+
+  app.use(express.json({ limit: '50mb' }));
   app.use(cookieParser());
 
   // 1. Return Spotify authorize URL and bind single-use CSRF state cookie
@@ -437,6 +443,8 @@ async function startServer() {
       });
     }
   });
+
+  // Google Drive API routes are mounted earlier (before express.json) to support raw uploads.
 
   if (process.env['NODE_ENV'] !== 'production') {
     const { createServer: createViteServer } = await import('vite');

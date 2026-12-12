@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { BookOpen, Compass, ImagePlus, MapPin, Plus, Trash2, X } from 'lucide-react';
 import { MemoryPlace, PlaceMemory, ScrapbookBook } from '../types/scrapbook';
+import { PALETTE_ACCENT_SWATCHES, isColorDark } from '../data/scrapbookPalettes';
 import { readAndOptimizeImageFile } from '../utils/storage';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface MemoryMapViewProps {
   places: MemoryPlace[];
@@ -10,7 +12,7 @@ interface MemoryMapViewProps {
   onOpenReader: (bookId: string, pageIndex?: number) => void;
 }
 
-const PIN_COLORS = ['#5B0435', '#A4524C', '#EDA062', '#633F34', '#8E3B36'];
+const PIN_COLORS = PALETTE_ACCENT_SWATCHES;
 
 export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
   places,
@@ -24,7 +26,7 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
 
   const [placeName, setPlaceName] = useState('');
   const [placeRegion, setPlaceRegion] = useState('');
-  const [pinColor, setPinColor] = useState(PIN_COLORS[0]);
+  const [pinColor, setPinColor] = useState(PIN_COLORS[0].value);
 
   const [showAddStory, setShowAddStory] = useState(false);
   const [storyTitle, setStoryTitle] = useState('');
@@ -195,7 +197,9 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
                       {place.name}
                     </span>
                     <div
-                      className="w-7 h-7 rounded-full flex items-center justify-center text-[#FBF4EC] shadow-md border-2 border-[#FBF4EC]"
+                      className={`w-7 h-7 rounded-full flex items-center justify-center shadow-md border-2 border-[#FBF4EC] ${
+                        isColorDark(place.pinColor) ? 'text-[#FBF4EC]' : 'text-[#5B0435]'
+                      }`}
                       style={{ backgroundColor: place.pinColor }}
                     >
                       <MapPin className="w-3.5 h-3.5" />
@@ -240,23 +244,26 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
                   className="px-3 py-2 bg-white border border-[#633F34]/25 rounded-lg text-[#633F34]"
                 />
               </div>
-              <div className="flex items-center justify-between">
-                <div className="flex gap-1.5">
-                  {PIN_COLORS.map((c) => (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {PIN_COLORS.map((swatch) => (
                     <button
                       type="button"
-                      key={c}
-                      onClick={() => setPinColor(c)}
-                      style={{ backgroundColor: c }}
-                      className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
-                        pinColor === c ? 'border-[#5B0435] scale-110' : 'border-white'
+                      key={swatch.value}
+                      title={swatch.label}
+                      onClick={() => setPinColor(swatch.value)}
+                      style={{ backgroundColor: swatch.value }}
+                      className={`w-6 h-6 rounded-full border-2 cursor-pointer transition-transform ${
+                        pinColor === swatch.value
+                          ? 'border-[#5B0435] ring-2 ring-[#EDA062] scale-110'
+                          : 'border-white hover:scale-105'
                       }`}
                     />
                   ))}
                 </div>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#5B0435] text-[#FBF4EC] font-medium rounded-lg cursor-pointer"
+                  className="px-4 py-2 bg-[#5B0435] text-[#FBF4EC] font-medium rounded-lg cursor-pointer shrink-0"
                 >
                   Save Place
                 </button>
@@ -411,6 +418,35 @@ export const MemoryMapView: React.FC<MemoryMapViewProps> = ({
                 <span>Add Photographs ({storyPhotos.length})</span>
                 <input type="file" multiple accept="image/*" onChange={handlePhotoUpload} className="hidden" />
               </label>
+
+              {storyPhotos.length > 0 && (
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {storyPhotos.map((src, idx) => (
+                    <div key={idx} className="relative w-14 h-14 rounded-lg overflow-hidden border border-[#633F34]/20 shrink-0">
+                      <img src={src} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => setStoryPhotos((prev) => prev.filter((_, i) => i !== idx))}
+                        className="absolute top-0.5 right-0.5 bg-[#5B0435]/85 text-white rounded-full p-0.5 cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <AestheticPhotoPicker
+                selected={storyPhotos}
+                onSelect={(src) =>
+                  setStoryPhotos((prev) =>
+                    prev.includes(src) ? prev.filter((p) => p !== src) : [...prev, src]
+                  )
+                }
+                buttonLabel="Choose Aesthetic Picture"
+                gridCols={4}
+                maxHeightClass="max-h-44"
+              />
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setShowAddStory(false)} className="px-3 py-2 text-[#633F34] cursor-pointer">
                   Cancel

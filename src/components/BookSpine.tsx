@@ -136,6 +136,7 @@ interface BookSpineProps {
   isFeatured?: boolean;
   interactive?: boolean;
   tiltDeg?: number;
+  depthOffsetPx?: number;
 }
 
 export const BookSpine: React.FC<BookSpineProps> = ({
@@ -144,10 +145,11 @@ export const BookSpine: React.FC<BookSpineProps> = ({
   isFeatured = false,
   interactive = true,
   tiltDeg = 0,
+  depthOffsetPx = 0,
 }) => {
   const { spine } = book;
   const darkSpine = isColorDark(spine.color);
-  const inkColor = spine.accentColor || (darkSpine ? '#F6E7CB' : '#2C1B15');
+  const inkColor = spine.accentColor || (darkSpine ? '#F6E7CB' : '#3D211B');
   const materialClass = `spine-material-${spine.material}`;
   const titleFont = getTitleFontClass(spine.titleTypography);
   const authorFont = getAuthorFontClass(spine.authorTypography);
@@ -161,10 +163,10 @@ export const BookSpine: React.FC<BookSpineProps> = ({
       : null;
 
   const goldTextShadow = spine.goldFoil
-    ? '0 1px 0 rgba(40, 22, 12, 0.45), 0 0 6px rgba(237, 160, 98, 0.25)'
+    ? '0 1px 0 rgba(40, 22, 12, 0.55), 0 0 6px rgba(237, 160, 98, 0.28)'
     : darkSpine
-      ? '0 1px 1px rgba(0, 0, 0, 0.35)'
-      : '0 1px 0 rgba(255, 255, 255, 0.25)';
+      ? '0 1px 1px rgba(20, 8, 6, 0.45)'
+      : '0 1px 0 rgba(255, 250, 242, 0.28)';
 
   const lastName = (() => {
     const cleaned = book.author.split('(')[0].trim();
@@ -176,7 +178,9 @@ export const BookSpine: React.FC<BookSpineProps> = ({
     <div
       className="group relative flex flex-col items-center shrink-0 select-none"
       style={{
-        transform: tiltDeg ? `rotate(${tiltDeg}deg)` : undefined,
+        transform: tiltDeg || depthOffsetPx
+          ? `translateY(${depthOffsetPx}px) rotate(${tiltDeg}deg)`
+          : undefined,
         transformOrigin: 'bottom center',
       }}
     >
@@ -184,7 +188,7 @@ export const BookSpine: React.FC<BookSpineProps> = ({
       {book.bookmark?.enabled && (
         <div
           aria-hidden="true"
-          className="w-2.5 h-3.5 rounded-t-sm -mb-1 z-10 shadow-xs"
+          className="w-2.5 h-3.5 rounded-t-sm -mb-1 z-20 shadow-xs"
           style={{
             backgroundColor: book.bookmark.color || '#5B0435',
             border: `1px solid ${book.bookmark.accentColor || '#EDA062'}`,
@@ -204,32 +208,51 @@ export const BookSpine: React.FC<BookSpineProps> = ({
           backgroundColor: spine.color,
           color: inkColor,
         }}
-        className={`relative rounded-t-[3px] rounded-b-[2px] overflow-visible flex flex-col items-center justify-between py-3 px-1 transition-all duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5B0435] ${materialClass} ${
+        className={`relative rounded-t-[3px] rounded-b-[2px] overflow-visible flex flex-col items-center justify-between py-3 px-1 transition-all duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA062] ${materialClass} ${
           interactive
             ? 'cursor-pointer hover:-translate-y-2.5 hover:scale-[1.03] hover:z-20 active:translate-y-0'
             : ''
-        } ${isFeatured ? 'ring-2 ring-[#EDA062] ring-offset-2 ring-offset-[#EBD5BC]' : ''}`}
+        } ${isFeatured ? 'ring-2 ring-[#EDA062] ring-offset-2 ring-offset-[#3D231B]' : ''}`}
       >
-        {/* Top recessed cream page-block edge illusion */}
+        {/* 3D Trapezoidal Top Perspective Page-Block Going Back Into the Shelf */}
         <span
           aria-hidden="true"
-          className="absolute -top-[4px] left-[2px] right-[2px] h-[4px] rounded-t-[2px] pointer-events-none"
+          className="absolute -top-[8px] left-[2px] right-[2px] h-[8px] pointer-events-none"
           style={{
+            clipPath: 'polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%)',
             background:
-              'linear-gradient(180deg, #E8DAC5 0%, #FBF4EC 60%, #D4C1A8 100%)',
-            boxShadow: 'inset 0 1px 1px rgba(99, 63, 52, 0.25)',
+              'linear-gradient(180deg, #B59C82 0%, #DFCCB5 36%, #FBF4EC 72%, #D4BC9F 100%)',
+            boxShadow: 'inset 0 2px 3px rgba(45, 22, 16, 0.35)',
+          }}
+        >
+          {/* Woven headband peeking at the front edge of the top page block */}
+          <span
+            className="block mx-auto w-[52%] h-[2.5px] mt-[5px] rounded-t-[1px]"
+            style={{
+              background:
+                'repeating-linear-gradient(90deg, #5B0435 0px, #5B0435 2px, #EDA062 2px, #EDA062 4px)',
+            }}
+          />
+        </span>
+
+        {/* Grounded base contact shadow directly resting on the shelf ledge */}
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-[2px] -left-[3px] -right-[3px] h-[5px] rounded-full pointer-events-none"
+          style={{
+            background: 'radial-gradient(ellipse at center, rgba(14, 6, 4, 0.78) 0%, transparent 76%)',
           }}
         />
 
-        {/* Cylindrical spine highlight & edge shadow */}
+        {/* Cylindrical spine curvature specular rib & left/right neighbor crevice shadow */}
         <span
           aria-hidden="true"
           className="absolute inset-0 rounded-t-[3px] rounded-b-[2px] pointer-events-none"
           style={{
             background:
-              'linear-gradient(90deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 14%, transparent 32%, transparent 74%, rgba(18,10,8,0.32) 100%)',
+              'linear-gradient(90deg, rgba(14,6,4,0.38) 0%, rgba(255,244,230,0.24) 17%, rgba(255,244,230,0.06) 32%, transparent 56%, rgba(14,6,4,0.42) 100%)',
             boxShadow:
-              'inset 1px 0 0 rgba(255,255,255,0.18), inset -1px 0 0 rgba(0,0,0,0.28), 3px 4px 10px rgba(45,22,16,0.34), 1px 1px 3px rgba(45,22,16,0.24)',
+              'inset 1.5px 0 0 rgba(255,246,232,0.18), inset -1.5px 0 0 rgba(16,7,5,0.36), inset 0 1px 0 rgba(255,246,232,0.25), 5px 6px 14px rgba(16,7,5,0.52), -2px 2px 6px rgba(16,7,5,0.34)',
           }}
         />
 
@@ -238,40 +261,44 @@ export const BookSpine: React.FC<BookSpineProps> = ({
           <>
             <span
               aria-hidden="true"
-              className="absolute top-3 left-0 right-0 h-[5px] pointer-events-none"
+              className="absolute top-3 left-0 right-0 h-[6px] pointer-events-none"
               style={{
                 background:
-                  'linear-gradient(180deg, rgba(255,255,255,0.18), rgba(0,0,0,0.32))',
-                borderTop: `1px solid ${inkColor}55`,
+                  'linear-gradient(180deg, rgba(255,242,224,0.26) 0%, rgba(255,242,224,0.06) 45%, rgba(16,7,5,0.42) 100%)',
+                borderTop: `1px solid ${inkColor}66`,
+                borderBottom: `1px solid rgba(16,7,5,0.45)`,
+                boxShadow: '0 2px 3px rgba(16,7,5,0.28)',
+              }}
+            />
+            <span
+              aria-hidden="true"
+              className="absolute top-6 left-0 right-0 h-[5px] pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(255,242,224,0.22) 0%, rgba(16,7,5,0.36) 100%)',
                 borderBottom: `1px solid ${inkColor}55`,
+                boxShadow: '0 2px 3px rgba(16,7,5,0.24)',
               }}
             />
             <span
               aria-hidden="true"
-              className="absolute top-6 left-0 right-0 h-[4px] pointer-events-none"
+              className="absolute bottom-6 left-0 right-0 h-[5px] pointer-events-none"
               style={{
                 background:
-                  'linear-gradient(180deg, rgba(255,255,255,0.16), rgba(0,0,0,0.28))',
-                borderBottom: `1px solid ${inkColor}44`,
-              }}
-            />
-            <span
-              aria-hidden="true"
-              className="absolute bottom-6 left-0 right-0 h-[4px] pointer-events-none"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(255,255,255,0.16), rgba(0,0,0,0.28))',
-                borderTop: `1px solid ${inkColor}44`,
-              }}
-            />
-            <span
-              aria-hidden="true"
-              className="absolute bottom-3 left-0 right-0 h-[5px] pointer-events-none"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(255,255,255,0.18), rgba(0,0,0,0.32))',
+                  'linear-gradient(180deg, rgba(255,242,224,0.22) 0%, rgba(16,7,5,0.36) 100%)',
                 borderTop: `1px solid ${inkColor}55`,
-                borderBottom: `1px solid ${inkColor}55`,
+                boxShadow: '0 2px 3px rgba(16,7,5,0.24)',
+              }}
+            />
+            <span
+              aria-hidden="true"
+              className="absolute bottom-3 left-0 right-0 h-[6px] pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(255,242,224,0.26) 0%, rgba(16,7,5,0.42) 100%)',
+                borderTop: `1px solid ${inkColor}66`,
+                borderBottom: `1px solid rgba(16,7,5,0.45)`,
+                boxShadow: '0 2px 3px rgba(16,7,5,0.28)',
               }}
             />
           </>

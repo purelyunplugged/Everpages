@@ -20,6 +20,7 @@ import {
 } from '../types/scrapbook';
 import { STICKER_LIBRARY } from '../data/stickersAndWashi';
 import { readAndOptimizeImageFile } from '../utils/storage';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface ContributionsViewProps {
   books: ScrapbookBook[];
@@ -259,7 +260,7 @@ export const ContributionsView: React.FC<ContributionsViewProps> = ({
               </p>
               <button
                 onClick={() => setActiveTab('submit-demo')}
-                className="px-4 py-2 bg-[#5B0435] text-[#FBF4EC] text-xs font-medium rounded-lg hover:bg-[#720A45] cursor-pointer"
+                className="px-4 py-2 bg-[#5B0435] text-[#FBF4EC] text-xs font-medium rounded-lg hover:bg-[#49032B] cursor-pointer"
               >
                 Open Guest Form Demo
               </button>
@@ -459,7 +460,7 @@ export const ContributionsView: React.FC<ContributionsViewProps> = ({
                             );
                             setEditingId(null);
                           }}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#5B0435] text-[#FBF4EC] hover:bg-[#720A45] disabled:opacity-40 cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-[#5B0435] text-[#FBF4EC] hover:bg-[#49032B] disabled:opacity-40 cursor-pointer whitespace-nowrap"
                         >
                           <Check className="w-3.5 h-3.5 text-[#EDA062]" />
                           <span>Accept & Place</span>
@@ -577,7 +578,7 @@ export const ContributionsView: React.FC<ContributionsViewProps> = ({
 
               <button
                 type="submit"
-                className="px-4 py-2 bg-[#5B0435] text-[#FBF4EC] text-xs font-medium rounded-lg hover:bg-[#720A45] cursor-pointer"
+                className="px-4 py-2 bg-[#5B0435] text-[#FBF4EC] text-xs font-medium rounded-lg hover:bg-[#49032B] cursor-pointer"
               >
                 Create Invitation
               </button>
@@ -768,6 +769,14 @@ export const ContributionsView: React.FC<ContributionsViewProps> = ({
                     <input type="file" accept="image/*" onChange={handleGuestPhotoUpload} className="hidden" />
                   </label>
                 </div>
+                <AestheticPhotoPicker
+                  selected={guestPhoto}
+                  onSelect={(src) => setGuestPhoto(src)}
+                  onClear={() => setGuestPhoto(undefined)}
+                  buttonLabel="Choose Aesthetic Picture"
+                  gridCols={4}
+                  maxHeightClass="max-h-44"
+                />
                 {guestPhoto && (
                   <div className="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-[#633F34]/20">
                     <img src={guestPhoto} alt="Preview" className="w-16 h-16 object-cover rounded" />
@@ -792,7 +801,7 @@ export const ContributionsView: React.FC<ContributionsViewProps> = ({
             <div className="flex justify-end">
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-lg hover:bg-[#720A45] cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-lg hover:bg-[#49032B] cursor-pointer"
               >
                 <Send className="w-4 h-4 text-[#EDA062]" />
                 <span>Send for Approval</span>

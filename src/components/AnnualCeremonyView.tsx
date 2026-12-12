@@ -25,10 +25,14 @@ interface AnnualCeremonyViewProps {
 }
 
 const YEARBOOK_PALETTES = [
-  { name: 'Warm Parchment & Brass', color: '#E0AE7F', accent: '#EDA062', paper: 'cream' as const },
+  { name: 'Sandy Clay & Brass', color: '#E0AE7F', accent: '#EDA062', paper: 'cream' as const },
   { name: 'Terracotta Clay & Cream', color: '#A4524C', accent: '#EEDCC5', paper: 'pink' as const },
-  { name: 'Crimson Velvet & Gold', color: '#5B0435', accent: '#EDA062', paper: 'handmade' as const },
+  { name: 'Crimson Violet & Gold', color: '#5B0435', accent: '#EDA062', paper: 'handmade' as const },
   { name: 'Chocolate Plum Linen', color: '#633F34', accent: '#EDA062', paper: 'vintage' as const },
+  { name: 'Sandy Brown & Plum', color: '#EDA062', accent: '#472A22', paper: 'cream' as const },
+  { name: 'Mulberry Velvet & Ivory', color: '#49032B', accent: '#F7E9D7', paper: 'handmade' as const },
+  { name: 'Baked Clay & Sand', color: '#843B37', accent: '#E0AE7F', paper: 'vintage' as const },
+  { name: 'Espresso & Terracotta', color: '#472A22', accent: '#EDA062', paper: 'vintage' as const },
 ];
 
 export const AnnualCeremonyView: React.FC<AnnualCeremonyViewProps> = ({
@@ -424,7 +428,7 @@ export const AnnualCeremonyView: React.FC<AnnualCeremonyViewProps> = ({
           <button
             type="button"
             onClick={handleGenerateEditableBook}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#5B0435] text-[#FBF4EC] text-xs font-medium rounded-xl hover:bg-[#720A45] cursor-pointer shadow-xs whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#5B0435] text-[#FBF4EC] text-xs font-medium rounded-xl hover:bg-[#49032B] cursor-pointer shadow-xs whitespace-nowrap"
           >
             <BookOpen className="w-4 h-4 text-[#EDA062]" />
             <span>Create Editable Yearbook</span>
@@ -720,7 +724,7 @@ export const AnnualCeremonyView: React.FC<AnnualCeremonyViewProps> = ({
               <button
                 type="button"
                 onClick={handleGenerateEditableBook}
-                className="px-4 py-2 bg-[#5B0435] text-[#FBF4EC] text-xs font-medium rounded-lg hover:bg-[#720A45] cursor-pointer shrink-0 whitespace-nowrap"
+                className="px-4 py-2 bg-[#5B0435] text-[#FBF4EC] text-xs font-medium rounded-lg hover:bg-[#49032B] cursor-pointer shrink-0 whitespace-nowrap"
               >
                 Save & Edit Yearbook
               </button>

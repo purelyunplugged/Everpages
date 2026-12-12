@@ -19,6 +19,7 @@ import {
 import { readAndOptimizeImageFile } from '../utils/storage';
 import { PrivacyIndicator } from './PrivacyBadge';
 import { NavSection } from './Sidebar';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface MemoryCollectionsViewProps {
   store: EverpagesStore;
@@ -28,11 +29,19 @@ interface MemoryCollectionsViewProps {
 }
 
 const COLLECTION_COVERS = [
-  { name: 'Crimson Velvet', color: '#5B0435', accent: '#EDA062' },
+  { name: 'Crimson Violet', color: '#5B0435', accent: '#EDA062' },
+  { name: 'Deep Wine', color: '#3E0524', accent: '#F3E2CE' },
+  { name: 'Velvet Mulberry', color: '#74184A', accent: '#F7E9D7' },
   { name: 'Terracotta Clay', color: '#A4524C', accent: '#FBF4EC' },
+  { name: 'Rust Garnet', color: '#843B37', accent: '#F3E2CE' },
+  { name: 'Spiced Clay', color: '#B96452', accent: '#FBF4EC' },
+  { name: 'Burnished Copper', color: '#C67C46', accent: '#FBF4EC' },
   { name: 'Sandy Brown', color: '#EDA062', accent: '#5B0435' },
-  { name: 'Sandy Clay', color: '#E0AE7F', accent: '#633F34' },
+  { name: 'Amber Ochre', color: '#D58648', accent: '#3D211B' },
+  { name: 'Sandy Clay', color: '#E0AE7F', accent: '#472A22' },
   { name: 'Chocolate Plum', color: '#633F34', accent: '#FBF4EC' },
+  { name: 'Roasted Espresso', color: '#472A22', accent: '#E0AE7F' },
+  { name: 'Antique Sand', color: '#F3E2CE', accent: '#5B0435' },
 ];
 
 const SUGGESTED_TITLES = [
@@ -467,7 +476,7 @@ export const MemoryCollectionsView: React.FC<MemoryCollectionsViewProps> = ({
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-xl hover:bg-[#720A45] transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-xl hover:bg-[#49032B] transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
         >
           <Plus className="w-4 h-4" />
           <span>New Collection</span>
@@ -618,8 +627,8 @@ export const MemoryCollectionsView: React.FC<MemoryCollectionsViewProps> = ({
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-[#633F34] mb-1.5">
+              <div className="space-y-2.5">
+                <label className="block text-xs font-medium text-[#633F34]">
                   Cover Photo (optional)
                 </label>
                 <div className="flex items-center gap-3">
@@ -629,15 +638,31 @@ export const MemoryCollectionsView: React.FC<MemoryCollectionsViewProps> = ({
                     <input type="file" accept="image/*" onChange={handleCoverUpload} className="hidden" />
                   </label>
                   {coverImage && (
-                    <button
-                      type="button"
-                      onClick={() => setCoverImage(undefined)}
-                      className="text-xs text-[#A4524C] hover:underline cursor-pointer"
-                    >
-                      Remove
-                    </button>
+                    <>
+                      <img
+                        src={coverImage}
+                        alt="Collection cover"
+                        referrerPolicy="no-referrer"
+                        className="w-10 h-10 rounded object-cover border border-[#633F34]/20"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setCoverImage(undefined)}
+                        className="text-xs text-[#A4524C] hover:underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </>
                   )}
                 </div>
+                <AestheticPhotoPicker
+                  selected={coverImage}
+                  onSelect={(src) => setCoverImage(src)}
+                  onClear={() => setCoverImage(undefined)}
+                  buttonLabel="Choose Aesthetic Picture"
+                  gridCols={4}
+                  maxHeightClass="max-h-44"
+                />
               </div>
 
               <div className="flex justify-end gap-2 pt-3 border-t border-[#633F34]/15">

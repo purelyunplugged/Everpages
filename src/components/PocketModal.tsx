@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { LittlePocketConfig, PocketItem, PocketItemType } from '../types/scrapbook';
 import { readAndOptimizeImageFile } from '../utils/storage';
+import { PALETTE_PAPER_SWATCHES } from '../data/scrapbookPalettes';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface PocketModalProps {
   pocket: LittlePocketConfig;
@@ -272,26 +274,58 @@ export const PocketModal: React.FC<PocketModalProps> = ({
                 className="w-full px-3 py-2 bg-white border border-[#633F34]/25 rounded-lg text-sm text-[#633F34]"
               />
 
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-[#633F34]/25 rounded-lg text-xs text-[#633F34] cursor-pointer">
-                  <ImagePlus className="w-4 h-4 text-[#A4524C]" />
-                  <span>{photoSrc ? 'Photo Attached' : 'Attach Photo / Scan'}</span>
-                  <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
-                </label>
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-[#633F34]/25 rounded-lg text-xs text-[#633F34] cursor-pointer">
+                    <ImagePlus className="w-4 h-4 text-[#A4524C]" />
+                    <span>{photoSrc ? 'Photo Attached' : 'Attach Photo / Scan'}</span>
+                    <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+                  </label>
 
-                <div className="flex items-center gap-1.5">
-                  {['#FBF4EC', '#F5E6D4', '#EDD2B5', '#E0AE7F'].map((c) => (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {PALETTE_PAPER_SWATCHES.map((swatch) => (
+                      <button
+                        type="button"
+                        key={swatch.value}
+                        title={swatch.label}
+                        onClick={() => setPaperColor(swatch.value)}
+                        className={`w-5 h-5 rounded-full border-2 cursor-pointer transition-transform ${
+                          paperColor === swatch.value
+                            ? 'border-[#5B0435] ring-1 ring-[#EDA062] scale-110'
+                            : 'border-black/15 hover:scale-105'
+                        }`}
+                        style={{ backgroundColor: swatch.value }}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {photoSrc && (
+                  <div className="flex items-center gap-2.5">
+                    <img
+                      src={photoSrc}
+                      alt="Pocket attachment"
+                      referrerPolicy="no-referrer"
+                      className="w-12 h-12 rounded-md object-cover border border-[#633F34]/25"
+                    />
                     <button
                       type="button"
-                      key={c}
-                      onClick={() => setPaperColor(c)}
-                      className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
-                        paperColor === c ? 'border-[#5B0435]' : 'border-transparent'
-                      }`}
-                      style={{ backgroundColor: c }}
-                    />
-                  ))}
-                </div>
+                      onClick={() => setPhotoSrc(undefined)}
+                      className="text-xs text-[#A4524C] hover:underline cursor-pointer"
+                    >
+                      Remove photo
+                    </button>
+                  </div>
+                )}
+
+                <AestheticPhotoPicker
+                  selected={photoSrc}
+                  onSelect={(src) => setPhotoSrc(src)}
+                  onClear={() => setPhotoSrc(undefined)}
+                  buttonLabel="Choose Aesthetic Picture"
+                  gridCols={4}
+                  maxHeightClass="max-h-40"
+                />
               </div>
 
               <div className="flex justify-end gap-2 pt-2">

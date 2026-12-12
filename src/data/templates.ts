@@ -568,7 +568,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
         fontSize: 22,
         textColor: '#5D4C41',
         textAlign: 'left',
-        boxBgColor: '#F2E3A9',
+        boxBgColor: '#E8C9AA',
         lineHeight: 1.5,
       },
       {

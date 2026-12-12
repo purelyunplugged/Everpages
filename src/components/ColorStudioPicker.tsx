@@ -83,18 +83,18 @@ export const ColorStudioPicker: React.FC<ColorStudioPickerProps> = ({
       return activePaletteColors;
     }
     return [
-      '#FFFFFF',
       '#FBF4EC',
-      '#F4DFDD',
-      '#DCEAF2',
-      '#DCE6D5',
-      '#E4DCF0',
-      '#F7D89C',
-      '#D47B34',
-      '#C97B84',
-      '#4F93A8',
-      '#2F5238',
-      '#1C2236',
+      '#F3E2CE',
+      '#EEDCC5',
+      '#E0AE7F',
+      '#EDA062',
+      '#D6844C',
+      '#A4524C',
+      '#843B37',
+      '#633F34',
+      '#472A22',
+      '#5B0435',
+      '#3E0524',
     ];
   }, [activePaletteColors]);
 

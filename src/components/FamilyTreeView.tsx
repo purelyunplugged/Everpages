@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { BookOpen, Cake, ImagePlus, Lock, Plus, Trash2, Users, X } from 'lucide-react';
 import { FamilyMember, ScrapbookBook } from '../types/scrapbook';
 import { readAndOptimizeImageFile } from '../utils/storage';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface FamilyTreeViewProps {
   members: FamilyMember[];
@@ -363,11 +364,38 @@ export const FamilyTreeView: React.FC<FamilyTreeViewProps> = ({
                   ))}
                 </select>
               </div>
-              <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-[#633F34]/25 rounded-lg cursor-pointer text-[#5B0435] hover:bg-[#F3E2CE]">
-                <ImagePlus className="w-4 h-4 text-[#A4524C]" />
-                <span>{photoSrc ? 'Photo Attached' : 'Upload Portrait'}</span>
-                <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
-              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-[#633F34]/25 rounded-lg cursor-pointer text-[#5B0435] hover:bg-[#F3E2CE]">
+                  <ImagePlus className="w-4 h-4 text-[#A4524C]" />
+                  <span>{photoSrc ? 'Photo Attached' : 'Upload Portrait'}</span>
+                  <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+                </label>
+                {photoSrc && (
+                  <>
+                    <img
+                      src={photoSrc}
+                      alt="Member preview"
+                      referrerPolicy="no-referrer"
+                      className="w-10 h-10 rounded-full object-cover border border-[#633F34]/25"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPhotoSrc(undefined)}
+                      className="text-xs text-[#A4524C] hover:underline cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </>
+                )}
+              </div>
+              <AestheticPhotoPicker
+                selected={photoSrc}
+                onSelect={(src) => setPhotoSrc(src)}
+                onClear={() => setPhotoSrc(undefined)}
+                buttonLabel="Choose Aesthetic Picture"
+                gridCols={4}
+                maxHeightClass="max-h-40"
+              />
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setShowAddModal(false)} className="px-3 py-2 text-[#633F34] cursor-pointer">
                   Cancel

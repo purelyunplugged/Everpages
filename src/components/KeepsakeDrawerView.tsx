@@ -23,6 +23,7 @@ import {
 } from '../types/scrapbook';
 import { readAndOptimizeImageFile } from '../utils/storage';
 import { PrivacyIndicator } from './PrivacyBadge';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface KeepsakeDrawerViewProps {
   keepsakes: KeepsakeObject[];
@@ -305,7 +306,7 @@ export const KeepsakeDrawerView: React.FC<KeepsakeDrawerViewProps> = ({
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-xl hover:bg-[#720A45] transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-xl hover:bg-[#49032B] transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
         >
           <Plus className="w-4 h-4" />
           <span>Add Keepsake</span>
@@ -727,8 +728,8 @@ export const KeepsakeDrawerView: React.FC<KeepsakeDrawerViewProps> = ({
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-[#633F34] mb-1.5">
+              <div className="space-y-2.5">
+                <label className="block text-xs font-medium text-[#633F34]">
                   Upload Photograph or Scan
                 </label>
                 <div className="flex items-center gap-3">
@@ -742,6 +743,7 @@ export const KeepsakeDrawerView: React.FC<KeepsakeDrawerViewProps> = ({
                       <img
                         src={photoSrc}
                         alt="Preview"
+                        referrerPolicy="no-referrer"
                         className="w-12 h-12 object-cover rounded border border-[#633F34]/25"
                       />
                       <button
@@ -754,6 +756,14 @@ export const KeepsakeDrawerView: React.FC<KeepsakeDrawerViewProps> = ({
                     </>
                   )}
                 </div>
+                <AestheticPhotoPicker
+                  selected={photoSrc}
+                  onSelect={(src) => setPhotoSrc(src)}
+                  onClear={() => setPhotoSrc(undefined)}
+                  buttonLabel="Choose Aesthetic Picture"
+                  gridCols={4}
+                  maxHeightClass="max-h-44"
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#633F34]/15">
@@ -829,7 +839,7 @@ export const KeepsakeDrawerView: React.FC<KeepsakeDrawerViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#5B0435] text-[#FBF4EC] text-xs font-medium rounded-lg hover:bg-[#720A45] cursor-pointer"
+                  className="px-5 py-2 bg-[#5B0435] text-[#FBF4EC] text-xs font-medium rounded-lg hover:bg-[#49032B] cursor-pointer"
                 >
                   {editingItem ? 'Save Changes' : 'Store in Drawer'}
                 </button>

@@ -215,7 +215,7 @@ export const ReadingMode: React.FC<ReadingModeProps> = ({ book, initialPageIndex
       </header>
 
       {/* Main Book Stage */}
-      <div className="flex-1 overflow-auto flex items-center justify-center p-4 sm:p-8 relative" style={{ perspective: '1800px' }}>
+      <div className="flex-1 overflow-auto flex items-center justify-center p-8 sm:p-12 relative" style={{ perspective: '1800px' }}>
         {audience === 'shared-or-public' && book.privacy === 'private' ? (
           <div className="max-w-md stationery-card text-[#633F34] rounded-2xl p-8 text-center shadow-2xl border border-[#633F34]/25">
             <Lock className="w-10 h-10 text-[#A4524C] mx-auto mb-3" />
@@ -240,43 +240,169 @@ export const ReadingMode: React.FC<ReadingModeProps> = ({ book, initialPageIndex
               exit={{ opacity: 0, rotateY: direction > 0 ? -16 : 16, scale: 0.985 }}
               transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
               style={{
-                width: 780 * zoom,
+                width: (slideIndex >= 0 ? 780 + 132 : 780) * zoom,
                 height: 980 * zoom,
                 transformStyle: 'preserve-3d',
               }}
               className="shrink-0 relative"
             >
+              {/* Surrounding Open Hardcover Board, Left Facing Page & Bookmark when viewing interior spreads */}
+              {slideIndex >= 0 && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none origin-top-left absolute top-0 left-0"
+                  style={{
+                    width: 780 + 132,
+                    height: 980,
+                    transform: `scale(${zoom})`,
+                  }}
+                >
+                  <div
+                    className="absolute -top-4 -bottom-4 -left-4 -right-4 rounded-[12px] open-book-board book-cover-bevel border border-[#2C140F]/55"
+                    style={{ backgroundColor: book.coverColor || '#5B0435' }}
+                  >
+                    <div className="absolute inset-2 rounded-[8px] border border-[#EDA062]/28" />
+                    <span className="absolute top-0 right-0 w-7 h-7 border-t-[3.5px] border-r-[3.5px] border-[#EDA062]/85 rounded-tr-[11px]" />
+                    <span className="absolute bottom-0 right-0 w-7 h-7 border-b-[3.5px] border-r-[3.5px] border-[#EDA062]/85 rounded-br-[11px]" />
+                    <span className="absolute top-0 left-0 w-7 h-7 border-t-[3.5px] border-l-[3.5px] border-[#EDA062]/85 rounded-tl-[11px]" />
+                    <span className="absolute bottom-0 left-0 w-7 h-7 border-b-[3.5px] border-l-[3.5px] border-[#EDA062]/85 rounded-bl-[11px]" />
+                  </div>
+
+                  {/* Left-Hand Facing Sheet */}
+                  <div className="absolute top-0 bottom-0 left-0 w-[132px] open-book-left-stub rounded-l-[4px] border-y border-l border-[#633F34]/22 overflow-hidden flex flex-col justify-between p-5 pr-7 text-[#633F34]/45">
+                    <div className="text-[10px] font-typewriter tracking-widest uppercase truncate border-b border-[#633F34]/12 pb-2">
+                      {book.title}
+                    </div>
+                    <div className="text-[10px] font-handwritten text-base text-right opacity-65">
+                      {slideIndex > 1 ? `← p. ${slideIndex - 1}` : 'contents'}
+                    </div>
+                  </div>
+
+                  {/* Central Sewn Binding Valley */}
+                  <div
+                    className="absolute inset-y-0 left-[122px] w-[20px] z-30"
+                    style={{
+                      background:
+                        'linear-gradient(90deg, rgba(44,21,16,0.06) 0%, rgba(28,12,8,0.36) 46%, rgba(255,250,242,0.22) 54%, rgba(28,12,8,0.32) 64%, transparent 100%)',
+                    }}
+                  />
+                  <div
+                    className="absolute inset-y-8 left-[131px] w-[2px] z-30 opacity-40"
+                    style={{
+                      backgroundImage:
+                        'repeating-linear-gradient(180deg, #FBF4EC 0px, #FBF4EC 8px, transparent 8px, transparent 22px)',
+                    }}
+                  />
+
+                  <div
+                    className="absolute -top-[6px] left-[118px] w-7 h-[6px] rounded-t-xs z-20"
+                    style={{
+                      background:
+                        'repeating-linear-gradient(90deg, #5B0435 0px, #5B0435 3px, #EDA062 3px, #EDA062 6px)',
+                    }}
+                  />
+                  <div
+                    className="absolute -bottom-[6px] left-[118px] w-7 h-[6px] rounded-b-xs z-20"
+                    style={{
+                      background:
+                        'repeating-linear-gradient(90deg, #5B0435 0px, #5B0435 3px, #EDA062 3px, #EDA062 6px)',
+                    }}
+                  />
+                  <div
+                    className="absolute -bottom-12 left-[146px] w-6 h-13 shadow-[0_7px_12px_rgba(18,8,6,0.5)] z-20"
+                    style={{
+                      background: 'linear-gradient(90deg, #470329 0%, #5B0435 45%, #49032B 100%)',
+                      clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%)',
+                      borderLeft: '1px solid rgba(237, 160, 98, 0.45)',
+                    }}
+                  />
+                </div>
+              )}
+
               <div
-                className="origin-top-left paper-sheet-shadow rounded-r-md overflow-hidden"
+                className={`origin-top-left absolute top-0 ${
+                  slideIndex === -1
+                    ? 'book-cover-shadow rounded-r-[12px] rounded-l-[4px] overflow-hidden'
+                    : 'open-book-page-stack rounded-r-[3px] overflow-hidden border-y border-r border-[#633F34]/22'
+                }`}
                 style={{
+                  left: (slideIndex >= 0 ? 132 : 0) * zoom,
                   width: 780,
                   height: 980,
                   transform: `scale(${zoom})`,
                 }}
               >
-                {/* Slide -1: Book Cover */}
+                {/* Slide -1: Realistic Hardcover Book Cover */}
                 {slideIndex === -1 && (
                   <div
-                    className="w-full h-full p-14 flex flex-col justify-between relative paper-fiber-overlay"
+                    className="w-full h-full p-14 pl-16 flex flex-col justify-between relative paper-fiber-overlay book-cover-bevel"
                     style={{ backgroundColor: book.coverColor }}
                   >
-                    <div className="absolute inset-y-0 left-0 w-7 bg-gradient-to-r from-black/28 via-black/8 to-transparent" />
-                    <div className="absolute inset-y-0 left-[26px] w-px bg-white/25 pointer-events-none" />
+                    {/* Spine Hinge Groove & Raised Leather Spine Cords */}
+                    <div
+                      className="absolute inset-y-0 left-0 w-10 pointer-events-none"
+                      style={{
+                        background:
+                          'linear-gradient(90deg, rgba(18,8,6,0.45) 0%, rgba(255,244,230,0.16) 44%, rgba(18,8,6,0.34) 76%, transparent 100%)',
+                      }}
+                    />
+                    <div className="absolute inset-y-0 left-[30px] w-px bg-[#FFF4E2]/25 pointer-events-none" />
+                    {[150, 325, 500, 675, 840].map((topPx) => (
+                      <div
+                        key={topPx}
+                        aria-hidden="true"
+                        className="absolute left-0 w-9 h-[7px] pointer-events-none"
+                        style={{
+                          top: topPx,
+                          background:
+                            'linear-gradient(180deg, rgba(255,242,222,0.22) 0%, rgba(24,10,8,0.4) 100%)',
+                          borderTop: '1px solid rgba(237,160,98,0.35)',
+                          borderBottom: '1px solid rgba(24,10,8,0.4)',
+                        }}
+                      />
+                    ))}
+
+                    {/* Inlaid Gilt Cover Border & Brass Corner Protectors */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-y-5 left-11 right-5 border border-[#EDA062]/35 rounded-r-[6px] pointer-events-none"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0 right-0 w-8 h-8 border-t-[4px] border-r-[4px] border-[#EDA062]/85 rounded-tr-[12px] pointer-events-none"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 right-0 w-8 h-8 border-b-[4px] border-r-[4px] border-[#EDA062]/85 rounded-br-[12px] pointer-events-none"
+                    />
+
+                    {/* Silk Bookmark Peeking at Bottom Edge */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute bottom-0 left-[140px] w-5 h-7 pointer-events-none shadow-md"
+                      style={{
+                        background: 'linear-gradient(90deg, #470329 0%, #5B0435 50%, #49032B 100%)',
+                        clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 68%, 0 100%)',
+                      }}
+                    />
+
                     <div className="relative z-10 flex justify-between items-center text-sm">
                       <span
-                        className={`font-typewriter tracking-widest uppercase px-3 py-1 rounded-sm ${
-                          isDarkCover ? 'bg-[#FBF4EC]/15 text-[#EDA062]' : 'bg-[#FBF4EC]/75 text-[#633F34]'
+                        className={`font-typewriter tracking-widest uppercase px-3 py-1 rounded-sm border ${
+                          isDarkCover
+                            ? 'bg-[#FBF4EC]/15 text-[#EDA062] border-[#EDA062]/30'
+                            : 'bg-[#FBF4EC]/80 text-[#633F34] border-[#633F34]/25'
                         }`}
                       >
                         {book.collection}
                       </span>
-                      <div className="px-2.5 py-1 rounded-sm bg-[#FBF4EC]/90">
+                      <div className="px-2.5 py-1 rounded-sm bg-[#FBF4EC]/92 shadow-xs">
                         <PrivacyIndicator privacy={book.privacy} />
                       </div>
                     </div>
 
                     {book.coverImage && (
-                      <div className="relative z-10 w-[520px] h-[420px] mx-auto bg-[#FFFDF8] p-5 pb-10 shadow-[0_14px_30px_rgba(0,0,0,0.28)] -rotate-1 rounded-[2px]">
+                      <div className="relative z-10 w-[500px] h-[410px] mx-auto bg-[#FFFDF8] p-5 pb-10 shadow-[0_14px_30px_rgba(24,10,8,0.36)] -rotate-1 rounded-[2px] border border-[#633F34]/20">
                         <div className="relative w-full h-full overflow-hidden">
                           <img
                             src={book.coverImage}
@@ -289,14 +415,14 @@ export const ReadingMode: React.FC<ReadingModeProps> = ({ book, initialPageIndex
                       </div>
                     )}
 
-                    <div className="relative z-10 bg-[#FBF4EC]/95 p-8 border border-[#633F34]/30 shadow-[0_8px_22px_rgba(0,0,0,0.2),inset_0_0_0_4px_rgba(243,226,206,0.9),inset_0_0_0_5px_rgba(164,82,76,0.3)] text-center rounded-[3px]">
+                    <div className="relative z-10 bg-[#FBF4EC]/96 p-8 border border-[#633F34]/35 shadow-[0_10px_24px_rgba(24,10,8,0.28),inset_0_0_0_4px_rgba(243,226,206,0.9),inset_0_0_0_5px_rgba(164,82,76,0.32)] text-center rounded-[3px]">
                       <h1 className="font-serif-display text-5xl font-semibold text-[#5B0435]">{book.title}</h1>
                       {book.subtitle && (
                         <p className="font-handwritten text-3xl text-[#633F34] mt-2">{book.subtitle}</p>
                       )}
                       <button
                         onClick={() => goToSlide(0)}
-                        className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-lg hover:bg-[#720A45] cursor-pointer shadow-sm"
+                        className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-lg hover:bg-[#49032B] cursor-pointer shadow-sm"
                       >
                         <span>Open Book</span>
                         <ChevronRight className="w-4 h-4 text-[#EDA062]" />
@@ -308,7 +434,18 @@ export const ReadingMode: React.FC<ReadingModeProps> = ({ book, initialPageIndex
                 {/* Slide 0: Contents Page */}
                 {slideIndex === 0 && (
                   <div className="w-full h-full paper-parchment text-[#633F34] p-16 flex flex-col justify-between relative">
-                    <div className="absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-black/10 to-transparent" />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 open-book-page-curve pointer-events-none z-10"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-y-6 left-[7px] w-[1.5px] pointer-events-none opacity-30"
+                      style={{
+                        backgroundImage:
+                          'repeating-linear-gradient(180deg, rgba(99, 63, 52, 0.7) 0px, rgba(99, 63, 52, 0.7) 10px, transparent 10px, transparent 24px)',
+                      }}
+                    />
                     <div>
                       <p className="font-typewriter text-xs tracking-widest uppercase text-[#A4524C]">
                         Table of Contents
@@ -362,7 +499,7 @@ export const ReadingMode: React.FC<ReadingModeProps> = ({ book, initialPageIndex
                     bookTheme={book.theme}
                     className="w-full h-full relative overflow-hidden"
                   >
-                    <div className="absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-black/10 to-transparent pointer-events-none z-50" />
+                    <div className="absolute inset-0 open-book-page-curve pointer-events-none z-50" />
                     {[...currentPage.elements]
                       .sort((a, b) => a.zIndex - b.zIndex)
                       .map((el) => {

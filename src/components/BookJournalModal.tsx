@@ -38,6 +38,7 @@ import { BookFrontCoverArt } from './ShelfDecorProps';
 import { BookSpine } from './BookSpine';
 import { BookSpineDesigner } from './BookSpineDesigner';
 import { ColorStudioPicker } from './ColorStudioPicker';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface BookJournalModalProps {
   book: ReadingRoomBook;
@@ -311,16 +312,28 @@ export const BookJournalModal: React.FC<BookJournalModalProps> = ({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-5xl max-h-[92vh] bg-[#FBF4EC] border border-[#633F34]/30 rounded-2xl shadow-[0_28px_72px_rgba(38,18,12,0.55)] flex flex-col overflow-hidden"
+        className="relative w-full max-w-5xl max-h-[92vh] p-2 sm:p-3 rounded-2xl bg-gradient-to-br from-[#4D0B28] via-[#3A0A1E] to-[#260614] border border-[#EDA062]/45 open-book-board flex flex-col overflow-hidden"
       >
+        {/* Brass Hardcover Corner Protectors */}
+        <span aria-hidden="true" className="pointer-events-none absolute top-1.5 left-1.5 w-4 h-4 border-t-2 border-l-2 border-[#EDA062]/75 rounded-tl-xs z-20" />
+        <span aria-hidden="true" className="pointer-events-none absolute top-1.5 right-1.5 w-4 h-4 border-t-2 border-r-2 border-[#EDA062]/75 rounded-tr-xs z-20" />
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-1.5 left-1.5 w-4 h-4 border-b-2 border-l-2 border-[#EDA062]/75 rounded-bl-xs z-20" />
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-1.5 right-1.5 w-4 h-4 border-b-2 border-r-2 border-[#EDA062]/75 rounded-br-xs z-20" />
+
+        <div className="relative w-full flex-1 min-h-0 bg-[#FBF4EC] border border-[#633F34]/35 rounded-xl shadow-[inset_0_0_24px_rgba(99,63,52,0.08)] flex flex-col overflow-hidden">
         {/* Top Bookbinding Folio Header */}
         <div
-          className="px-5 sm:px-7 py-4 border-b border-[#633F34]/18 flex flex-wrap items-center justify-between gap-3 shrink-0"
+          className="relative px-5 sm:px-7 py-4 border-b border-[#633F34]/18 flex flex-wrap items-center justify-between gap-3 shrink-0"
           style={{
             background:
               'linear-gradient(180deg, #F3E2CE 0%, #FBF4EC 100%)',
           }}
         >
+          {/* Central sewn folio binding notch */}
+          <span
+            aria-hidden="true"
+            className="hidden md:block absolute top-0 left-1/2 -translate-x-1/2 w-[3px] h-full bg-gradient-to-b from-[#633F34]/22 via-[#633F34]/8 to-transparent pointer-events-none"
+          />
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-xs text-[#A4524C] font-medium">
               <span>{READING_STATUS_META[book.status].label}</span>
@@ -1710,6 +1723,15 @@ export const BookJournalModal: React.FC<BookJournalModalProps> = ({
                           }}
                         />
                       </label>
+                      {memPhoto && (
+                        <button
+                          type="button"
+                          onClick={() => setMemPhoto(undefined)}
+                          className="text-xs text-[#A4524C] hover:underline cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      )}
 
                       {scrapbooks.length > 0 && (
                         <select
@@ -1735,6 +1757,24 @@ export const BookJournalModal: React.FC<BookJournalModalProps> = ({
                       <span>Save Reading Memory</span>
                     </button>
                   </div>
+
+                  {memPhoto && (
+                    <img
+                      src={memPhoto}
+                      alt="Memory attachment"
+                      referrerPolicy="no-referrer"
+                      className="w-20 h-16 rounded-lg object-cover border border-[#633F34]/20"
+                    />
+                  )}
+
+                  <AestheticPhotoPicker
+                    selected={memPhoto}
+                    onSelect={(src) => setMemPhoto(src)}
+                    onClear={() => setMemPhoto(undefined)}
+                    buttonLabel="Choose Aesthetic Picture"
+                    gridCols={4}
+                    maxHeightClass="max-h-40"
+                  />
                 </form>
 
                 {book.readingMemories.length > 0 && (
@@ -1819,6 +1859,7 @@ export const BookJournalModal: React.FC<BookJournalModalProps> = ({
               />
             </div>
           )}
+        </div>
         </div>
       </motion.div>
     </div>

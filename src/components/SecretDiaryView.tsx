@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { AppSettings, DiaryEntry, DiaryMood } from '../types/scrapbook';
 import { readAndOptimizeImageFile } from '../utils/storage';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface SecretDiaryViewProps {
   entries: DiaryEntry[];
@@ -151,38 +152,82 @@ export const SecretDiaryView: React.FC<SecretDiaryViewProps> = ({
   if (!unlocked) {
     return (
       <div className="flex-1 min-h-screen bg-studio-desk flex items-center justify-center p-6 pb-24">
-        <div className="max-w-md w-full bg-[#3B0A1F] border-2 border-[#EDA062]/45 rounded-2xl p-8 sm:p-10 text-center book-cover-shadow relative overflow-hidden">
-          {/* Spine & clasp strap detail */}
-          <div className="absolute inset-y-0 left-0 w-4 bg-black/25 border-r border-[#EDA062]/25 pointer-events-none" />
-          <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#EDA062] to-[#C27842] text-[#3B0A1F] flex items-center justify-center mx-auto mb-5 shadow-lg border-2 border-[#FBF4EC]/50">
-            <Lock className="w-6 h-6" />
-          </div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-[#EDA062] font-medium">Private Volume</p>
-          <h1 className="font-serif-display text-3xl font-semibold text-[#FBF4EC] mt-1">Secret Diary</h1>
-          <p className="text-sm text-[#F3E2CE]/80 mt-2.5 leading-relaxed">
-            Unfasten the brass clasp with your personal PIN to open your private pages.
-          </p>
-          <p className="text-[11px] text-[#E0AE7F]/75 mt-1.5">
-            Local privacy curtain on this device (default PIN: 1234 unless updated in Settings).
-          </p>
+        <div className="relative max-w-md w-full pr-2">
+          {/* Exposed Thick Ivory Page Block Beneath the Leather Cover */}
+          <div
+            aria-hidden="true"
+            className="absolute top-2 right-0 bottom-2 left-4 rounded-r-2xl pointer-events-none"
+            style={{
+              background:
+                'repeating-linear-gradient(90deg, #FBF4EC 0px, #FBF4EC 1.5px, #DFCCB4 1.5px, #DFCCB4 3px)',
+              boxShadow: '6px 14px 28px rgba(34,15,11,0.45)',
+            }}
+          />
 
-          <form onSubmit={handlePinSubmit} className="mt-6 space-y-3 relative z-10">
-            <input
-              type="password"
-              inputMode="numeric"
-              value={pinInput}
-              onChange={(e) => setPinInput(e.target.value)}
-              placeholder="Enter PIN"
-              className="w-full px-4 py-2.5 text-center tracking-[0.3em] bg-[#FBF4EC] border border-[#EDA062]/50 rounded-xl text-[#5B0435] font-semibold focus:outline-none focus:ring-2 focus:ring-[#EDA062]"
+          <div className="relative w-full bg-gradient-to-br from-[#4D0B28] via-[#3B0A1F] to-[#260513] border-2 border-[#EDA062]/45 rounded-r-2xl rounded-l-[6px] p-8 sm:p-10 pl-10 text-center book-cover-shadow overflow-hidden">
+            {/* Spine Cords, Crease & Blind-Tooled Border */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 w-7 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(255,248,236,0.14) 0%, rgba(16,4,8,0.42) 35%, rgba(255,248,236,0.18) 80%, transparent 100%)',
+              }}
             />
-            {pinError && <p className="text-xs text-[#EDA062]">{pinError}</p>}
-            <button
-              type="submit"
-              className="w-full py-2.5 bg-gradient-to-b from-[#EDA062] to-[#D48448] text-[#3B0A1F] text-sm font-semibold rounded-xl hover:brightness-105 cursor-pointer shadow-md"
+            {[16, 36, 64, 84].map((topPct) => (
+              <span
+                key={topPct}
+                aria-hidden="true"
+                className="absolute left-0 w-7 h-1.5 pointer-events-none"
+                style={{
+                  top: `${topPct}%`,
+                  background: 'linear-gradient(180deg, rgba(237,160,98,0.35), rgba(16,4,8,0.5))',
+                }}
+              />
+            ))}
+            <div aria-hidden="true" className="absolute inset-y-3 right-3 left-8 border border-dashed border-[#EDA062]/28 rounded-r-xl pointer-events-none" />
+
+            {/* Brass Hinged Clasp Strap on Right Edge */}
+            <div
+              aria-hidden="true"
+              className="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-1 w-10 h-14 rounded-l-md border border-[#E0AE7F]/70 items-center justify-center shadow-lg pointer-events-none"
+              style={{
+                background: 'linear-gradient(180deg, #EDA062 0%, #C67C46 50%, #633F34 100%)',
+              }}
             >
-              Unclasp & Open Diary
-            </button>
-          </form>
+              <span className="w-2.5 h-4 rounded-full bg-[#260513] border border-[#FBF4EC]/50" />
+            </div>
+
+            <div className="relative z-10 w-14 h-14 rounded-full bg-gradient-to-br from-[#EDA062] via-[#D88B52] to-[#633F34] text-[#2C0616] flex items-center justify-center mx-auto mb-5 shadow-lg border-2 border-[#FBF4EC]/60">
+              <Lock className="w-6 h-6" />
+            </div>
+            <p className="relative z-10 text-[11px] uppercase tracking-[0.2em] text-[#EDA062] font-medium">Private Volume</p>
+            <h1 className="relative z-10 font-serif-display text-3xl font-semibold text-[#FBF4EC] mt-1">Secret Diary</h1>
+            <p className="relative z-10 text-sm text-[#F3E2CE]/80 mt-2.5 leading-relaxed">
+              Unfasten the brass clasp with your personal PIN to open your private pages.
+            </p>
+            <p className="relative z-10 text-[11px] text-[#E0AE7F]/75 mt-1.5">
+              Local privacy curtain on this device (default PIN: 1234 unless updated in Settings).
+            </p>
+
+            <form onSubmit={handlePinSubmit} className="mt-6 space-y-3 relative z-10">
+              <input
+                type="password"
+                inputMode="numeric"
+                value={pinInput}
+                onChange={(e) => setPinInput(e.target.value)}
+                placeholder="Enter PIN"
+                className="w-full px-4 py-2.5 text-center tracking-[0.3em] bg-[#FBF4EC] border border-[#EDA062]/50 rounded-xl text-[#5B0435] font-semibold focus:outline-none focus:ring-2 focus:ring-[#EDA062]"
+              />
+              {pinError && <p className="text-xs text-[#EDA062]">{pinError}</p>}
+              <button
+                type="submit"
+                className="w-full py-2.5 bg-gradient-to-b from-[#EDA062] to-[#D48448] text-[#3B0A1F] text-sm font-semibold rounded-xl hover:brightness-105 cursor-pointer shadow-md"
+              >
+                Unclasp & Open Diary
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     );
@@ -361,10 +406,10 @@ export const SecretDiaryView: React.FC<SecretDiaryViewProps> = ({
           )}
         </aside>
 
-        {/* Right Intimate Writing Sheet */}
-        <section className="lg:col-span-8 p-6 sm:p-10 overflow-y-auto">
+        {/* Right Intimate Writing Sheet on Walnut Desk */}
+        <section className="lg:col-span-8 p-6 sm:p-10 overflow-y-auto bg-studio-desk">
           {!activeEntry ? (
-            <div className="max-w-lg mx-auto text-center py-20">
+            <div className="max-w-lg mx-auto text-center py-20 stationery-card rounded-2xl p-8">
               <Heart className="w-9 h-9 text-[#A4524C] mx-auto mb-3 opacity-80" />
               <h2 className="font-serif-display text-2xl text-[#5B0435]">A quiet space for your thoughts</h2>
               <p className="text-sm text-[#633F34]/80 mt-2 mb-5">
@@ -378,9 +423,55 @@ export const SecretDiaryView: React.FC<SecretDiaryViewProps> = ({
               </button>
             </div>
           ) : (
-            <div className="max-w-3xl mx-auto stationery-card paper-sheet-shadow rounded-2xl p-6 sm:p-10 space-y-6 relative overflow-hidden">
-              {/* Subtle red margin rule on left of sheet */}
-              <div className="hidden sm:block absolute inset-y-0 left-7 w-px bg-[#A4524C]/20 pointer-events-none" />
+            <div className="max-w-4xl mx-auto p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-[#4D0B28] via-[#3B0A1F] to-[#270615] border border-[#EDA062]/40 open-book-board relative flex items-stretch">
+              {/* Woven Cloth Headband & Hanging Crimson Ribbon Bookmark */}
+              <div
+                aria-hidden="true"
+                className="hidden md:block absolute top-1 left-[96px] w-6 h-2 rounded-t-xs z-30"
+                style={{
+                  background: 'repeating-linear-gradient(90deg, #EDA062 0px, #EDA062 2px, #FBF4EC 2px, #FBF4EC 4px)',
+                }}
+              />
+              <div
+                aria-hidden="true"
+                className="hidden sm:block absolute -bottom-6 right-14 w-5 h-10 z-30 pointer-events-none"
+                style={{
+                  background: 'linear-gradient(90deg, #5B0435 0%, #49032B 50%, #3E0223 100%)',
+                  clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%)',
+                  boxShadow: '0 4px 10px rgba(24,8,12,0.45)',
+                }}
+              />
+
+              {/* Brass Magnetic Lock Clasp Tab on Right Cover Fore-Edge */}
+              <div
+                aria-hidden="true"
+                className="hidden sm:flex items-center justify-center absolute top-1/2 -translate-y-1/2 -right-3 w-7 h-16 rounded-r-lg bg-gradient-to-b from-[#5B0435] to-[#3B0A1F] border-y border-r border-[#EDA062]/55 shadow-lg z-30"
+              >
+                <span className="w-3 h-3 rounded-full bg-gradient-to-br from-[#EDA062] to-[#633F34] border border-[#FFF4E2]/45 shadow-inner" />
+              </div>
+
+              {/* Left-Hand Facing Leather Pocket & Cream Sheet Stub */}
+              <div
+                aria-hidden="true"
+                className="hidden md:flex w-24 shrink-0 rounded-l-lg open-book-left-stub border-y border-l border-[#633F34]/25 flex-col justify-between p-3 pr-5 relative overflow-hidden"
+              >
+                <div className="text-[9px] font-typewriter uppercase tracking-widest text-[#633F34]/60 border-b border-[#633F34]/15 pb-1.5">
+                  Secret Diary
+                </div>
+                <div className="h-28 -mx-3 -mb-3 bg-gradient-to-t from-[#5B0435] to-[#470629] border-t-2 border-[#EDA062]/45 p-2 flex flex-col justify-end shadow-[inset_0_4px_10px_rgba(18,6,10,0.4)]">
+                  <span className="text-[8px] font-typewriter uppercase tracking-widest text-[#EDA062]/85">
+                    Ex Libris
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex-1 min-w-0 stationery-card open-book-page-stack rounded-r-xl rounded-l-md md:rounded-l-[2px] p-6 sm:p-10 space-y-6 relative overflow-hidden">
+                {/* Binding Spine Gutter Shade & Margin Rule */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 open-book-page-curve pointer-events-none z-10"
+                />
+                <div className="hidden sm:block absolute inset-y-0 left-9 w-px bg-[#A4524C]/25 pointer-events-none" />
 
               {/* Date, Time, Favorite & Delete */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#633F34]/15">
@@ -473,7 +564,7 @@ export const SecretDiaryView: React.FC<SecretDiaryViewProps> = ({
 
               {/* Attached Photos */}
               <div className="space-y-3 pt-3 border-t border-[#633F34]/15">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-medium text-[#A4524C]">Optional Photographs</span>
                   <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F3E2CE] hover:bg-[#E0AE7F]/55 rounded-lg text-xs font-medium text-[#5B0435] border border-[#633F34]/15 cursor-pointer">
                     <ImagePlus className="w-3.5 h-3.5" />
@@ -481,6 +572,20 @@ export const SecretDiaryView: React.FC<SecretDiaryViewProps> = ({
                     <input type="file" multiple accept="image/*" onChange={handlePhotoAttach} className="hidden" />
                   </label>
                 </div>
+
+                <AestheticPhotoPicker
+                  selected={activeEntry.photos}
+                  onSelect={(src) =>
+                    updateEntry(activeEntry.id, {
+                      photos: activeEntry.photos.includes(src)
+                        ? activeEntry.photos.filter((p) => p !== src)
+                        : [...activeEntry.photos, src],
+                    })
+                  }
+                  buttonLabel="Choose Aesthetic Picture"
+                  gridCols={4}
+                  maxHeightClass="max-h-48"
+                />
 
                 {activeEntry.photos.length > 0 && (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -559,6 +664,7 @@ export const SecretDiaryView: React.FC<SecretDiaryViewProps> = ({
                       className="flex-1 px-3 py-1.5 text-xs bg-[#FFFDF9] border border-[#633F34]/20 rounded-xl text-[#633F34]"
                     />
                   </form>
+                </div>
                 </div>
               </div>
             </div>

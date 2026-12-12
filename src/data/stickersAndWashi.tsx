@@ -161,10 +161,10 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
               transform={`rotate(${deg})`}
             />
           ))}
-          <circle cx="0" cy="0" r="14" fill="#F2E3A9" stroke="#D9BE6C" strokeWidth="1.5" />
-          <circle cx="-4" cy="-3" r="2" fill="#C9A24D" opacity="0.6" />
-          <circle cx="4" cy="2" r="1.8" fill="#C9A24D" opacity="0.6" />
-          <circle cx="1" cy="-5" r="1.5" fill="#C9A24D" opacity="0.6" />
+          <circle cx="0" cy="0" r="14" fill="#EDA062" stroke="#E0AE7F" strokeWidth="1.5" />
+          <circle cx="-4" cy="-3" r="2" fill="#A4524C" opacity="0.65" />
+          <circle cx="4" cy="2" r="1.8" fill="#A4524C" opacity="0.65" />
+          <circle cx="1" cy="-5" r="1.5" fill="#A4524C" opacity="0.65" />
         </g>
       </svg>
     ),
@@ -177,9 +177,9 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 120,
     render: () => (
       <svg viewBox="0 0 80 130" className="w-full h-full drop-shadow-sm">
-        <path d="M40 122 C41 86, 40 50, 42 18" stroke="#7A8F6B" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-        <path d="M40 94 C28 84, 24 76, 20 72" stroke="#7A8F6B" strokeWidth="2" fill="none" strokeLinecap="round" />
-        <path d="M40 82 C52 72, 56 66, 60 60" stroke="#7A8F6B" strokeWidth="2" fill="none" strokeLinecap="round" />
+        <path d="M40 122 C41 86, 40 50, 42 18" stroke="#633F34" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+        <path d="M40 94 C28 84, 24 76, 20 72" stroke="#633F34" strokeWidth="2" fill="none" strokeLinecap="round" />
+        <path d="M40 82 C52 72, 56 66, 60 60" stroke="#633F34" strokeWidth="2" fill="none" strokeLinecap="round" />
         {[
           [42, 18], [34, 26], [49, 27], [33, 38], [49, 40], [34, 51], [48, 52], [35, 63], [47, 65],
         ].map(([cx, cy], idx) => (
@@ -189,8 +189,8 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
             cy={cy}
             rx="6"
             ry="8.5"
-            fill={idx % 2 === 0 ? '#B7A4D4' : '#D8CDE8'}
-            stroke="#927CB3"
+            fill={idx % 2 === 0 ? '#A4524C' : '#EDA062'}
+            stroke="#5B0435"
             strokeWidth="1"
             transform={`rotate(${idx % 2 === 0 ? -18 : 18} ${cx} ${cy})`}
           />
@@ -200,16 +200,16 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
   },
   {
     id: 'flower-rose',
-    name: 'Dusty Rose',
+    name: 'Terracotta Rose',
     category: 'Flowers',
     defaultW: 88,
     defaultH: 88,
     render: () => (
       <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-sm">
-        <path d="M22 68 C14 55, 22 42, 34 48" fill="#B9C6AE" stroke="#7A8F6B" strokeWidth="1.5" />
-        <path d="M78 66 C86 53, 78 40, 66 46" fill="#B9C6AE" stroke="#7A8F6B" strokeWidth="1.5" />
-        <circle cx="50" cy="48" r="26" fill="#E8C9C8" stroke="#C89B9A" strokeWidth="1.5" />
-        <path d="M35 45 C35 30, 65 30, 65 45 C65 58, 38 60, 38 46 C38 38, 56 38, 56 47 C56 52, 46 52, 46 46" fill="none" stroke="#B77D7D" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M22 68 C14 55, 22 42, 34 48" fill="#E0AE7F" stroke="#633F34" strokeWidth="1.5" />
+        <path d="M78 66 C86 53, 78 40, 66 46" fill="#E0AE7F" stroke="#633F34" strokeWidth="1.5" />
+        <circle cx="50" cy="48" r="26" fill="#F2DEC9" stroke="#A4524C" strokeWidth="1.5" />
+        <path d="M35 45 C35 30, 65 30, 65 45 C65 58, 38 60, 38 46 C38 38, 56 38, 56 47 C56 52, 46 52, 46 46" fill="none" stroke="#A4524C" strokeWidth="2.4" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -225,14 +225,14 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
       <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-sm">
         <path
           d="M50 8 C63 7, 74 14, 83 21 C92 29, 93 43, 90 55 C88 68, 84 80, 71 86 C58 92, 44 93, 30 88 C17 83, 9 72, 9 58 C8 43, 12 29, 22 20 C31 12, 39 9, 50 8 Z"
-          fill="#C97D7C"
-          stroke="#A65E5D"
+          fill="#A4524C"
+          stroke="#5B0435"
           strokeWidth="2"
         />
-        <circle cx="50" cy="50" r="28" fill="none" stroke="#E8C9C8" strokeWidth="1.5" opacity="0.65" />
+        <circle cx="50" cy="50" r="28" fill="none" stroke="#F3E2CE" strokeWidth="1.5" opacity="0.65" />
         <path
           d="M50 66 C50 66, 31 53, 31 41 C31 35, 36 31, 41 31 C45 31, 48 34, 50 37 C52 34, 55 31, 59 31 C64 31, 69 35, 69 41 C69 53, 50 66, 50 66 Z"
-          fill="#F7E8E7"
+          fill="#FBF4EC"
         />
       </svg>
     ),
@@ -247,8 +247,8 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
       <svg viewBox="0 0 100 100" className="w-full h-full">
         <path
           d="M50 80 C24 62, 16 44, 19 30 C22 18, 38 16, 50 31 C62 16, 78 18, 81 30 C84 44, 76 62, 50 80 Z"
-          fill="#E8C9C8"
-          stroke="#806B5B"
+          fill="#E0AE7F"
+          stroke="#633F34"
           strokeWidth="2.8"
           strokeLinejoin="round"
         />
@@ -267,8 +267,8 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
       <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-sm">
         <polygon
           points="50,8 61,36 91,38 67,56 75,86 50,69 25,86 33,56 9,38 39,36"
-          fill="#F2E3A9"
-          stroke="#C8A951"
+          fill="#EDA062"
+          stroke="#A4524C"
           strokeWidth="2.5"
           strokeLinejoin="round"
         />
@@ -283,9 +283,9 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 86,
     render: () => (
       <svg viewBox="0 0 100 100" className="w-full h-full">
-        <path d="M52 14 L57 38 L81 43 L57 48 L52 72 L47 48 L23 43 L47 38 Z" fill="#F2E3A9" stroke="#806B5B" strokeWidth="1.8" />
-        <path d="M24 66 L27 75 L36 78 L27 81 L24 90 L21 81 L12 78 L21 75 Z" fill="#D8CDE8" stroke="#806B5B" strokeWidth="1.4" />
-        <circle cx="77" cy="23" r="4" fill="#E8C9C8" stroke="#806B5B" strokeWidth="1.2" />
+        <path d="M52 14 L57 38 L81 43 L57 48 L52 72 L47 48 L23 43 L47 38 Z" fill="#EDA062" stroke="#633F34" strokeWidth="1.8" />
+        <path d="M24 66 L27 75 L36 78 L27 81 L24 90 L21 81 L12 78 L21 75 Z" fill="#E0AE7F" stroke="#633F34" strokeWidth="1.4" />
+        <circle cx="77" cy="23" r="4" fill="#A4524C" stroke="#633F34" strokeWidth="1.2" />
       </svg>
     ),
   },
@@ -299,10 +299,10 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 82,
     render: () => (
       <svg viewBox="0 0 100 90" className="w-full h-full drop-shadow-sm">
-        <path d="M50 40 C34 12, 8 18, 14 42 C18 55, 36 52, 50 45 Z" fill="#D8CDE8" stroke="#6E5B85" strokeWidth="1.8" />
-        <path d="M50 40 C66 12, 92 18, 86 42 C82 55, 64 52, 50 45 Z" fill="#D8CDE8" stroke="#6E5B85" strokeWidth="1.8" />
-        <path d="M50 46 C34 50, 18 68, 28 78 C38 86, 48 68, 50 52 Z" fill="#E8C9C8" stroke="#6E5B85" strokeWidth="1.8" />
-        <path d="M50 46 C66 50, 82 68, 72 78 C62 86, 52 68, 50 52 Z" fill="#E8C9C8" stroke="#6E5B85" strokeWidth="1.8" />
+        <path d="M50 40 C34 12, 8 18, 14 42 C18 55, 36 52, 50 45 Z" fill="#EDA062" stroke="#5B0435" strokeWidth="1.8" />
+        <path d="M50 40 C66 12, 92 18, 86 42 C82 55, 64 52, 50 45 Z" fill="#EDA062" stroke="#5B0435" strokeWidth="1.8" />
+        <path d="M50 46 C34 50, 18 68, 28 78 C38 86, 48 68, 50 52 Z" fill="#E0AE7F" stroke="#5B0435" strokeWidth="1.8" />
+        <path d="M50 46 C66 50, 82 68, 72 78 C62 86, 52 68, 50 52 Z" fill="#E0AE7F" stroke="#5B0435" strokeWidth="1.8" />
         <line x1="50" y1="26" x2="50" y2="66" stroke="#4E3F35" strokeWidth="3.2" strokeLinecap="round" />
         <path d="M49 26 C44 17, 38 15, 36 16" fill="none" stroke="#4E3F35" strokeWidth="1.5" strokeLinecap="round" />
         <path d="M51 26 C56 17, 62 15, 64 16" fill="none" stroke="#4E3F35" strokeWidth="1.5" strokeLinecap="round" />
@@ -319,11 +319,11 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 76,
     render: () => (
       <svg viewBox="0 0 120 90" className="w-full h-full drop-shadow-sm">
-        <path d="M58 44 L34 80 L48 76 L60 48 Z" fill="#D49E9D" stroke="#806B5B" strokeWidth="1.6" />
-        <path d="M62 44 L86 80 L72 76 L60 48 Z" fill="#D49E9D" stroke="#806B5B" strokeWidth="1.6" />
-        <path d="M56 42 C24 14, 10 38, 24 54 C35 64, 52 50, 56 44 Z" fill="#E8C9C8" stroke="#806B5B" strokeWidth="1.8" />
-        <path d="M64 42 C96 14, 110 38, 96 54 C85 64, 68 50, 64 44 Z" fill="#E8C9C8" stroke="#806B5B" strokeWidth="1.8" />
-        <rect x="53" y="36" width="14" height="14" rx="5" fill="#F7E8E7" stroke="#806B5B" strokeWidth="1.8" />
+        <path d="M58 44 L34 80 L48 76 L60 48 Z" fill="#A4524C" stroke="#633F34" strokeWidth="1.6" />
+        <path d="M62 44 L86 80 L72 76 L60 48 Z" fill="#A4524C" stroke="#633F34" strokeWidth="1.6" />
+        <path d="M56 42 C24 14, 10 38, 24 54 C35 64, 52 50, 56 44 Z" fill="#E0AE7F" stroke="#633F34" strokeWidth="1.8" />
+        <path d="M64 42 C96 14, 110 38, 96 54 C85 64, 68 50, 64 44 Z" fill="#E0AE7F" stroke="#633F34" strokeWidth="1.8" />
+        <rect x="53" y="36" width="14" height="14" rx="5" fill="#FBF4EC" stroke="#633F34" strokeWidth="1.8" />
       </svg>
     ),
   },
@@ -337,13 +337,13 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 88,
     render: () => (
       <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-sm">
-        <path d="M24 44 L22 18 L42 30 C48 28, 52 28, 58 30 L78 18 L76 44 C83 53, 82 72, 68 80 C58 86, 42 86, 32 80 C18 72, 17 53, 24 44 Z" fill="#FFFDF8" stroke="#806B5B" strokeWidth="2.2" />
-        <path d="M34 52 Q38 56 42 52" fill="none" stroke="#4E3F35" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M58 52 Q62 56 66 52" fill="none" stroke="#4E3F35" strokeWidth="2.2" strokeLinecap="round" />
-        <circle cx="31" cy="60" r="4.5" fill="#E8C9C8" opacity="0.8" />
-        <circle cx="69" cy="60" r="4.5" fill="#E8C9C8" opacity="0.8" />
-        <path d="M47 59 L53 59 L50 63 Z" fill="#C97D7C" />
-        <path d="M44 65 Q50 70 56 65" fill="none" stroke="#4E3F35" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M24 44 L22 18 L42 30 C48 28, 52 28, 58 30 L78 18 L76 44 C83 53, 82 72, 68 80 C58 86, 42 86, 32 80 C18 72, 17 53, 24 44 Z" fill="#FFFDF8" stroke="#633F34" strokeWidth="2.2" />
+        <path d="M34 52 Q38 56 42 52" fill="none" stroke="#633F34" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M58 52 Q62 56 66 52" fill="none" stroke="#633F34" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="31" cy="60" r="4.5" fill="#E0AE7F" opacity="0.8" />
+        <circle cx="69" cy="60" r="4.5" fill="#E0AE7F" opacity="0.8" />
+        <path d="M47 59 L53 59 L50 63 Z" fill="#A4524C" />
+        <path d="M44 65 Q50 70 56 65" fill="none" stroke="#633F34" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -355,14 +355,14 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 96,
     render: () => (
       <svg viewBox="0 0 90 110" className="w-full h-full drop-shadow-sm">
-        <ellipse cx="33" cy="28" rx="8" ry="22" fill="#F7F1E8" stroke="#806B5B" strokeWidth="2" transform="rotate(-8 33 28)" />
-        <ellipse cx="57" cy="28" rx="8" ry="22" fill="#F7F1E8" stroke="#806B5B" strokeWidth="2" transform="rotate(8 57 28)" />
-        <ellipse cx="33" cy="28" rx="4" ry="14" fill="#E8C9C8" transform="rotate(-8 33 28)" />
-        <ellipse cx="57" cy="28" rx="4" ry="14" fill="#E8C9C8" transform="rotate(8 57 28)" />
+        <ellipse cx="33" cy="28" rx="8" ry="22" fill="#FBF4EC" stroke="#633F34" strokeWidth="2" transform="rotate(-8 33 28)" />
+        <ellipse cx="57" cy="28" rx="8" ry="22" fill="#FBF4EC" stroke="#633F34" strokeWidth="2" transform="rotate(8 57 28)" />
+        <ellipse cx="33" cy="28" rx="4" ry="14" fill="#E0AE7F" transform="rotate(-8 33 28)" />
+        <ellipse cx="57" cy="28" rx="4" ry="14" fill="#E0AE7F" transform="rotate(8 57 28)" />
         <circle cx="45" cy="66" r="26" fill="#FFFDF8" stroke="#806B5B" strokeWidth="2.2" />
         <circle cx="36" cy="62" r="2.6" fill="#4E3F35" />
         <circle cx="54" cy="62" r="2.6" fill="#4E3F35" />
-        <circle cx="45" cy="68" r="2.5" fill="#C97D7C" />
+        <circle cx="45" cy="68" r="2.5" fill="#A4524C" />
       </svg>
     ),
   },
@@ -393,10 +393,10 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 84,
     render: () => (
       <svg viewBox="0 0 90 100" className="w-full h-full drop-shadow-sm">
-        <path d="M45 24 C22 24, 16 48, 25 68 C32 82, 41 90, 45 90 C49 90, 58 82, 65 68 C74 48, 68 24, 45 24 Z" fill="#DC8886" stroke="#806B5B" strokeWidth="2" />
-        <path d="M28 25 C34 15, 42 18, 45 24 C48 18, 56 15, 62 25 C54 29, 36 29, 28 25 Z" fill="#B9C6AE" stroke="#6E7F61" strokeWidth="1.6" />
+        <path d="M45 24 C22 24, 16 48, 25 68 C32 82, 41 90, 45 90 C49 90, 58 82, 65 68 C74 48, 68 24, 45 24 Z" fill="#A4524C" stroke="#633F34" strokeWidth="2" />
+        <path d="M28 25 C34 15, 42 18, 45 24 C48 18, 56 15, 62 25 C54 29, 36 29, 28 25 Z" fill="#E0AE7F" stroke="#633F34" strokeWidth="1.6" />
         {[[35,44],[52,42],[44,54],[33,62],[55,60],[45,74]].map(([x,y],i)=>(
-          <circle key={i} cx={x} cy={y} r="1.8" fill="#F2E3A9" />
+          <circle key={i} cx={x} cy={y} r="1.8" fill="#EDA062" />
         ))}
       </svg>
     ),
@@ -411,11 +411,11 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 82,
     render: () => (
       <svg viewBox="0 0 110 90" className="w-full h-full drop-shadow-sm">
-        <path d="M42 22 V14 C42 10, 68 10, 68 14 V22" fill="none" stroke="#6A5344" strokeWidth="3" />
-        <rect x="16" y="22" width="78" height="54" rx="8" fill="#C9A88D" stroke="#6A5344" strokeWidth="2.2" />
-        <rect x="30" y="22" width="7" height="54" fill="#806B5B" />
-        <rect x="73" y="22" width="7" height="54" fill="#806B5B" />
-        <circle cx="55" cy="48" r="9" fill="#F2E3A9" stroke="#6A5344" strokeWidth="1.5" />
+        <path d="M42 22 V14 C42 10, 68 10, 68 14 V22" fill="none" stroke="#633F34" strokeWidth="3" />
+        <rect x="16" y="22" width="78" height="54" rx="8" fill="#E0AE7F" stroke="#633F34" strokeWidth="2.2" />
+        <rect x="30" y="22" width="7" height="54" fill="#633F34" />
+        <rect x="73" y="22" width="7" height="54" fill="#633F34" />
+        <circle cx="55" cy="48" r="9" fill="#EDA062" stroke="#633F34" strokeWidth="1.5" />
       </svg>
     ),
   },
@@ -427,11 +427,11 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 84,
     render: () => (
       <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-sm">
-        <circle cx="50" cy="52" r="34" fill="#F2E3A9" stroke="#806B5B" strokeWidth="2.5" />
-        <circle cx="50" cy="52" r="27" fill="#FCF7EE" stroke="#806B5B" strokeWidth="1.2" />
-        <polygon points="50,28 57,52 50,48 43,52" fill="#C97D7C" />
-        <polygon points="50,76 57,52 50,56 43,52" fill="#806B5B" />
-        <circle cx="50" cy="52" r="3.5" fill="#3A2E26" />
+        <circle cx="50" cy="52" r="34" fill="#EDA062" stroke="#633F34" strokeWidth="2.5" />
+        <circle cx="50" cy="52" r="27" fill="#FBF4EC" stroke="#633F34" strokeWidth="1.2" />
+        <polygon points="50,28 57,52 50,48 43,52" fill="#A4524C" />
+        <polygon points="50,76 57,52 50,56 43,52" fill="#633F34" />
+        <circle cx="50" cy="52" r="3.5" fill="#5B0435" />
       </svg>
     ),
   },
@@ -439,15 +439,15 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
   // Holidays & Seasons
   {
     id: 'holiday-crescent',
-    name: 'Winter Moon & Pine',
+    name: 'Winter Moon & Bough',
     category: 'Holidays',
     defaultW: 86,
     defaultH: 86,
     render: () => (
       <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-sm">
-        <path d="M58 18 C36 22, 26 45, 36 66 C44 82, 66 86, 78 74 C60 76, 46 62, 46 44 C46 31, 51 23, 58 18 Z" fill="#F2E3A9" stroke="#806B5B" strokeWidth="2" />
-        <polygon points="68,44 58,64 78,64" fill="#B9C6AE" stroke="#6E7F61" strokeWidth="1.6" />
-        <polygon points="68,32 60,48 76,48" fill="#B9C6AE" stroke="#6E7F61" strokeWidth="1.6" />
+        <path d="M58 18 C36 22, 26 45, 36 66 C44 82, 66 86, 78 74 C60 76, 46 62, 46 44 C46 31, 51 23, 58 18 Z" fill="#EDA062" stroke="#633F34" strokeWidth="2" />
+        <polygon points="68,44 58,64 78,64" fill="#A4524C" stroke="#5B0435" strokeWidth="1.6" />
+        <polygon points="68,32 60,48 76,48" fill="#E0AE7F" stroke="#633F34" strokeWidth="1.6" />
       </svg>
     ),
   },
@@ -462,12 +462,12 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
       <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-sm">
         <path
           d="M50 12 L58 32 L78 26 L68 46 L86 56 L66 64 L70 76 L52 70 L50 88 L48 70 L30 76 L34 64 L14 56 L32 46 L22 26 L42 32 Z"
-          fill="#DBA382"
-          stroke="#806B5B"
+          fill="#EDA062"
+          stroke="#633F34"
           strokeWidth="2"
           strokeLinejoin="round"
         />
-        <line x1="50" y1="24" x2="50" y2="86" stroke="#806B5B" strokeWidth="1.6" />
+        <line x1="50" y1="24" x2="50" y2="86" stroke="#633F34" strokeWidth="1.6" />
       </svg>
     ),
   },
@@ -481,11 +481,11 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 92,
     render: () => (
       <svg viewBox="0 0 100 105" className="w-full h-full drop-shadow-sm">
-        <rect x="47" y="18" width="6" height="18" rx="2" fill="#F2E3A9" stroke="#806B5B" strokeWidth="1.5" />
-        <path d="M50 8 C54 13, 54 17, 50 18 C46 17, 46 13, 50 8 Z" fill="#E89D72" />
-        <rect x="22" y="36" width="56" height="24" rx="6" fill="#E8C9C8" stroke="#806B5B" strokeWidth="2" />
-        <rect x="16" y="58" width="68" height="28" rx="6" fill="#FCF7EE" stroke="#806B5B" strokeWidth="2" />
-        <path d="M22 46 Q30 53 38 46 Q46 53 54 46 Q62 53 70 46 Q74 50 78 46" fill="none" stroke="#FFFDF8" strokeWidth="3" strokeLinecap="round" />
+        <rect x="47" y="18" width="6" height="18" rx="2" fill="#EDA062" stroke="#633F34" strokeWidth="1.5" />
+        <path d="M50 8 C54 13, 54 17, 50 18 C46 17, 46 13, 50 8 Z" fill="#A4524C" />
+        <rect x="22" y="36" width="56" height="24" rx="6" fill="#E0AE7F" stroke="#633F34" strokeWidth="2" />
+        <rect x="16" y="58" width="68" height="28" rx="6" fill="#FBF4EC" stroke="#633F34" strokeWidth="2" />
+        <path d="M22 46 Q30 53 38 46 Q46 53 54 46 Q62 53 70 46 Q74 50 78 46" fill="none" stroke="#FBF4EC" strokeWidth="3" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -519,10 +519,10 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 56,
     render: () => (
       <svg viewBox="0 0 120 60" className="w-full h-full drop-shadow-sm">
-        <circle cx="28" cy="30" r="16" fill="none" stroke="#B69354" strokeWidth="5" />
-        <circle cx="28" cy="30" r="8" fill="none" stroke="#806B5B" strokeWidth="1.5" />
-        <line x1="44" y1="30" x2="105" y2="30" stroke="#B69354" strokeWidth="5" strokeLinecap="round" />
-        <path d="M84 30 V44 M96 30 V42" stroke="#B69354" strokeWidth="4.5" strokeLinecap="round" />
+        <circle cx="28" cy="30" r="16" fill="none" stroke="#E0AE7F" strokeWidth="5" />
+        <circle cx="28" cy="30" r="8" fill="none" stroke="#633F34" strokeWidth="1.5" />
+        <line x1="44" y1="30" x2="105" y2="30" stroke="#E0AE7F" strokeWidth="5" strokeLinecap="round" />
+        <path d="M84 30 V44 M96 30 V42" stroke="#E0AE7F" strokeWidth="4.5" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -537,10 +537,10 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     render: () => (
       <svg viewBox="0 0 100 116" className="w-full h-full drop-shadow-sm">
         <rect x="6" y="6" width="88" height="104" fill="#FCF7EE" stroke="#806B5B" strokeWidth="1.5" strokeDasharray="4 4" />
-        <rect x="14" y="14" width="72" height="88" fill="#E8C9C8" stroke="#806B5B" strokeWidth="1.2" />
-        <circle cx="50" cy="52" r="22" fill="#FCF7EE" opacity="0.85" />
-        <path d="M36 55 L50 40 L64 55 L50 50 Z" fill="#806B5B" />
-        <text x="50" y="92" textAnchor="middle" fontSize="9" fill="#3A2E26" fontFamily="Courier Prime, monospace" fontWeight="bold">
+        <rect x="14" y="14" width="72" height="88" fill="#E8CFC2" stroke="#633F34" strokeWidth="1.2" />
+        <circle cx="50" cy="52" r="22" fill="#FBF4EC" opacity="0.85" />
+        <path d="M36 55 L50 40 L64 55 L50 50 Z" fill="#5B0435" />
+        <text x="50" y="92" textAnchor="middle" fontSize="9" fill="#3D211B" fontFamily="Courier Prime, monospace" fontWeight="bold">
           PAR AVION · 25¢
         </text>
       </svg>
@@ -554,10 +554,10 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 108,
     render: () => (
       <svg viewBox="0 0 100 116" className="w-full h-full drop-shadow-sm">
-        <rect x="6" y="6" width="88" height="104" fill="#FFFDF8" stroke="#806B5B" strokeWidth="1.5" strokeDasharray="3 4" />
-        <rect x="14" y="14" width="72" height="88" fill="#B9C6AE" opacity="0.55" stroke="#6E7F61" strokeWidth="1.2" />
-        <path d="M50 80 V36 M50 62 C38 56, 35 45, 42 40 M50 52 C62 46, 65 36, 58 32" fill="none" stroke="#4D6242" strokeWidth="2.2" strokeLinecap="round" />
-        <text x="50" y="94" textAnchor="middle" fontSize="8" fill="#3A2E26" fontFamily="Fraunces, serif">
+        <rect x="6" y="6" width="88" height="104" fill="#FBF4EC" stroke="#633F34" strokeWidth="1.5" strokeDasharray="3 4" />
+        <rect x="14" y="14" width="72" height="88" fill="#E0AE7F" opacity="0.55" stroke="#633F34" strokeWidth="1.2" />
+        <path d="M50 80 V36 M50 62 C38 56, 35 45, 42 40 M50 52 C62 46, 65 36, 58 32" fill="none" stroke="#5B0435" strokeWidth="2.2" strokeLinecap="round" />
+        <text x="50" y="94" textAnchor="middle" fontSize="8" fill="#3D211B" fontFamily="Fraunces, serif">
           EVERPAGES POST
         </text>
       </svg>
@@ -576,7 +576,7 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
         <text x="90" y="37" textAnchor="middle" fontSize="27" fill="#3A2E26" fontFamily="Caveat, cursive" fontWeight="700">
           remember this
         </text>
-        <path d="M22 45 Q90 52 158 43" fill="none" stroke="#C97D7C" strokeWidth="2" strokeLinecap="round" />
+        <path d="M22 45 Q90 52 158 43" fill="none" stroke="#A4524C" strokeWidth="2" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -588,7 +588,7 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 48,
     render: () => (
       <svg viewBox="0 0 160 60" className="w-full h-full">
-        <rect x="10" y="12" width="140" height="36" rx="6" fill="#F2E3A9" opacity="0.7" />
+        <rect x="10" y="12" width="140" height="36" rx="6" fill="#E0AE7F" opacity="0.65" />
         <text x="80" y="37" textAnchor="middle" fontSize="26" fill="#3A2E26" fontFamily="Caveat, cursive" fontWeight="700">
           little joys
         </text>
@@ -626,7 +626,7 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
         <circle cx="62" cy="53" r="18" fill="#E6DFD5" stroke="#3A2E26" strokeWidth="2" />
         <circle cx="62" cy="53" r="11" fill="#3A2E26" />
         <circle cx="58" cy="49" r="3" fill="#F7F1E8" opacity="0.65" />
-        <circle cx="29" cy="48" r="5" fill="#C97D7C" />
+        <circle cx="29" cy="48" r="5" fill="#A4524C" />
       </svg>
     ),
   },
@@ -634,13 +634,13 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
   // Plants and nature
   {
     id: 'plant-fern',
-    name: 'Pressed Olive Branch',
+    name: 'Pressed Autumn Branch',
     category: 'Plants and nature',
     defaultW: 86,
     defaultH: 112,
     render: () => (
       <svg viewBox="0 0 90 120" className="w-full h-full drop-shadow-sm">
-        <path d="M44 112 Q46 65 50 18" fill="none" stroke="#6E7F61" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M44 112 Q46 65 50 18" fill="none" stroke="#633F34" strokeWidth="2.4" strokeLinecap="round" />
         {[
           [48, 28, -32], [52, 34, 30], [46, 48, -35], [52, 54, 34], [45, 68, -35], [51, 74, 32], [44, 88, -30],
         ].map(([x, y, rot], idx) => (
@@ -650,8 +650,8 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
             cy={y}
             rx="11"
             ry="5"
-            fill="#B9C6AE"
-            stroke="#6E7F61"
+            fill="#E0AE7F"
+            stroke="#633F34"
             strokeWidth="1.4"
             transform={`rotate(${rot} ${x + (rot < 0 ? -12 : 12)} ${y})`}
           />
@@ -677,13 +677,13 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
             cy="28"
             rx="14"
             ry="18"
-            fill="#F4D8D7"
-            stroke="#C98D8C"
+            fill="#F3E2CE"
+            stroke="#A4524C"
             strokeWidth="1.5"
             transform={`rotate(${deg} 50 50)`}
           />
         ))}
-        <circle cx="50" cy="50" r="10" fill="#F2E3A9" stroke="#B69354" strokeWidth="1.5" />
+        <circle cx="50" cy="50" r="10" fill="#EDA062" stroke="#633F34" strokeWidth="1.5" />
       </svg>
     ),
   },
@@ -703,13 +703,13 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
             y1="10"
             x2="50"
             y2="21"
-            stroke="#D99B52"
+            stroke="#EDA062"
             strokeWidth="3"
             strokeLinecap="round"
             transform={`rotate(${deg} 50 50)`}
           />
         ))}
-        <circle cx="50" cy="50" r="21" fill="#F2E3A9" stroke="#C98A42" strokeWidth="2" />
+        <circle cx="50" cy="50" r="21" fill="#EDA062" stroke="#A4524C" strokeWidth="2" />
       </svg>
     ),
   },
@@ -722,11 +722,11 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 82,
     render: () => (
       <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-sm">
-        <circle cx="50" cy="50" r="40" fill="#EAE6F2" opacity="0.55" />
+        <circle cx="50" cy="50" r="40" fill="#F3E2CE" opacity="0.65" />
         {[0, 60, 120].map((deg) => (
           <g key={deg} transform={`rotate(${deg} 50 50)`}>
-            <line x1="50" y1="14" x2="50" y2="86" stroke="#6E5B85" strokeWidth="2.4" strokeLinecap="round" />
-            <path d="M42 26 L50 34 L58 26 M42 74 L50 66 L58 74" fill="none" stroke="#6E5B85" strokeWidth="2" strokeLinecap="round" />
+            <line x1="50" y1="14" x2="50" y2="86" stroke="#5B0435" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M42 26 L50 34 L58 26 M42 74 L50 66 L58 74" fill="none" stroke="#5B0435" strokeWidth="2" strokeLinecap="round" />
           </g>
         ))}
       </svg>
@@ -740,8 +740,8 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 50,
     render: () => (
       <svg viewBox="0 0 160 60" className="w-full h-full">
-        <rect x="14" y="10" width="132" height="38" rx="18" fill="#E8C9C8" opacity="0.72" />
-        <text x="80" y="37" textAnchor="middle" fontSize="27" fill="#3A2E26" fontFamily="Caveat, cursive" fontWeight="700">
+        <rect x="14" y="10" width="132" height="38" rx="18" fill="#E0AE7F" opacity="0.72" />
+        <text x="80" y="37" textAnchor="middle" fontSize="27" fill="#5B0435" fontFamily="Caveat, cursive" fontWeight="700">
           our year
         </text>
       </svg>
@@ -755,10 +755,10 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 108,
     render: () => (
       <svg viewBox="0 0 80 120" className="w-full h-full drop-shadow-sm">
-        <path d="M40 72 Q35 92 43 114" fill="none" stroke="#806B5B" strokeWidth="1.8" strokeLinecap="round" />
-        <ellipse cx="40" cy="40" rx="24" ry="30" fill="#E8C9C8" stroke="#9E6E6D" strokeWidth="2" />
-        <ellipse cx="32" cy="30" rx="6" ry="10" fill="#FFFDF8" opacity="0.55" transform="rotate(-18 32 30)" />
-        <polygon points="36,70 44,70 40,75" fill="#9E6E6D" />
+        <path d="M40 72 Q35 92 43 114" fill="none" stroke="#633F34" strokeWidth="1.8" strokeLinecap="round" />
+        <ellipse cx="40" cy="40" rx="24" ry="30" fill="#A4524C" stroke="#5B0435" strokeWidth="2" />
+        <ellipse cx="32" cy="30" rx="6" ry="10" fill="#FBF4EC" opacity="0.55" transform="rotate(-18 32 30)" />
+        <polygon points="36,70 44,70 40,75" fill="#5B0435" />
       </svg>
     ),
   },
@@ -771,11 +771,11 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 80,
     render: () => (
       <svg viewBox="0 0 100 90" className="w-full h-full drop-shadow-sm">
-        <path d="M50 40 C30 14, 10 22, 16 44 C20 56, 38 52, 50 45 Z" fill="#F2E3A9" stroke="#8A7032" strokeWidth="1.8" />
-        <path d="M50 40 C70 14, 90 22, 84 44 C80 56, 62 52, 50 45 Z" fill="#F2E3A9" stroke="#8A7032" strokeWidth="1.8" />
-        <path d="M50 46 C34 52, 22 72, 30 80 C40 85, 48 68, 50 52 Z" fill="#B9C6AE" stroke="#586A4D" strokeWidth="1.6" />
-        <path d="M50 46 C66 52, 78 72, 70 80 C60 85, 52 68, 50 52 Z" fill="#B9C6AE" stroke="#586A4D" strokeWidth="1.6" />
-        <line x1="50" y1="26" x2="50" y2="66" stroke="#3A2E26" strokeWidth="3" strokeLinecap="round" />
+        <path d="M50 40 C30 14, 10 22, 16 44 C20 56, 38 52, 50 45 Z" fill="#EDA062" stroke="#633F34" strokeWidth="1.8" />
+        <path d="M50 40 C70 14, 90 22, 84 44 C80 56, 62 52, 50 45 Z" fill="#EDA062" stroke="#633F34" strokeWidth="1.8" />
+        <path d="M50 46 C34 52, 22 72, 30 80 C40 85, 48 68, 50 52 Z" fill="#E0AE7F" stroke="#633F34" strokeWidth="1.6" />
+        <path d="M50 46 C66 52, 78 72, 70 80 C60 85, 52 68, 50 52 Z" fill="#E0AE7F" stroke="#633F34" strokeWidth="1.6" />
+        <line x1="50" y1="26" x2="50" y2="66" stroke="#3D211B" strokeWidth="3" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -789,10 +789,10 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
     defaultH: 102,
     render: () => (
       <svg viewBox="0 0 80 110" className="w-full h-full drop-shadow-sm">
-        <path d="M40 98 V54" stroke="#6E7F61" strokeWidth="3" strokeLinecap="round" />
-        <path d="M40 84 C26 78, 22 66, 26 58 C34 64, 38 74, 40 84 Z" fill="#B9C6AE" stroke="#6E7F61" strokeWidth="1.4" />
-        <path d="M24 38 C22 18, 34 16, 40 30 C46 16, 58 18, 56 38 C56 52, 24 52, 24 38 Z" fill="#E8C9C8" stroke="#A4524C" strokeWidth="1.8" />
-        <path d="M33 22 C37 14, 43 14, 47 22 L40 42 Z" fill="#F2DCDA" opacity="0.8" />
+        <path d="M40 98 V54" stroke="#633F34" strokeWidth="3" strokeLinecap="round" />
+        <path d="M40 84 C26 78, 22 66, 26 58 C34 64, 38 74, 40 84 Z" fill="#E0AE7F" stroke="#633F34" strokeWidth="1.4" />
+        <path d="M24 38 C22 18, 34 16, 40 30 C46 16, 58 18, 56 38 C56 52, 24 52, 24 38 Z" fill="#A4524C" stroke="#5B0435" strokeWidth="1.8" />
+        <path d="M33 22 C37 14, 43 14, 47 22 L40 42 Z" fill="#EDA062" opacity="0.85" />
       </svg>
     ),
   },
@@ -839,7 +839,7 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
         <polygon points="24,52 56,52 40,98" fill="#E0AE7F" stroke="#633F34" strokeWidth="2" strokeLinejoin="round" />
         <line x1="30" y1="64" x2="48" y2="64" stroke="#633F34" strokeWidth="1.2" opacity="0.5" />
         <line x1="34" y1="76" x2="45" y2="76" stroke="#633F34" strokeWidth="1.2" opacity="0.5" />
-        <circle cx="34" cy="40" r="14" fill="#F2DCDA" stroke="#A4524C" strokeWidth="1.8" />
+        <circle cx="34" cy="40" r="14" fill="#F3E2CE" stroke="#A4524C" strokeWidth="1.8" />
         <circle cx="48" cy="42" r="13" fill="#EDA062" stroke="#633F34" strokeWidth="1.8" />
         <circle cx="41" cy="28" r="12" fill="#FBF4EC" stroke="#633F34" strokeWidth="1.8" />
       </svg>
@@ -907,8 +907,8 @@ export const STICKER_LIBRARY: StickerDefinition[] = [
         <path d="M24 78 Q50 50 76 22" fill="none" stroke="#633F34" strokeWidth="2.4" strokeLinecap="round" />
         {[32, 44, 56, 68].map((t, i) => (
           <g key={i}>
-            <line x1={t} y1={100 - t} x2={t - 14} y2={100 - t - 10} stroke="#586A4D" strokeWidth="2.4" strokeLinecap="round" />
-            <line x1={t} y1={100 - t} x2={t + 8} y2={100 - t + 14} stroke="#586A4D" strokeWidth="2.4" strokeLinecap="round" />
+            <line x1={t} y1={100 - t} x2={t - 14} y2={100 - t - 10} stroke="#633F34" strokeWidth="2.4" strokeLinecap="round" />
+            <line x1={t} y1={100 - t} x2={t + 8} y2={100 - t + 14} stroke="#633F34" strokeWidth="2.4" strokeLinecap="round" />
           </g>
         ))}
         <circle cx="46" cy="54" r="5" fill="#5B0435" />
@@ -927,7 +927,7 @@ export const WASHI_LIBRARY: WashiDefinition[] = [
     bgStyle: {
       backgroundColor: 'rgba(247, 236, 224, 0.85)',
       backgroundImage:
-        'radial-gradient(circle at 12px 12px, rgba(212, 130, 128, 0.75) 3.5px, transparent 4px), radial-gradient(circle at 24px 16px, rgba(145, 168, 127, 0.75) 2.5px, transparent 3px), radial-gradient(circle at 36px 9px, rgba(226, 198, 108, 0.8) 3px, transparent 3.5px)',
+        'radial-gradient(circle at 12px 12px, rgba(164, 82, 76, 0.72) 3.5px, transparent 4px), radial-gradient(circle at 24px 16px, rgba(99, 63, 52, 0.65) 2.5px, transparent 3px), radial-gradient(circle at 36px 9px, rgba(237, 160, 98, 0.8) 3px, transparent 3.5px)',
       backgroundSize: '44px 26px',
     },
   },
@@ -936,37 +936,37 @@ export const WASHI_LIBRARY: WashiDefinition[] = [
     name: 'Butter Polka Dots',
     pattern: 'Polka dots',
     bgStyle: {
-      backgroundColor: 'rgba(242, 227, 169, 0.8)',
-      backgroundImage: 'radial-gradient(rgba(255, 253, 248, 0.9) 3px, transparent 3.5px)',
+      backgroundColor: 'rgba(237, 160, 98, 0.72)',
+      backgroundImage: 'radial-gradient(rgba(251, 244, 236, 0.9) 3px, transparent 3.5px)',
       backgroundSize: '16px 16px',
     },
   },
   {
     id: 'washi-stripes',
-    name: 'Sage Stripes',
+    name: 'Warm Clay Stripes',
     pattern: 'Stripes',
     bgStyle: {
-      backgroundColor: 'rgba(185, 198, 174, 0.82)',
-      backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 7px, rgba(255,255,255,0.45) 7px, rgba(255,255,255,0.45) 13px)',
+      backgroundColor: 'rgba(224, 174, 127, 0.82)',
+      backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 7px, rgba(251,244,236,0.5) 7px, rgba(251,244,236,0.5) 13px)',
     },
   },
   {
     id: 'washi-gingham',
-    name: 'Dusty Pink Gingham',
+    name: 'Terracotta Gingham',
     pattern: 'Gingham',
     bgStyle: {
-      backgroundColor: 'rgba(232, 201, 200, 0.82)',
+      backgroundColor: 'rgba(240, 214, 194, 0.86)',
       backgroundImage:
-        'linear-gradient(90deg, rgba(255,255,255,0.45) 50%, transparent 50%), linear-gradient(rgba(255,255,255,0.45) 50%, transparent 50%)',
+        'linear-gradient(90deg, rgba(164, 82, 76, 0.22) 50%, transparent 50%), linear-gradient(rgba(164, 82, 76, 0.22) 50%, transparent 50%)',
       backgroundSize: '14px 14px',
     },
   },
   {
     id: 'washi-lavender',
-    name: 'Soft Lavender Pastel',
+    name: 'Plum Pastel Mist',
     pattern: 'Pastel colors',
     bgStyle: {
-      backgroundColor: 'rgba(216, 205, 232, 0.82)',
+      backgroundColor: 'rgba(232, 207, 194, 0.84)',
     },
   },
   {
@@ -1004,9 +1004,9 @@ export const WASHI_LIBRARY: WashiDefinition[] = [
     name: 'Tiny Hearts',
     pattern: 'Tiny hearts',
     bgStyle: {
-      backgroundColor: 'rgba(247, 232, 231, 0.88)',
+      backgroundColor: 'rgba(247, 233, 215, 0.88)',
       backgroundImage:
-        'radial-gradient(circle at 8px 10px, rgba(201,125,124,0.75) 2.5px, transparent 3px), radial-gradient(circle at 12px 10px, rgba(201,125,124,0.75) 2.5px, transparent 3px)',
+        'radial-gradient(circle at 8px 10px, rgba(164,82,76,0.75) 2.5px, transparent 3px), radial-gradient(circle at 12px 10px, rgba(164,82,76,0.75) 2.5px, transparent 3px)',
       backgroundSize: '24px 22px',
     },
   },
@@ -1018,7 +1018,7 @@ export const WASHI_LIBRARY: WashiDefinition[] = [
     bgStyle: {
       backgroundColor: 'rgba(65, 56, 52, 0.82)',
       backgroundImage:
-        'radial-gradient(rgba(242, 227, 169, 0.9) 1.5px, transparent 2px), radial-gradient(rgba(255, 255, 255, 0.7) 1px, transparent 1.5px)',
+        'radial-gradient(rgba(237, 160, 98, 0.9) 1.5px, transparent 2px), radial-gradient(rgba(255, 255, 255, 0.7) 1px, transparent 1.5px)',
       backgroundSize: '20px 20px',
       backgroundPosition: '0 0, 10px 10px',
     },

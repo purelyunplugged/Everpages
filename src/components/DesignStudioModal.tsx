@@ -13,13 +13,13 @@ interface PaletteEditorModalProps {
 }
 
 const DEFAULT_NEW_PALETTE_COLORS: ScrapbookPalette['colors'] = {
-  background: '#E8DCE8',
-  paper: '#FDF9FD',
-  heading: '#4D2C54',
-  text: '#3A2E3D',
-  accent: '#B87AA8',
-  highlight: '#F3DFEE',
-  border: '#A889A3',
+  background: '#F3E2CE',
+  paper: '#FBF4EC',
+  heading: '#5B0435',
+  text: '#633F34',
+  accent: '#A4524C',
+  highlight: '#F7E2C2',
+  border: '#E0AE7F',
 };
 
 export const PaletteEditorModal: React.FC<PaletteEditorModalProps> = ({
@@ -235,7 +235,7 @@ export const PaletteEditorModal: React.FC<PaletteEditorModalProps> = ({
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#5B0435] text-[#FBF4EC] text-xs font-semibold rounded-lg hover:bg-[#720A45] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#5B0435] text-[#FBF4EC] text-xs font-semibold rounded-lg hover:bg-[#49032B] cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Save Palette</span>
@@ -430,7 +430,7 @@ export const ApplyScopeModal: React.FC<ApplyScopeModalProps> = ({
             type="button"
             disabled={resolvedIds.length === 0}
             onClick={handleProceed}
-            className="px-4 py-2 rounded-lg bg-[#5B0435] text-[#FBF4EC] text-xs font-semibold hover:bg-[#720A45] disabled:opacity-40 cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-[#5B0435] text-[#FBF4EC] text-xs font-semibold hover:bg-[#49032B] disabled:opacity-40 cursor-pointer"
           >
             {confirmStep
               ? `Yes, Apply to ${resolvedIds.length} Pages`

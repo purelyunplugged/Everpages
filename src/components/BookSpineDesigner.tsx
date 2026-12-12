@@ -53,27 +53,27 @@ const ILLUSTRATIONS: Array<{ id: SpineIllustration; label: string }> = [
 const SPINE_QUICK_COLORS = [
   '#5B0435',
   '#A4524C',
-  '#4F6550',
-  '#345368',
-  '#22283A',
-  '#8D545B',
-  '#C78946',
+  '#EDA062',
+  '#E0AE7F',
   '#633F34',
-  '#EFE2CE',
-  '#3B4D3E',
-  '#7D5C70',
-  '#231F20',
+  '#3E0524',
+  '#843B37',
+  '#C88148',
+  '#F3E2CE',
+  '#4A2B23',
+  '#7A463B',
+  '#2E1418',
 ];
 
 const ACCENT_QUICK_COLORS = [
-  '#E4BF76',
-  '#F6E7CB',
   '#EDA062',
-  '#FFFFFF',
-  '#3E2720',
+  '#E0AE7F',
+  '#FBF4EC',
+  '#F3E2CE',
+  '#633F34',
   '#5B0435',
-  '#D4B8C7',
-  '#C8D5C0',
+  '#A4524C',
+  '#3D211B',
 ];
 
 export const BookSpineDesigner: React.FC<BookSpineDesignerProps> = ({

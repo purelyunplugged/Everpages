@@ -209,7 +209,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={onOpenDiscover}
-              className="w-full mb-4 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#5B0435] to-[#7A124C] text-[#FBF4EC] text-xs font-semibold shadow-sm hover:shadow-md transition-all cursor-pointer border border-[#EDA062]/35"
+              className="w-full mb-4 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#5B0435] to-[#49032B] text-[#FBF4EC] text-xs font-semibold shadow-sm hover:shadow-md transition-all cursor-pointer border border-[#EDA062]/35"
             >
               <span className="flex items-center gap-2">
                 <Shuffle className="w-4 h-4 text-[#EDA062]" />

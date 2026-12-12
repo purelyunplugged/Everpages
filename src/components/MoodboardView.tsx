@@ -27,6 +27,7 @@ import { STICKER_LIBRARY, WASHI_LIBRARY } from '../data/stickersAndWashi';
 import { getColorHarmonies, isColorDark } from '../data/scrapbookPalettes';
 import { readAndOptimizeImageFile } from '../utils/storage';
 import { ColorStudioPicker } from './ColorStudioPicker';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface MoodboardViewProps {
   moodboards: MoodboardCanvas[];
@@ -66,7 +67,7 @@ const TEXTURE_CSS: Record<
   },
   'botanical-paper': {
     label: 'Botanical Fibre',
-    css: 'radial-gradient(circle at 20% 80%, rgba(90,120,80,0.18), transparent 45%), radial-gradient(circle at 80% 25%, rgba(164,82,76,0.12), transparent 45%)',
+    css: 'radial-gradient(circle at 20% 80%, rgba(224,174,127,0.28), transparent 45%), radial-gradient(circle at 80% 25%, rgba(164,82,76,0.14), transparent 45%)',
   },
 };
 
@@ -370,6 +371,25 @@ export const MoodboardView: React.FC<MoodboardViewProps> = ({
                     <span>Add Postcard</span>
                   </button>
                 </div>
+
+                <AestheticPhotoPicker
+                  buttonLabel="Aesthetic Pictures"
+                  gridCols={2}
+                  maxHeightClass="max-h-48"
+                  onSelect={(src, preset) =>
+                    addElementToBoard({
+                      type: 'photo',
+                      x: 120 + Math.round(Math.random() * 60),
+                      y: 95 + Math.round(Math.random() * 50),
+                      width: 230,
+                      height: 250,
+                      rotation: Math.random() > 0.5 ? -2 : 2,
+                      opacity: 1,
+                      src,
+                      caption: preset.label,
+                    })
+                  }
+                />
 
                 {/* Add Note or Quote */}
                 <div className="space-y-2 bg-[#FFFDF9] border border-[#633F34]/15 rounded-xl p-3">
@@ -911,7 +931,7 @@ export const MoodboardView: React.FC<MoodboardViewProps> = ({
                               )}
                             </div>
                             <div className="w-1/2 h-full border-l border-[#633F34]/20 pl-2 flex flex-col justify-between py-1">
-                              <span className="self-end w-6 h-7 border border-[#A4524C]/50 bg-[#F2DCDA]/70 text-[8px] flex items-center justify-center text-[#5B0435]">
+                              <span className="self-end w-6 h-7 border border-[#A4524C]/50 bg-[#F3DCD0]/70 text-[8px] flex items-center justify-center text-[#5B0435]">
                                 POST
                               </span>
                               <p className="font-handwritten text-sm text-[#5B0435] leading-tight">

@@ -30,6 +30,7 @@ import {
   TraditionSubmission,
 } from '../types/scrapbook';
 import { readAndOptimizeImageFile } from '../utils/storage';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface TinyTraditionsViewProps {
   traditions: FamilyTradition[];
@@ -1107,6 +1108,18 @@ export const TinyTraditionsView: React.FC<TinyTraditionsViewProps> = ({
               </div>
             </div>
 
+            <AestheticPhotoPicker
+              selected={formPhotos}
+              onSelect={(src) =>
+                setFormPhotos((prev) =>
+                  prev.includes(src) ? prev.filter((p) => p !== src) : [...prev, src]
+                )
+              }
+              buttonLabel="Choose Aesthetic Picture"
+              gridCols={4}
+              maxHeightClass="max-h-44"
+            />
+
             {formPhotos.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {formPhotos.map((src, i) => (
@@ -1361,6 +1374,15 @@ export const TinyTraditionsView: React.FC<TinyTraditionsViewProps> = ({
                 <span>Send for Approval</span>
               </button>
             </div>
+
+            <AestheticPhotoPicker
+              selected={subPhoto}
+              onSelect={(src) => setSubPhoto(src)}
+              onClear={() => setSubPhoto(undefined)}
+              buttonLabel="Choose Aesthetic Picture"
+              gridCols={4}
+              maxHeightClass="max-h-40"
+            />
           </form>
         </div>
       )}

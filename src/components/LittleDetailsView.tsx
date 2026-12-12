@@ -16,7 +16,9 @@ import {
   ScrapbookBook,
   ScrapbookPage,
 } from '../types/scrapbook';
+import { PALETTE_PAPER_SWATCHES, isColorDark } from '../data/scrapbookPalettes';
 import { readAndOptimizeImageFile } from '../utils/storage';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface LittleDetailsViewProps {
   details: LittleDetail[];
@@ -47,7 +49,7 @@ const MOOD_OPTIONS: Array<{ id: DiaryMood; label: string }> = [
   { id: 'melancholy', label: 'Tender' },
 ];
 
-const NOTE_TINTS = ['#FBF4EC', '#F6E3CA', '#F2DCDA', '#EEDCC5', '#E8C9AA'];
+const NOTE_TINTS = PALETTE_PAPER_SWATCHES;
 
 export const LittleDetailsView: React.FC<LittleDetailsViewProps> = ({
   details,
@@ -62,7 +64,7 @@ export const LittleDetailsView: React.FC<LittleDetailsViewProps> = ({
   const [person, setPerson] = useState('');
   const [tagsRaw, setTagsRaw] = useState('');
   const [dateISO, setDateISO] = useState(() => new Date().toISOString().slice(0, 10));
-  const [paperTint, setPaperTint] = useState(NOTE_TINTS[0]);
+  const [paperTint, setPaperTint] = useState(NOTE_TINTS[0].value);
   const [photoSrc, setPhotoSrc] = useState<string | undefined>(undefined);
 
   const [search, setSearch] = useState('');
@@ -335,15 +337,18 @@ export const LittleDetailsView: React.FC<LittleDetailsViewProps> = ({
             <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
           </label>
 
-          <div className="flex items-center gap-1.5 ml-1">
+          <div className="flex flex-wrap items-center gap-1.5 ml-1">
             {NOTE_TINTS.map((tint) => (
               <button
                 type="button"
-                key={tint}
-                onClick={() => setPaperTint(tint)}
-                style={{ backgroundColor: tint }}
-                className={`w-5 h-5 rounded-full border cursor-pointer ${
-                  paperTint === tint ? 'border-[#5B0435] ring-1 ring-[#5B0435]' : 'border-black/15'
+                key={tint.value}
+                title={tint.label}
+                onClick={() => setPaperTint(tint.value)}
+                style={{ backgroundColor: tint.value }}
+                className={`w-5 h-5 rounded-full border cursor-pointer transition-transform ${
+                  paperTint === tint.value
+                    ? 'border-[#5B0435] ring-2 ring-[#EDA062] scale-110'
+                    : 'border-black/15 hover:scale-105'
                 }`}
               />
             ))}
@@ -357,6 +362,33 @@ export const LittleDetailsView: React.FC<LittleDetailsViewProps> = ({
             <span>Keep Moment</span>
           </button>
         </div>
+
+        {photoSrc && (
+          <div className="flex items-center gap-2.5 pt-1">
+            <img
+              src={photoSrc}
+              alt="Moment attachment"
+              referrerPolicy="no-referrer"
+              className="w-14 h-14 rounded-lg object-cover border border-[#633F34]/20"
+            />
+            <button
+              type="button"
+              onClick={() => setPhotoSrc(undefined)}
+              className="text-xs text-[#A4524C] hover:underline cursor-pointer"
+            >
+              Remove photo
+            </button>
+          </div>
+        )}
+
+        <AestheticPhotoPicker
+          selected={photoSrc}
+          onSelect={(src) => setPhotoSrc(src)}
+          onClear={() => setPhotoSrc(undefined)}
+          buttonLabel="Choose Aesthetic Picture"
+          gridCols={4}
+          maxHeightClass="max-h-44"
+        />
       </form>
 
       {/* Search & Category Filter */}
@@ -414,91 +446,104 @@ export const LittleDetailsView: React.FC<LittleDetailsViewProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((item, idx) => (
-            <article
-              key={item.id}
-              style={{
-                backgroundColor: item.paperTint,
-                transform: `rotate(${idx % 3 === 0 ? -0.8 : idx % 3 === 1 ? 0.9 : -0.3}deg)`,
-              }}
-              className="p-5 rounded-xl border border-[#633F34]/20 shadow-sm hover:shadow-md hover:rotate-0 transition-all flex flex-col justify-between gap-4 relative paper-fiber-overlay"
-            >
-              <div className="w-20 h-3.5 bg-[#EDA062]/55 border border-[#633F34]/15 mx-auto -mt-7 washi-edge shadow-xs" />
+          {filtered.map((item, idx) => {
+            const darkNote = isColorDark(item.paperTint);
+            return (
+              <article
+                key={item.id}
+                style={{
+                  backgroundColor: item.paperTint,
+                  transform: `rotate(${idx % 3 === 0 ? -0.8 : idx % 3 === 1 ? 0.9 : -0.3}deg)`,
+                }}
+                className={`p-5 rounded-xl border shadow-sm hover:shadow-md hover:rotate-0 transition-all flex flex-col justify-between gap-4 relative paper-fiber-overlay ${
+                  darkNote ? 'border-[#EDA062]/30' : 'border-[#633F34]/20'
+                }`}
+              >
+                <div className="w-20 h-3.5 bg-[#EDA062]/55 border border-[#633F34]/15 mx-auto -mt-7 washi-edge shadow-xs" />
 
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-[11px] text-[#A4524C] font-medium">
-                  <span>{CATEGORY_LABELS[item.category]}</span>
-                  <span className="tabular-nums text-[#633F34]/75">{item.dateISO}</span>
+                <div className="space-y-3">
+                  <div className={`flex items-center justify-between text-[11px] font-medium ${darkNote ? 'text-[#EDA062]' : 'text-[#A4524C]'}`}>
+                    <span>{CATEGORY_LABELS[item.category]}</span>
+                    <span className={`tabular-nums ${darkNote ? 'text-[#F3E2CE]' : 'text-[#633F34]/75'}`}>{item.dateISO}</span>
+                  </div>
+
+                  {item.photoSrc && (
+                    <div className="bg-white p-1.5 rounded-md border border-[#633F34]/15 shadow-xs">
+                      <img
+                        src={item.photoSrc}
+                        alt="Ordinary day moment"
+                        className="w-full h-36 object-cover rounded-xs"
+                      />
+                    </div>
+                  )}
+
+                  <p className={`font-handwritten text-2xl leading-snug ${darkNote ? 'text-[#FBF4EC]' : 'text-[#5B0435]'}`}>
+                    {item.content}
+                  </p>
+
+                  {item.mood && (
+                    <span className="inline-block px-2 py-0.5 rounded bg-[#FBF4EC]/90 border border-[#633F34]/12 text-[10px] text-[#633F34]">
+                      Feeling {MOOD_OPTIONS.find((m) => m.id === item.mood)?.label ?? item.mood}
+                    </span>
+                  )}
                 </div>
 
-                {item.photoSrc && (
-                  <div className="bg-white p-1.5 rounded-md border border-[#633F34]/15 shadow-xs">
-                    <img
-                      src={item.photoSrc}
-                      alt="Ordinary day moment"
-                      className="w-full h-36 object-cover rounded-xs"
-                    />
-                  </div>
-                )}
-
-                <p className="font-handwritten text-2xl text-[#5B0435] leading-snug">
-                  {item.content}
-                </p>
-
-                {item.mood && (
-                  <span className="inline-block px-2 py-0.5 rounded bg-[#FBF4EC]/80 border border-[#633F34]/12 text-[10px] text-[#633F34]">
-                    Feeling {MOOD_OPTIONS.find((m) => m.id === item.mood)?.label ?? item.mood}
-                  </span>
-                )}
-              </div>
-
-              <div className="space-y-2 pt-2 border-t border-[#633F34]/15">
-                <div className="flex items-center justify-between text-[11px] text-[#633F34]/85">
-                  <div className="truncate">
-                    {item.person && <span className="font-semibold text-[#5B0435]">{item.person}</span>}
-                    {item.person && item.tags.length > 0 && ' · '}
-                    {item.tags.map((t) => `#${t}`).join(' ')}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onSaveDetails(details.filter((d) => d.id !== item.id))}
-                    className="p-1 rounded hover:bg-[#633F34]/10 text-[#A4524C] cursor-pointer"
-                    title="Remove note"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                {books.length > 0 && onCreatePageFromDetail && (
-                  <div className="flex items-center justify-between gap-2">
+                <div className={`space-y-2 pt-2 border-t ${darkNote ? 'border-[#FBF4EC]/18' : 'border-[#633F34]/15'}`}>
+                  <div className={`flex items-center justify-between text-[11px] ${darkNote ? 'text-[#F3E2CE]' : 'text-[#633F34]/85'}`}>
+                    <div className="truncate">
+                      {item.person && (
+                        <span className={`font-semibold ${darkNote ? 'text-[#FBF4EC]' : 'text-[#5B0435]'}`}>{item.person}</span>
+                      )}
+                      {item.person && item.tags.length > 0 && ' · '}
+                      {item.tags.map((t) => `#${t}`).join(' ')}
+                    </div>
                     <button
                       type="button"
-                      onClick={() => {
-                        setTargetBookId(item.convertedBookId || books[0].id);
-                        setConvertingNote(item);
-                      }}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FBF4EC] hover:bg-[#5B0435] text-[#5B0435] hover:text-[#FBF4EC] border border-[#633F34]/20 text-[11px] font-medium transition-colors cursor-pointer"
+                      onClick={() => onSaveDetails(details.filter((d) => d.id !== item.id))}
+                      className={`p-1 rounded cursor-pointer ${
+                        darkNote
+                          ? 'hover:bg-white/10 text-[#EDA062]'
+                          : 'hover:bg-[#633F34]/10 text-[#A4524C]'
+                      }`}
+                      title="Remove note"
                     >
-                      <BookOpen className="w-3 h-3" />
-                      <span>
-                        {item.convertedBookId ? 'Add to Another Page' : 'Turn into Scrapbook Page'}
-                      </span>
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
+                  </div>
 
-                    {item.convertedBookId && onOpenEditor && (
+                  {books.length > 0 && onCreatePageFromDetail && (
+                    <div className="flex items-center justify-between gap-2">
                       <button
                         type="button"
-                        onClick={() => onOpenEditor(item.convertedBookId!)}
-                        className="text-[11px] font-medium text-[#A4524C] hover:text-[#5B0435] underline cursor-pointer"
+                        onClick={() => {
+                          setTargetBookId(item.convertedBookId || books[0].id);
+                          setConvertingNote(item);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FBF4EC] hover:bg-[#5B0435] text-[#5B0435] hover:text-[#FBF4EC] border border-[#633F34]/20 text-[11px] font-medium transition-colors cursor-pointer"
                       >
-                        Open Book
+                        <BookOpen className="w-3 h-3" />
+                        <span>
+                          {item.convertedBookId ? 'Add to Another Page' : 'Turn into Scrapbook Page'}
+                        </span>
                       </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            </article>
-          ))}
+
+                      {item.convertedBookId && onOpenEditor && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenEditor(item.convertedBookId!)}
+                          className={`text-[11px] font-medium underline cursor-pointer ${
+                            darkNote ? 'text-[#EDA062] hover:text-[#FBF4EC]' : 'text-[#A4524C] hover:text-[#5B0435]'
+                          }`}
+                        >
+                          Open Book
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
 

@@ -142,7 +142,7 @@ export function createSeedUnsentLetters(): UnsentLetter[] {
         'I never said properly how much that yellow porch lamp meant when I walked up the steps at 11 p.m. There was always a mug waiting near the kettle and never any rush to talk unless I wanted to.\n\nThank you for making ordinary kindness feel effortless.',
       paperStyle: 'floral',
       fontFamily: 'serif',
-      envelopeColor: '#F2DCDA',
+      envelopeColor: '#F3DFCE',
       sealColor: '#A4524C',
       ribbonColor: '#5B0435',
       stampId: 'stamp-butterfly',

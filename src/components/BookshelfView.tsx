@@ -46,6 +46,7 @@ import {
   isColorDark,
 } from '../data/scrapbookPalettes';
 import { ColorStudioPicker } from './ColorStudioPicker';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface BookshelfViewProps {
   books: ScrapbookBook[];
@@ -105,23 +106,18 @@ const DAILY_MEMORY_PROMPTS = [
 ];
 
 const COVER_SWATCHES = [
-  { name: 'Dusty Rose', color: '#C97B84', accent: '#FDF7F5' },
-  { name: 'Coastal Slate', color: '#2B5B78', accent: '#E7F3F7' },
-  { name: 'Botanical Moss', color: '#4E6B4F', accent: '#F3F7EE' },
-  { name: 'Warm Parchment', color: '#F5E6D4', accent: '#4A372B' },
-  { name: 'Midnight Indigo', color: '#1B2238', accent: '#F2D7A6' },
-  { name: 'Sunbaked Terracotta', color: '#A4524C', accent: '#FBF4EC' },
-  { name: 'Lavender Mist', color: '#8A73AC', accent: '#FBF9FE' },
-  { name: 'Noir Charcoal', color: '#1F1F21', accent: '#EAEAEA' },
-];
-
-const PRESET_COVERS = [
-  { label: 'Journal Desk', src: '/src/assets/images/cover_my_life_1796823739038.jpg' },
-  { label: 'Coastal Picnic', src: '/src/assets/images/cover_summer_memories_1796823738279.jpg' },
-  { label: 'Kitchen Stories', src: '/src/assets/images/cover_family_stories_1796823739386.jpg' },
-  { label: 'Sunlit Cafe', src: '/src/assets/images/photo_little_moments_1796823740245.jpg' },
-  { label: 'Twilight Sea', src: '/src/assets/images/photo_seaside_walk_1796823740000.jpg' },
-  { label: 'Pressed Lavender', src: '/src/assets/images/photo_pressed_botanicals_1796823739241.jpg' },
+  { name: 'Crimson Violet', color: '#5B0435', accent: '#FBF4EC' },
+  { name: 'Deep Wine', color: '#3E0524', accent: '#EDA062' },
+  { name: 'Velvet Mulberry', color: '#74184A', accent: '#F7E9D7' },
+  { name: 'Terracotta Clay', color: '#A4524C', accent: '#FBF4EC' },
+  { name: 'Rust Garnet', color: '#843B37', accent: '#F3E2CE' },
+  { name: 'Spiced Clay', color: '#B96452', accent: '#FBF4EC' },
+  { name: 'Chocolate Plum', color: '#633F34', accent: '#F3E2CE' },
+  { name: 'Roasted Espresso', color: '#472A22', accent: '#E0AE7F' },
+  { name: 'Burnished Copper', color: '#C67C46', accent: '#FBF4EC' },
+  { name: 'Sandy Brown', color: '#EDA062', accent: '#5B0435' },
+  { name: 'Sandy Clay', color: '#E0AE7F', accent: '#472A22' },
+  { name: 'Antique Sand', color: '#F3E2CE', accent: '#5B0435' },
 ];
 
 export const BookshelfView: React.FC<BookshelfViewProps> = ({
@@ -312,7 +308,7 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
           dateISO: l.openDateISO,
           actionLabel: 'Open Envelope',
           onAction: () => onNavigate?.('letters'),
-          paperColor: '#F2DCDA',
+          paperColor: '#F7E9D7',
         });
       });
 
@@ -618,7 +614,7 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
           </div>
           <button
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-lg hover:bg-[#720A45] transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-[0_4px_12px_rgba(91,4,53,0.22)] border border-[#EDA062]/25"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-lg hover:bg-[#49032B] transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-[0_4px_12px_rgba(91,4,53,0.22)] border border-[#EDA062]/25"
           >
             <Plus className="w-4 h-4 text-[#EDA062]" />
             <span>New Book</span>
@@ -961,71 +957,169 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
           </p>
           <button
             onClick={openCreateModal}
-            className="px-4 py-2 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-lg hover:bg-[#720A45] transition-colors cursor-pointer"
+            className="px-4 py-2 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-lg hover:bg-[#49032B] transition-colors cursor-pointer"
           >
             Create a Scrapbook
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 pt-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-9 gap-y-12 pt-3">
           {filteredBooks.map((book) => {
             const isDarkCover = isColorDark(book.coverColor);
-            const titleTextColor = isDarkCover ? 'text-[#FBF4EC]' : 'text-[#2E211C]';
-            const subTextColor = isDarkCover ? 'text-[#F5E6D4]' : 'text-[#5A473E]';
-            const foilColor = isDarkCover ? book.coverAccent || '#F2D7A6' : '#3E2B24';
+            const titleTextColor = isDarkCover ? 'text-[#FBF4EC]' : 'text-[#3D211B]';
+            const subTextColor = isDarkCover ? 'text-[#F5E6D4]' : 'text-[#633F34]';
+            const foilColor = isDarkCover ? book.coverAccent || '#E0AE7F' : '#472A22';
 
             return (
               <article key={book.id} className="group flex flex-col">
-                {/* Physical Handcrafted Book Cover */}
-                <div className="relative pb-1">
-                  {/* Satin Bookmark Ribbon Peeking Beneath Bottom Edge */}
+                {/* Physical Handcrafted Hardcover Book */}
+                <div className="relative pt-2 pb-2 px-1">
+                  {/* Back Cover Board Peeking Out at Fore-Edge & Bottom */}
                   <div
                     aria-hidden="true"
-                    className="absolute -bottom-2.5 right-8 w-4 h-7 z-0 transition-transform duration-200 group-hover:translate-y-1"
+                    className="pointer-events-none absolute top-[14px] right-[2px] bottom-[6px] left-[16px] rounded-r-[10px] rounded-l-[3px] transition-transform duration-200 group-hover:-translate-y-1.5 border border-[#24100B]/35"
                     style={{
-                      backgroundColor: isDarkCover ? '#EDA062' : '#5B0435',
-                      clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%)',
-                      boxShadow: '0 2px 5px rgba(99,63,52,0.3)',
+                      backgroundColor: book.coverColor,
+                      filter: 'brightness(0.66)',
+                      boxShadow: '3px 6px 14px rgba(32,14,10,0.3)',
                     }}
                   />
 
+                  {/* Exposed Cream Page Block Nested Between Front & Back Cover Boards */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-[11px] right-[5px] bottom-[9px] left-[16px] z-0 rounded-r-[8px] rounded-bl-[3px] transition-transform duration-200 group-hover:-translate-y-1.5"
+                    style={{
+                      background:
+                        'repeating-linear-gradient(90deg, #FBF4EC 0px, #FBF4EC 1.5px, #E3CCB0 1.5px, #E3CCB0 3px)',
+                      boxShadow:
+                        'inset 0 2px 4px rgba(99,63,52,0.18), inset -2px 0 3px rgba(99,63,52,0.16)',
+                      borderRight: '1px solid rgba(99,63,52,0.34)',
+                      borderBottom: '1px solid rgba(99,63,52,0.38)',
+                    }}
+                  />
+
+                  {/* Top Woven Cloth Headband Tucked at Spine Crest */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute top-[6px] left-[9px] w-[18px] h-[5px] rounded-t-[2px] z-10 transition-transform duration-200 group-hover:-translate-y-1.5"
+                    style={{
+                      background: `repeating-linear-gradient(90deg, ${foilColor} 0px, ${foilColor} 2px, #FBF4EC 2px, #FBF4EC 4px)`,
+                      boxShadow: '0 -1px 2px rgba(45,22,16,0.22)',
+                    }}
+                  />
+
+                  {/* Satin Bookmark Ribbon Emerging from Inside Bottom Page Block */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute -bottom-2 right-11 w-3.5 h-7 z-20 transition-transform duration-200 group-hover:translate-y-0.5"
+                    style={{
+                      background: `linear-gradient(90deg, ${isDarkCover ? '#D58648' : '#49032B'} 0%, ${
+                        isDarkCover ? '#EDA062' : '#5B0435'
+                      } 50%, ${isDarkCover ? '#B96452' : '#3E0524'} 100%)`,
+                      clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%)',
+                      boxShadow: '0 4px 7px rgba(32,14,10,0.38)',
+                    }}
+                  />
+
+                  {/* Grounded Contact Shadow Directly on the Walnut Shelf */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute bottom-0.5 left-3 right-1 h-2.5 rounded-full bg-[#24100B]/48 blur-[4px] z-0 pointer-events-none transition-opacity duration-200 group-hover:opacity-65"
+                  />
+
+                  {/* Front Hardcover Board */}
                   <div
                     onClick={() => onOpenEditor(book.id)}
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => e.key === 'Enter' && onOpenEditor(book.id)}
-                    className="relative z-10 aspect-[3/4] rounded-r-xl rounded-l-[3px] overflow-hidden book-cover-shadow cursor-pointer transition-transform duration-200 group-hover:-translate-y-1.5 flex flex-col justify-between p-5"
+                    className="relative z-10 mr-[10px] mb-[6px] aspect-[3/4] rounded-r-[10px] rounded-l-[4px] overflow-hidden book-cover-shadow cursor-pointer transition-transform duration-200 group-hover:-translate-y-1.5 flex flex-col border border-[#2C140F]/35"
                     style={{ backgroundColor: book.coverColor }}
                   >
-                    {/* Fine Cloth / Paper Grain on Cover */}
+                    {/* Fine Cloth / Leather Grain & 3D Board Edge Bevel */}
                     <div
                       aria-hidden="true"
-                      className="paper-fiber-overlay absolute inset-0 opacity-50 pointer-events-none"
+                      className="paper-fiber-overlay book-cover-bevel absolute inset-0 opacity-75 pointer-events-none"
                     />
 
-                    {/* Spine Binding Shadow, Hinge Crease & Foil Fillet */}
-                    <div className="absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-black/30 via-black/10 to-transparent pointer-events-none z-20" />
-                    <div className="absolute inset-y-0 left-[17px] w-px bg-black/20 pointer-events-none z-20" />
-                    <div className="absolute inset-y-0 left-[18px] w-px bg-white/25 pointer-events-none z-20" />
+                    {/* Cylindrical Spine Wrap, French-Groove Hinge Crease & Raised Bands */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-y-0 left-0 w-[26px] pointer-events-none z-20"
+                      style={{
+                        background:
+                          'linear-gradient(90deg, rgba(16,7,5,0.34) 0%, rgba(255,248,238,0.18) 28%, rgba(20,9,6,0.32) 72%, rgba(255,250,242,0.22) 88%, transparent 100%)',
+                      }}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-y-0 left-[21px] w-[1.5px] bg-black/28 pointer-events-none z-20"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-y-0 left-[22.5px] w-px bg-white/24 pointer-events-none z-20"
+                    />
+
+                    {[15, 32, 50, 68, 85].map((topPct) => (
+                      <span
+                        key={topPct}
+                        aria-hidden="true"
+                        className="absolute left-0 w-[21px] h-[4px] pointer-events-none z-20 rounded-r-[1px]"
+                        style={{
+                          top: `${topPct}%`,
+                          background: 'linear-gradient(180deg, rgba(255,248,236,0.22), rgba(18,8,5,0.42))',
+                          borderTop: `1px solid ${foilColor}40`,
+                          borderBottom: `1px solid ${foilColor}40`,
+                        }}
+                      />
+                    ))}
+
+                    {/* Centered Blind-Tooled / Gold-Foil Perimeter Frame on Front Face */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-y-3 right-3 left-[31px] border pointer-events-none rounded-r-[4px] opacity-35 z-10"
+                      style={{ borderColor: foilColor }}
+                    />
+
+                    {/* Antique Brass Corner Guards on Fore-Edge */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0 right-0 w-4 h-4 pointer-events-none z-20 opacity-85"
+                      style={{
+                        background: 'linear-gradient(225deg, #EDA062 0%, #C67C46 50%, #633F34 100%)',
+                        clipPath: 'polygon(12% 0, 100% 0, 100% 88%)',
+                        boxShadow: 'inset 1px -1px 1px rgba(255,248,226,0.5)',
+                      }}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 right-0 w-4 h-4 pointer-events-none z-20 opacity-85"
+                      style={{
+                        background: 'linear-gradient(315deg, #EDA062 0%, #C67C46 50%, #633F34 100%)',
+                        clipPath: 'polygon(100% 12%, 100% 100%, 12% 100%)',
+                        boxShadow: 'inset 1px 1px 1px rgba(255,248,226,0.5)',
+                      }}
+                    />
 
                     {/* Cover Binding Patterns */}
                     {book.coverPattern === 'linen' && (
                       <div
                         aria-hidden="true"
-                        className="absolute inset-0 opacity-20 pointer-events-none"
+                        className="absolute inset-0 opacity-24 pointer-events-none"
                         style={{
                           backgroundImage:
-                            'repeating-linear-gradient(0deg, rgba(255,255,255,0.22) 0, rgba(255,255,255,0.22) 1px, transparent 1px, transparent 4px), repeating-linear-gradient(90deg, rgba(0,0,0,0.12) 0, rgba(0,0,0,0.12) 1px, transparent 1px, transparent 4px)',
+                            'repeating-linear-gradient(0deg, rgba(255,255,255,0.24) 0, rgba(255,255,255,0.24) 1px, transparent 1px, transparent 3px), repeating-linear-gradient(90deg, rgba(0,0,0,0.14) 0, rgba(0,0,0,0.14) 1px, transparent 1px, transparent 3px)',
                         }}
                       />
                     )}
                     {book.coverPattern === 'stripes' && (
                       <div
                         aria-hidden="true"
-                        className="absolute inset-0 opacity-22 pointer-events-none"
+                        className="absolute inset-0 opacity-20 pointer-events-none"
                         style={{
                           backgroundImage:
-                            'repeating-linear-gradient(90deg, transparent, transparent 16px, rgba(255,255,255,0.55) 16px, rgba(255,255,255,0.55) 20px)',
+                            'repeating-linear-gradient(90deg, transparent, transparent 16px, rgba(255,255,255,0.5) 16px, rgba(255,255,255,0.5) 20px)',
                         }}
                       />
                     )}
@@ -1033,12 +1127,12 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
                       <>
                         <div
                           aria-hidden="true"
-                          className="absolute inset-3.5 border pointer-events-none rounded-sm opacity-55"
+                          className="absolute inset-y-4 right-4 left-[35px] border pointer-events-none rounded-sm opacity-55"
                           style={{ borderColor: foilColor }}
                         />
                         <div
                           aria-hidden="true"
-                          className="absolute inset-5 border border-dashed pointer-events-none rounded-xs opacity-35"
+                          className="absolute inset-y-5 right-5 left-[39px] border border-dashed pointer-events-none rounded-xs opacity-35"
                           style={{ borderColor: foilColor }}
                         />
                       </>
@@ -1050,7 +1144,7 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
                         className="absolute inset-0 w-full h-full pointer-events-none opacity-30"
                       >
                         <path
-                          d="M42 285 Q 52 225, 36 165 M36 235 Q 64 218, 72 195 M38 205 Q 18 192, 20 170 M198 35 Q 186 95, 202 150 M200 78 Q 172 95, 166 116"
+                          d="M52 285 Q 62 225, 46 165 M46 235 Q 74 218, 82 195 M48 205 Q 28 192, 30 170 M198 35 Q 186 95, 202 150 M200 78 Q 172 95, 166 116"
                           fill="none"
                           stroke={foilColor}
                           strokeWidth="1.5"
@@ -1059,147 +1153,193 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
                       </svg>
                     )}
 
-                    {book.coverImage ? (
-                      <div className="relative z-10 flex-1 flex flex-col justify-between pl-2">
-                        {/* Debossed Pasted Photograph Well */}
-                        <div className="w-full aspect-[4/3] bg-[#FFFDF8] p-2 pb-3.5 shadow-[0_6px_14px_rgba(0,0,0,0.22),inset_0_0_0_1px_rgba(99,63,52,0.16)] rounded-[2px] overflow-hidden transform -rotate-1 group-hover:rotate-0 transition-transform duration-200 relative">
-                          <div className="relative w-full h-full overflow-hidden">
-                            <img
-                              src={book.coverImage}
-                              alt={`${book.title} cover`}
-                              referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover"
-                            />
-                            <div className="photo-gloss-sheen" aria-hidden="true" />
+                    {/* Balanced Cover Face Content Area (Centered Right of Spine) */}
+                    <div className="relative z-10 flex-1 min-h-0 flex flex-col justify-between pl-[38px] pr-5 py-5">
+                      {book.coverImage ? (
+                        <>
+                          {/* Top Subtle Collection Header */}
+                          <p
+                            className={`shrink-0 text-[9px] uppercase tracking-[0.2em] font-semibold text-center truncate opacity-80 mb-2 ${titleTextColor}`}
+                          >
+                            {book.collection}
+                          </p>
+
+                          {/* Cream-Matted Photograph Framed Cleanly Inside Cover Face */}
+                          <div className="flex-1 min-h-0 flex items-center justify-center py-0.5">
+                            <div className="relative w-full max-h-full aspect-[4/3] bg-[#FFFDF8] p-1.5 pb-2.5 shadow-[0_6px_14px_rgba(18,7,5,0.34),inset_0_0_0_1px_rgba(99,63,52,0.18)] rounded-[2px] flex flex-col">
+                              <span
+                                aria-hidden="true"
+                                className="absolute -top-0.5 -left-0.5 w-3 h-3 bg-[#633F34] opacity-85 z-20"
+                                style={{ clipPath: 'polygon(0 0, 100% 0, 0 100%)' }}
+                              />
+                              <span
+                                aria-hidden="true"
+                                className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-[#633F34] opacity-85 z-20"
+                                style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%)' }}
+                              />
+                              <div className="relative flex-1 min-h-0 w-full overflow-hidden rounded-[1px]">
+                                <img
+                                  src={book.coverImage}
+                                  alt={`${book.title} cover`}
+                                  referrerPolicy="no-referrer"
+                                  className="w-full h-full object-cover"
+                                />
+                                <div className="photo-gloss-sheen" aria-hidden="true" />
+                              </div>
+                            </div>
                           </div>
-                        </div>
 
-                        <div
-                          className={`mt-4 pt-3 border-t ${
-                            isDarkCover ? 'border-[#EDA062]/30' : 'border-[#633F34]/22'
-                          } pl-1`}
-                        >
-                          <h2
-                            className={`font-serif-display text-2xl font-semibold leading-tight ${titleTextColor}`}
+                          {/* Centered Book Title & Subtitle Fitted Below Photograph */}
+                          <div
+                            className="shrink-0 mt-3 pt-2.5 border-t text-center"
+                            style={{ borderColor: `${foilColor}45` }}
                           >
-                            {book.title}
-                          </h2>
-                          {book.subtitle && (
-                            <p
-                              className={`font-handwritten text-lg mt-1 leading-snug ${subTextColor}`}
+                            <h2
+                              className={`font-serif-display text-lg sm:text-[19px] font-semibold leading-[1.16] line-clamp-2 drop-shadow-[0_1px_0_rgba(0,0,0,0.12)] ${titleTextColor}`}
                             >
-                              {book.subtitle}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="relative z-10 flex-1 flex flex-col justify-center items-center text-center px-3 pl-6">
-                        <div className="relative w-full py-6 px-4 bg-[#FBF4EC]/95 border border-[#633F34]/30 shadow-[0_4px_12px_rgba(0,0,0,0.18),inset_0_0_0_3px_rgba(243,226,206,0.9),inset_0_0_0_4px_rgba(164,82,76,0.35)] rounded-[3px]">
-                          <h2 className="font-serif-display text-2xl font-semibold text-[#5B0435] leading-snug">
-                            {book.title}
-                          </h2>
-                          {book.subtitle && (
-                            <p className="font-handwritten text-lg text-[#633F34] mt-1.5">
-                              {book.subtitle}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                              {book.title}
+                            </h2>
+                            {book.subtitle && (
+                              <p
+                                className={`font-handwritten text-[15px] sm:text-base mt-0.5 leading-snug line-clamp-1 opacity-90 ${subTextColor}`}
+                              >
+                                {book.subtitle}
+                              </p>
+                            )}
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          {/* Top Collection Crest */}
+                          <p
+                            className={`shrink-0 text-[9px] uppercase tracking-[0.2em] font-semibold text-center truncate opacity-75 ${titleTextColor}`}
+                          >
+                            {book.collection}
+                          </p>
 
-                  {/* Quick Actions on Book */}
-                  <div className="absolute top-3 right-3 z-30 flex items-center gap-1.5">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onOpenReader(book.id);
-                      }}
-                      title="Open Reading Mode"
-                      className="p-2 rounded-lg bg-[#FBF4EC]/95 text-[#5B0435] hover:bg-white shadow-sm border border-[#633F34]/15 transition-colors cursor-pointer"
-                    >
-                      <Eye className="w-4 h-4" />
-                    </button>
-                    <div className="relative">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setMenuOpenBookId(menuOpenBookId === book.id ? null : book.id);
-                        }}
-                        title="Book options"
-                        className="p-2 rounded-lg bg-[#FBF4EC]/95 text-[#5B0435] hover:bg-white shadow-sm border border-[#633F34]/15 transition-colors cursor-pointer"
-                      >
-                        <MoreHorizontal className="w-4 h-4" />
-                      </button>
+                          {/* Tipped-In Archival Cream Bookplate Plaque */}
+                          <div className="my-auto py-3 flex items-center justify-center">
+                            <div className="relative w-full py-5 px-4 bg-[#FBF4EC]/96 border border-[#633F34]/35 shadow-[0_7px_16px_rgba(24,10,8,0.28),inset_0_0_0_3px_rgba(243,226,206,0.92),inset_0_0_0_4px_rgba(164,82,76,0.36)] rounded-[3px] text-center">
+                              <span aria-hidden="true" className="absolute top-1.5 left-1.5 w-1.5 h-1.5 rounded-full bg-[#C67C46] shadow-inner" />
+                              <span aria-hidden="true" className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#C67C46] shadow-inner" />
+                              <span aria-hidden="true" className="absolute bottom-1.5 left-1.5 w-1.5 h-1.5 rounded-full bg-[#C67C46] shadow-inner" />
+                              <span aria-hidden="true" className="absolute bottom-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#C67C46] shadow-inner" />
+                              <h2 className="font-serif-display text-xl sm:text-[22px] font-semibold text-[#5B0435] leading-tight line-clamp-3">
+                                {book.title}
+                              </h2>
+                              {book.subtitle && (
+                                <p className="font-handwritten text-base sm:text-lg text-[#633F34] mt-1.5 leading-snug line-clamp-2">
+                                  {book.subtitle}
+                                </p>
+                              )}
+                            </div>
+                          </div>
 
-                      {menuOpenBookId === book.id && (
-                        <div
-                          onClick={(e) => e.stopPropagation()}
-                          className="absolute right-0 mt-1.5 w-48 stationery-card border border-[#633F34]/25 rounded-xl shadow-lg py-1.5 z-40 text-sm text-[#5B0435]"
-                        >
-                          <button
-                            onClick={() => {
-                              setMenuOpenBookId(null);
-                              onOpenEditor(book.id);
-                            }}
-                            className="w-full px-3.5 py-2 text-left hover:bg-[#F3E2CE] flex items-center gap-2.5 cursor-pointer"
+                          {/* Subtle Spine/Volume Footer */}
+                          <p
+                            className={`shrink-0 text-[9px] uppercase tracking-[0.18em] text-center opacity-75 ${subTextColor}`}
                           >
-                            <BookOpen className="w-4 h-4 text-[#A4524C]" />
-                            <span>Edit Pages</span>
-                          </button>
-                          <button
-                            onClick={() => openEditModal(book)}
-                            className="w-full px-3.5 py-2 text-left hover:bg-[#F3E2CE] flex items-center gap-2.5 cursor-pointer"
-                          >
-                            <Edit3 className="w-4 h-4 text-[#A4524C]" />
-                            <span>Rename & Cover</span>
-                          </button>
-                          <button
-                            onClick={() => {
-                              setMenuOpenBookId(null);
-                              onDuplicateBook(book.id);
-                            }}
-                            className="w-full px-3.5 py-2 text-left hover:bg-[#F3E2CE] flex items-center gap-2.5 cursor-pointer"
-                          >
-                            <Copy className="w-4 h-4 text-[#A4524C]" />
-                            <span>Duplicate Book</span>
-                          </button>
-                          <div className="my-1 border-t border-[#633F34]/15" />
-                          <button
-                            onClick={() => {
-                              setMenuOpenBookId(null);
-                              setConfirmDeleteBook(book);
-                            }}
-                            className="w-full px-3.5 py-2 text-left hover:bg-[#A4524C]/12 text-[#A4524C] flex items-center gap-2.5 cursor-pointer"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                            <span>Delete Book</span>
-                          </button>
-                        </div>
+                            {book.pages.length} {book.pages.length === 1 ? 'Page' : 'Pages'}
+                          </p>
+                        </>
                       )}
                     </div>
                   </div>
                 </div>
 
-                {/* Hardwood Walnut Shelf Ledge */}
-                <div className="relative z-10 h-3 -mx-1.5 bg-walnut-grain border-t border-[#E0AE7F]/50 rounded-b-sm shadow-[0_6px_12px_rgba(99,63,52,0.28)]" />
-
-                {/* Clean Unboxed Book Metadata */}
-                <div className="pt-3 px-1 flex items-center justify-between gap-2 text-xs text-[#633F34]">
-                  <div className="flex items-center gap-1.5 truncate">
-                    <span className="tabular-nums font-semibold text-[#5B0435]">
-                      {book.pages.length} {book.pages.length === 1 ? 'page' : 'pages'}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span className="truncate">{book.collection}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">Edited {formatShortDate(book.updatedAt)}</span>
+                {/* Hardwood Walnut Shelf Ledge with Chamfered Top Rim & Brackets */}
+                <div className="relative z-10 -mx-2">
+                  <div className="h-1.5 mx-1 shelf-ledge-top rounded-t-[2px]" />
+                  <div className="h-4 shelf-plank-walnut rounded-b-sm relative">
+                    <span aria-hidden="true" className="absolute left-6 -bottom-2 w-3.5 h-2 rounded-b-sm bg-[#633F34] shadow-xs" />
+                    <span aria-hidden="true" className="absolute right-6 -bottom-2 w-3.5 h-2 rounded-b-sm bg-[#633F34] shadow-xs" />
                   </div>
-                  <PrivacyIndicator privacy={book.privacy} />
                 </div>
-                <div className="px-1 pt-0.5 text-[11px] text-[#633F34]/75">
-                  Created {formatShortDate(book.createdAt)}
+
+                {/* Clean Metadata & Book Controls Placed Below Shelf (Never Overlapping the Cover) */}
+                <div className="pt-3 px-1 flex items-center justify-between gap-2 text-xs text-[#633F34]">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 truncate">
+                      <span className="tabular-nums font-semibold text-[#5B0435]">
+                        {book.pages.length} {book.pages.length === 1 ? 'page' : 'pages'}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="truncate">{book.collection}</span>
+                      <span aria-hidden="true">·</span>
+                      <PrivacyIndicator privacy={book.privacy} />
+                    </div>
+                    <div className="pt-0.5 text-[11px] text-[#633F34]/75">
+                      Edited {formatShortDate(book.updatedAt)} · Created {formatShortDate(book.createdAt)}
+                    </div>
+                  </div>
+
+                  <div className="relative flex items-center gap-1 shrink-0">
+                    <button
+                      onClick={() => onOpenReader(book.id)}
+                      title="Open Reading Mode"
+                      aria-label={`Read ${book.title}`}
+                      className="p-1.5 rounded-lg bg-[#FBF4EC] text-[#5B0435] hover:bg-white border border-[#633F34]/20 shadow-xs transition-colors cursor-pointer"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setMenuOpenBookId(menuOpenBookId === book.id ? null : book.id);
+                      }}
+                      title="Book options"
+                      aria-label={`Options for ${book.title}`}
+                      className="p-1.5 rounded-lg bg-[#FBF4EC] text-[#5B0435] hover:bg-white border border-[#633F34]/20 shadow-xs transition-colors cursor-pointer"
+                    >
+                      <MoreHorizontal className="w-4 h-4" />
+                    </button>
+
+                    {menuOpenBookId === book.id && (
+                      <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="absolute right-0 bottom-full mb-1.5 w-48 stationery-card border border-[#633F34]/25 rounded-xl shadow-lg py-1.5 z-40 text-sm text-[#5B0435]"
+                      >
+                        <button
+                          onClick={() => {
+                            setMenuOpenBookId(null);
+                            onOpenEditor(book.id);
+                          }}
+                          className="w-full px-3.5 py-2 text-left hover:bg-[#F3E2CE] flex items-center gap-2.5 cursor-pointer"
+                        >
+                          <BookOpen className="w-4 h-4 text-[#A4524C]" />
+                          <span>Edit Pages</span>
+                        </button>
+                        <button
+                          onClick={() => openEditModal(book)}
+                          className="w-full px-3.5 py-2 text-left hover:bg-[#F3E2CE] flex items-center gap-2.5 cursor-pointer"
+                        >
+                          <Edit3 className="w-4 h-4 text-[#A4524C]" />
+                          <span>Rename & Cover</span>
+                        </button>
+                        <button
+                          onClick={() => {
+                            setMenuOpenBookId(null);
+                            onDuplicateBook(book.id);
+                          }}
+                          className="w-full px-3.5 py-2 text-left hover:bg-[#F3E2CE] flex items-center gap-2.5 cursor-pointer"
+                        >
+                          <Copy className="w-4 h-4 text-[#A4524C]" />
+                          <span>Duplicate Book</span>
+                        </button>
+                        <div className="my-1 border-t border-[#633F34]/15" />
+                        <button
+                          onClick={() => {
+                            setMenuOpenBookId(null);
+                            setConfirmDeleteBook(book);
+                          }}
+                          className="w-full px-3.5 py-2 text-left hover:bg-[#A4524C]/12 text-[#A4524C] flex items-center gap-2.5 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          <span>Delete Book</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </article>
             );
@@ -1421,27 +1561,34 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
                     </button>
                   )}
                 </div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-white/90 border border-[#633F34]/30 rounded-lg text-xs font-medium text-[#5B0435] hover:bg-[#F3E2CE] cursor-pointer">
-                    <ImagePlus className="w-4 h-4 text-[#A4524C]" />
-                    <span>Upload Photo</span>
-                    <input type="file" accept="image/*" onChange={handleCoverUpload} className="hidden" />
-                  </label>
-                  {PRESET_COVERS.map((preset) => (
-                    <button
-                      type="button"
-                      key={preset.src}
-                      onClick={() => setCoverImage(preset.src)}
-                      className={`w-11 h-11 rounded-md overflow-hidden border-2 cursor-pointer ${
-                        coverImage === preset.src
-                          ? 'border-[#5B0435]'
-                          : 'border-transparent opacity-80 hover:opacity-100'
-                      }`}
-                      title={preset.label}
-                    >
-                      <img src={preset.src} alt={preset.label} className="w-full h-full object-cover" />
-                    </button>
-                  ))}
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-white/90 border border-[#633F34]/30 rounded-lg text-xs font-medium text-[#5B0435] hover:bg-[#F3E2CE] cursor-pointer">
+                      <ImagePlus className="w-4 h-4 text-[#A4524C]" />
+                      <span>Upload Photo</span>
+                      <input type="file" accept="image/*" onChange={handleCoverUpload} className="hidden" />
+                    </label>
+                    {coverImage && (
+                      <div className="w-11 h-11 rounded-md overflow-hidden border border-[#5B0435]/40 shrink-0">
+                        <img
+                          src={coverImage}
+                          alt="Selected cover"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
+                  </div>
+                  <AestheticPhotoPicker
+                    selected={coverImage}
+                    onSelect={(src) => setCoverImage(src)}
+                    onClear={() => setCoverImage(undefined)}
+                    defaultOpen
+                    collapsible
+                    buttonLabel="Aesthetic Archive Pictures"
+                    gridCols={4}
+                    maxHeightClass="max-h-48"
+                  />
                 </div>
               </div>
 
@@ -1486,7 +1633,7 @@ export const BookshelfView: React.FC<BookshelfViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-lg hover:bg-[#720A45] cursor-pointer"
+                  className="px-5 py-2 bg-[#5B0435] text-[#FBF4EC] text-sm font-medium rounded-lg hover:bg-[#49032B] cursor-pointer"
                 >
                   {editingBook ? 'Save Changes' : 'Create Book'}
                 </button>

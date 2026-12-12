@@ -331,7 +331,7 @@ export const TimeMachineView: React.FC<TimeMachineViewProps> = ({
                   <div className="pt-2 flex gap-2">
                     <button
                       onClick={() => onOpenPageInReader(mem.bookId!, mem.pageIndex ?? 0)}
-                      className="px-3 py-1.5 rounded-lg bg-[#5B0435] text-[#FBF4EC] hover:bg-[#720A45] text-xs font-medium cursor-pointer whitespace-nowrap"
+                      className="px-3 py-1.5 rounded-lg bg-[#5B0435] text-[#FBF4EC] hover:bg-[#49032B] text-xs font-medium cursor-pointer whitespace-nowrap"
                     >
                       Read Page
                     </button>

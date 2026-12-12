@@ -6,6 +6,7 @@ import {
   ConstellationStar,
   ContributionInvite,
   DiaryEntry,
+  DriveStoredFileRecord,
   EverpagesStore,
   FamilyMember,
   FamilyTradition,
@@ -65,6 +66,7 @@ import { SpotifyRadioProvider } from './context/SpotifyRadioContext';
 import { EverpagesRadioView } from './components/EverpagesRadioView';
 import { MiniRecordPlayer } from './components/MiniRecordPlayer';
 import { ReadingRoomView } from './components/ReadingRoomView';
+import { ChampagnePromisesView } from './components/ChampagnePromisesView';
 import { RecipeBookView } from './components/RecipeBookView';
 import { MoodboardView } from './components/MoodboardView';
 import { OpenWhenView } from './components/OpenWhenView';
@@ -375,6 +377,24 @@ export function App() {
   const handleSaveRecipeBook = useCallback((recipeBook: RecipeBookState) => {
     setStore((prev) =>
       prev ? { ...prev, recipeBook, lastSavedAt: new Date().toISOString() } : prev
+    );
+  }, []);
+
+  const handleSaveDriveFiles = useCallback((driveFiles: DriveStoredFileRecord[]) => {
+    setStore((prev) =>
+      prev ? { ...prev, driveFiles, lastSavedAt: new Date().toISOString() } : prev
+    );
+  }, []);
+
+  const handleApplyStorePatch = useCallback((patch: Partial<EverpagesStore>) => {
+    setStore((prev) =>
+      prev
+        ? {
+            ...prev,
+            ...patch,
+            lastSavedAt: new Date().toISOString(),
+          }
+        : prev
     );
   }, []);
 
@@ -711,7 +731,7 @@ export function App() {
               />
             )}
 
-            {(activeSection === 'readingroom' || activeSection === 'champagne') && (
+            {activeSection === 'readingroom' && (
               <ReadingRoomView
                 books={store.readingBooks}
                 collections={store.readingCollections}
@@ -720,7 +740,7 @@ export function App() {
                 scrapbooks={store.books}
                 champagnePromises={store.champagnePromises}
                 recipeBook={store.recipeBook}
-                initialTab={activeSection === 'champagne' ? 'champagne' : 'shelves'}
+                initialTab="shelves"
                 onSaveBooks={handleSaveReadingBooks}
                 onSaveCollections={handleSaveReadingCollections}
                 onSetBookOfTheMonth={handleSetBookOfTheMonth}
@@ -728,6 +748,18 @@ export function App() {
                 onSaveRecipeBook={handleSaveRecipeBook}
                 onPlaceQuoteInScrapbook={handlePlaceElementInBookPage}
               />
+            )}
+
+            {activeSection === 'champagne' && (
+              <div className="flex-1 min-h-screen bg-linen-grain pb-24 md:pb-12">
+                <div className="max-w-[1320px] mx-auto px-4 sm:px-7 pt-6 sm:pt-8">
+                  <ChampagnePromisesView
+                    state={store.champagnePromises}
+                    ownerName={store.settings.ownerName}
+                    onSaveState={handleSaveChampagnePromises}
+                  />
+                </div>
+              </div>
             )}
 
             {activeSection === 'recipes' && (
@@ -974,6 +1006,8 @@ export function App() {
               <SettingsView
                 store={store}
                 onUpdateSettings={handleUpdateSettings}
+                onSaveDriveFiles={handleSaveDriveFiles}
+                onApplyStorePatch={handleApplyStorePatch}
                 onImportStore={(imported) => setStore(imported)}
                 onResetSampleData={() => setStore(createSeedStore())}
               />

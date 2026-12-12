@@ -44,6 +44,7 @@ import {
   RecipeCookingModeModal,
   formatRecipeQuantity,
 } from './RecipeCookingModeModal';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface RecipeBookViewProps {
   state: RecipeBookState;
@@ -713,8 +714,8 @@ export const RecipeBookView: React.FC<RecipeBookViewProps> = ({
             </span>
 
             {recipe.notebook.rating && recipe.notebook.rating > 0 ? (
-              <span className="inline-flex items-center gap-0.5 text-[#9B6B16]">
-                <Star className="w-3.5 h-3.5 fill-[#EDA062] text-[#9B6B16]" />
+              <span className="inline-flex items-center gap-0.5 text-[#633F34]">
+                <Star className="w-3.5 h-3.5 fill-[#EDA062] text-[#A4524C]" />
                 <span className="tabular-nums font-semibold">{recipe.notebook.rating}/5</span>
               </span>
             ) : (
@@ -748,7 +749,7 @@ export const RecipeBookView: React.FC<RecipeBookViewProps> = ({
 
       {/* Linen-Bound Cookbook Cover Header */}
       <header className="rounded-2xl border border-[#633F34]/25 overflow-hidden shadow-[0_18px_36px_-14px_rgba(61,33,27,0.28)] bg-[#FBF4EC]">
-        <div className="bg-gradient-to-r from-[#5B0435] via-[#6A0D40] to-[#5B0435] text-[#FBF4EC] px-6 sm:px-8 py-6 border-b-2 border-[#EDA062]/55 relative">
+        <div className="bg-gradient-to-r from-[#5B0435] via-[#49032B] to-[#5B0435] text-[#FBF4EC] px-6 sm:px-8 py-6 border-b-2 border-[#EDA062]/55 relative">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div className="space-y-1.5">
               <p className="text-[11px] uppercase tracking-[0.18em] text-[#EDA062] font-semibold">
@@ -1692,7 +1693,7 @@ export const RecipeBookView: React.FC<RecipeBookViewProps> = ({
                             <Star
                               className={`w-4 h-4 ${
                                 active
-                                  ? 'fill-[#EDA062] text-[#9B6B16]'
+                                  ? 'fill-[#EDA062] text-[#A4524C]'
                                   : 'text-[#633F34]/35'
                               }`}
                             />
@@ -1992,6 +1993,19 @@ export const RecipeBookView: React.FC<RecipeBookViewProps> = ({
                 </label>
               </div>
 
+              <AestheticPhotoPicker
+                selected={formGallery}
+                onSelect={(src) => {
+                  setFormGallery((prev) =>
+                    prev.includes(src) ? prev.filter((p) => p !== src) : [...prev, src]
+                  );
+                  if (!formMainPhoto) setFormMainPhoto(src);
+                }}
+                buttonLabel="Choose Aesthetic Picture"
+                gridCols={4}
+                maxHeightClass="max-h-44"
+              />
+
               {formGallery.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {formGallery.map((src, i) => (
@@ -2226,6 +2240,14 @@ export const RecipeBookView: React.FC<RecipeBookViewProps> = ({
                       />
                     </label>
                   </div>
+                  <AestheticPhotoPicker
+                    selected={formFamilyScan}
+                    onSelect={(src) => setFormFamilyScan(src)}
+                    onClear={() => setFormFamilyScan(undefined)}
+                    buttonLabel="Pick Aesthetic Picture"
+                    gridCols={4}
+                    maxHeightClass="max-h-40"
+                  />
                 </div>
               )}
             </div>

@@ -16,6 +16,7 @@ import {
 } from '../types/scrapbook';
 import { readAndOptimizeImageFile } from '../utils/storage';
 import { PrivacyIndicator } from './PrivacyBadge';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface PhotoStoryModalProps {
   element: ScrapbookElement;
@@ -279,6 +280,20 @@ export const PhotoStoryModal: React.FC<PhotoStoryModalProps> = ({
                   />
                 </label>
               </div>
+              <AestheticPhotoPicker
+                selected={draft.extraPhotos}
+                onSelect={(src) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    extraPhotos: prev.extraPhotos.includes(src)
+                      ? prev.extraPhotos.filter((p) => p !== src)
+                      : [...prev.extraPhotos, src],
+                  }))
+                }
+                buttonLabel="Choose Aesthetic Picture"
+                gridCols={4}
+                maxHeightClass="max-h-40"
+              />
               {draft.extraPhotos.length > 0 && (
                 <div className="grid grid-cols-3 gap-2">
                   {draft.extraPhotos.map((src, i) => (
@@ -405,7 +420,7 @@ export const PhotoStoryModal: React.FC<PhotoStoryModalProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#5B0435] text-[#FBF4EC] text-xs font-medium rounded-lg hover:bg-[#720A45] cursor-pointer"
+                  className="px-5 py-2 bg-[#5B0435] text-[#FBF4EC] text-xs font-medium rounded-lg hover:bg-[#49032B] cursor-pointer"
                 >
                   Save Photo Story
                 </button>

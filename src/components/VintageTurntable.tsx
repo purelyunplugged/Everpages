@@ -31,8 +31,8 @@ function formatMs(ms: number | null | undefined): string {
 const STATUS_BADGE_MAP: Record<RadioUiStatus, { label: string; dotClass: string }> = {
   NOT_CONNECTED: { label: 'Ready to connect Spotify', dotClass: 'bg-[#E0AE7F]' },
   CONNECTING: { label: 'Connecting Spotify…', dotClass: 'bg-[#EDA062]' },
-  CONNECTED: { label: 'Connected · Waiting for active playback', dotClass: 'bg-[#1ED760]' },
-  PLAYING: { label: 'Playing on Spotify Connect', dotClass: 'bg-[#1ED760]' },
+  CONNECTED: { label: 'Connected · Waiting for active playback', dotClass: 'bg-[#EDA062]' },
+  PLAYING: { label: 'Playing on Spotify Connect', dotClass: 'bg-[#EDA062]' },
   PAUSED: { label: 'Paused on Spotify', dotClass: 'bg-[#EDA062]' },
   PREMIUM_REQUIRED: { label: 'Spotify Premium required for playback', dotClass: 'bg-[#A4524C]' },
   NOT_AUTHORIZED: { label: 'Re-authorization needed', dotClass: 'bg-[#A4524C]' },
@@ -322,7 +322,7 @@ export const VintageTurntable: React.FC<VintageTurntableProps> = ({
                     </div>
                   ) : (
                     <div className="w-[34%] h-[34%] rounded-full bg-[#5B0435] border-2 border-[#EDA062]/70 overflow-hidden shadow-inner flex items-center justify-center relative">
-                      <div className="w-full h-full flex flex-col items-center justify-center bg-radial from-[#7C084A] to-[#5B0435] text-center p-1">
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-radial from-[#49032B] to-[#5B0435] text-center p-1">
                         <span className="font-serif-display text-[9px] sm:text-[10px] font-semibold text-[#EDA062] tracking-wide">
                           EVERPAGES
                         </span>

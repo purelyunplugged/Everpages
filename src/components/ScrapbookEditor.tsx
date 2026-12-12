@@ -77,6 +77,7 @@ import { PRIVACY_META, PrivacyIndicator } from './PrivacyBadge';
 import { readAndOptimizeImageFile } from '../utils/storage';
 import {
   CURATED_SCRAPBOOK_PALETTES,
+  PALETTE_PAPER_SWATCHES,
   PAPER_LIBRARY_ITEMS,
   PAPER_LIBRARY_MAP,
   resolvePageAppearance,
@@ -84,6 +85,7 @@ import {
 import { ColorStudioPicker } from './ColorStudioPicker';
 import { ScrapbookPageSurface } from './ScrapbookPageSurface';
 import { ApplyScopeModal, PaletteEditorModal } from './DesignStudioModal';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface ScrapbookEditorProps {
   book: ScrapbookBook;
@@ -131,7 +133,7 @@ const TEXT_PRESETS: Array<{
   { variant: 'typewriter', label: 'Typewriter Text', sample: 'Typed note from the archive desk.', fontFamily: 'typewriter', fontSize: 17, w: 340, h: 90 },
   { variant: 'newspaper', label: 'Vintage Headline', sample: 'THE SUNDAY CHRONICLE', fontFamily: 'editorial', fontSize: 30, w: 460, h: 64 },
   { variant: 'labelmaker', label: 'Label-Maker Strip', sample: 'SUMMER ARCHIVE', fontFamily: 'typewriter', fontSize: 15, w: 220, h: 42 },
-  { variant: 'marker', label: 'Colorful Marker', sample: 'best day ever!', fontFamily: 'handwritten', fontSize: 30, w: 260, h: 62, highlight: '#F2E3A9' },
+  { variant: 'marker', label: 'Colorful Marker', sample: 'best day ever!', fontFamily: 'handwritten', fontSize: 30, w: 260, h: 62, highlight: '#E0AE7F' },
 ];
 
 type ToolDrawerTab =
@@ -162,7 +164,7 @@ const POCKET_DESIGN_PRESETS: Array<{
   { design: 'library-card', label: 'Library Pocket', shape: 'notch', color: '#EDA062', pattern: 'solid', defaultLabel: 'ARCHIVE · NO. 01' },
 ];
 
-const POCKET_SWATCHES = ['#E0AE7F', '#EDA062', '#A4524C', '#5B0435', '#633F34', '#FBF4EC'];
+const POCKET_SWATCHES = PALETTE_PAPER_SWATCHES.map((s) => s.value);
 
 export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
   book,
@@ -902,7 +904,7 @@ export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
 
           <button
             onClick={() => onOpenReader(book.id, safePageIndex)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#5B0435] text-[#FBF4EC] hover:bg-[#720A45] cursor-pointer whitespace-nowrap shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#5B0435] text-[#FBF4EC] hover:bg-[#49032B] cursor-pointer whitespace-nowrap shadow-xs"
           >
             <BookOpen className="w-3.5 h-3.5 text-[#EDA062]" />
             <span>Read</span>
@@ -983,38 +985,29 @@ export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
                 </label>
 
                 <div>
-                  <p className="text-xs font-medium text-[#633F34] mb-2">Sample Film Prints</p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      '/src/assets/images/photo_little_moments_1796823740245.jpg',
-                      '/src/assets/images/photo_seaside_walk_1796823740000.jpg',
-                      '/src/assets/images/photo_pressed_botanicals_1796823739241.jpg',
-                      '/src/assets/images/cover_summer_memories_1796823738279.jpg',
-                    ].map((src, i) => (
-                      <button
-                        key={i}
-                        onClick={() =>
-                          addElement({
-                            type: 'photo',
-                            x: 190,
-                            y: 170,
-                            width: 310,
-                            height: 345,
-                            rotation: i % 2 === 0 ? -2 : 2,
-                            locked: false,
-                            opacity: 1,
-                            src,
-                            frameStyle: 'polaroid',
-                            shadowIntensity: 'lifted',
-                            caption: 'A favorite memory',
-                          })
-                        }
-                        className="aspect-square rounded-lg overflow-hidden border border-[#633F34]/20 hover:border-[#5B0435] cursor-pointer"
-                      >
-                        <img src={src} alt="Sample film print" className="w-full h-full object-cover" />
-                      </button>
-                    ))}
-                  </div>
+                  <p className="text-xs font-medium text-[#633F34] mb-2">Aesthetic Picture Library</p>
+                  <AestheticPhotoPicker
+                    collapsible={false}
+                    defaultOpen
+                    gridCols={2}
+                    maxHeightClass="max-h-80"
+                    onSelect={(src, preset) =>
+                      addElement({
+                        type: 'photo',
+                        x: 190,
+                        y: 170,
+                        width: 310,
+                        height: 345,
+                        rotation: Math.random() > 0.5 ? -2 : 2,
+                        locked: false,
+                        opacity: 1,
+                        src,
+                        frameStyle: 'polaroid',
+                        shadowIntensity: 'lifted',
+                        caption: preset.label,
+                      })
+                    }
+                  />
                 </div>
               </div>
             )}
@@ -1726,7 +1719,7 @@ export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
                           },
                         })
                       }
-                      className="w-full py-2 px-3 rounded-lg bg-[#5B0435] text-[#FBF4EC] text-xs font-medium cursor-pointer hover:bg-[#720A45]"
+                      className="w-full py-2 px-3 rounded-lg bg-[#5B0435] text-[#FBF4EC] text-xs font-medium cursor-pointer hover:bg-[#49032B]"
                     >
                       Apply Colors to Pages / Book…
                     </button>
@@ -1790,7 +1783,7 @@ export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
                                     type="button"
                                     onClick={() => handleDeleteCustomPalette(pal.id)}
                                     title="Delete custom palette"
-                                    className="p-1 text-[#A4524C] hover:bg-[#F2DCDA] rounded cursor-pointer"
+                                    className="p-1 text-[#A4524C] hover:bg-[#F3DCD0] rounded cursor-pointer"
                                   >
                                     <Trash2 className="w-3 h-3" />
                                   </button>
@@ -1958,7 +1951,7 @@ export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
                         setDesignSaveFeedback('Updated book starter theme for new pages');
                         setTimeout(() => setDesignSaveFeedback(null), 2400);
                       }}
-                      className="w-full py-2 px-3 rounded-lg bg-[#5B0435] text-[#FBF4EC] text-xs font-medium cursor-pointer hover:bg-[#720A45]"
+                      className="w-full py-2 px-3 rounded-lg bg-[#5B0435] text-[#FBF4EC] text-xs font-medium cursor-pointer hover:bg-[#49032B]"
                     >
                       Use Current Page as Book Starter Theme
                     </button>
@@ -2092,7 +2085,7 @@ export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
                                   onClick={() =>
                                     onSaveDesigns(savedDesigns.filter((d) => d.id !== preset.id))
                                   }
-                                  className="p-1 text-[#A4524C] hover:bg-[#F2DCDA] rounded cursor-pointer"
+                                  className="p-1 text-[#A4524C] hover:bg-[#F3DCD0] rounded cursor-pointer"
                                   title="Delete saved preset"
                                 >
                                   <Trash2 className="w-3 h-3" />
@@ -2261,7 +2254,7 @@ export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
 
           {/* Scrollable Desk Viewport */}
           <div
-            className="flex-1 overflow-auto p-6 sm:p-10 flex justify-center items-start"
+            className="flex-1 overflow-auto p-8 sm:p-14 flex justify-center items-start"
             onClick={() => {
               setSelectedElementId(null);
               setEditingTextId(null);
@@ -2269,16 +2262,107 @@ export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
           >
             <div
               style={{
-                width: CANVAS_W * zoom,
+                width: (CANVAS_W + 132) * zoom,
                 height: CANVAS_H * zoom,
                 position: 'relative',
                 flexShrink: 0,
               }}
             >
+              {/* Full Open Two-Page Hardcover Casing & Left Facing Page (outside canvasRef so exports stay crisp) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 left-0"
+                style={{
+                  width: CANVAS_W + 132,
+                  height: CANVAS_H,
+                  transform: `scale(${zoom})`,
+                  transformOrigin: 'top left',
+                }}
+              >
+                {/* Open Hardcover Board Jacket Spanning Left & Right Pages */}
+                <div
+                  className="absolute -top-4 -bottom-4 -left-4 -right-4 rounded-[12px] open-book-board book-cover-bevel border border-[#2C140F]/55"
+                  style={{ backgroundColor: book.coverColor || '#5B0435' }}
+                >
+                  {/* Inner Endpaper / Pastedown Border */}
+                  <div className="absolute inset-2 rounded-[8px] border border-[#EDA062]/28" />
+
+                  {/* Four Antique Brass Corner Guards */}
+                  <span className="absolute top-0 right-0 w-7 h-7 border-t-[3.5px] border-r-[3.5px] border-[#EDA062]/85 rounded-tr-[11px]" />
+                  <span className="absolute bottom-0 right-0 w-7 h-7 border-b-[3.5px] border-r-[3.5px] border-[#EDA062]/85 rounded-br-[11px]" />
+                  <span className="absolute top-0 left-0 w-7 h-7 border-t-[3.5px] border-l-[3.5px] border-[#EDA062]/85 rounded-tl-[11px]" />
+                  <span className="absolute bottom-0 left-0 w-7 h-7 border-b-[3.5px] border-l-[3.5px] border-[#EDA062]/85 rounded-bl-[11px]" />
+                </div>
+
+                {/* Left-Hand Facing Page Stub (shows physical two-page book spread) */}
+                <div
+                  className="absolute top-0 bottom-0 left-0 w-[132px] open-book-left-stub rounded-l-[4px] border-y border-l border-[#633F34]/22 overflow-hidden flex flex-col justify-between p-5 pr-7 text-[#633F34]/45 select-none"
+                >
+                  <div className="text-[10px] font-typewriter tracking-widest uppercase truncate border-b border-[#633F34]/12 pb-2">
+                    {book.title}
+                  </div>
+                  <div className="space-y-3 opacity-35">
+                    <div className="h-px bg-[#633F34]/35" />
+                    <div className="h-px bg-[#633F34]/25 w-4/5" />
+                    <div className="h-px bg-[#633F34]/35 w-5/6" />
+                    <div className="h-px bg-[#633F34]/20 w-3/4" />
+                  </div>
+                  <div className="text-[10px] font-handwritten text-base text-right opacity-65">
+                    {safePageIndex > 0 ? `← p. ${safePageIndex}` : 'ex libris'}
+                  </div>
+                </div>
+
+                {/* Central 3D Sewn Binding Spine Crease */}
+                <div
+                  className="absolute inset-y-0 left-[122px] w-[20px] z-30"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, rgba(44,21,16,0.06) 0%, rgba(28,12,8,0.36) 46%, rgba(255,250,242,0.22) 54%, rgba(28,12,8,0.32) 64%, transparent 100%)',
+                  }}
+                />
+                <div
+                  className="absolute inset-y-8 left-[131px] w-[2px] z-30 opacity-40"
+                  style={{
+                    backgroundImage:
+                      'repeating-linear-gradient(180deg, #FBF4EC 0px, #FBF4EC 8px, transparent 8px, transparent 22px)',
+                  }}
+                />
+
+                {/* Top & Bottom Woven Cloth Headbands Centered at Binding */}
+                <div
+                  className="absolute -top-[6px] left-[118px] w-7 h-[6px] rounded-t-xs z-20"
+                  style={{
+                    background:
+                      'repeating-linear-gradient(90deg, #5B0435 0px, #5B0435 3px, #EDA062 3px, #EDA062 6px)',
+                    boxShadow: '0 1px 3px rgba(24,10,8,0.45)',
+                  }}
+                />
+                <div
+                  className="absolute -bottom-[6px] left-[118px] w-7 h-[6px] rounded-b-xs z-20"
+                  style={{
+                    background:
+                      'repeating-linear-gradient(90deg, #5B0435 0px, #5B0435 3px, #EDA062 3px, #EDA062 6px)',
+                    boxShadow: '0 -1px 3px rgba(24,10,8,0.45)',
+                  }}
+                />
+
+                {/* Satin Ribbon Bookmark Tail Draped Out from the Central Binding */}
+                <div
+                  className="absolute -bottom-12 left-[146px] w-6 h-13 shadow-[0_7px_12px_rgba(32,14,10,0.45)] z-20"
+                  style={{
+                    background: 'linear-gradient(90deg, #470329 0%, #5B0435 45%, #49032B 100%)',
+                    clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%)',
+                    borderLeft: '1px solid rgba(237, 160, 98, 0.45)',
+                    borderRight: '1px solid rgba(237, 160, 98, 0.25)',
+                  }}
+                />
+              </div>
+
               <div
                 ref={canvasRef}
-                className="relative paper-sheet-shadow rounded-xs overflow-hidden"
+                className="absolute top-0 open-book-page-stack rounded-r-[3px] overflow-hidden border-y border-r border-[#633F34]/22"
                 style={{
+                  left: 132 * zoom,
                   width: CANVAS_W,
                   height: CANVAS_H,
                   transform: `scale(${zoom})`,
@@ -2290,8 +2374,8 @@ export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
                   bookTheme={book.theme}
                   className="w-full h-full"
                 >
-                  {/* Spine inner shadow edge */}
-                  <div className="absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-black/12 to-transparent pointer-events-none z-50" />
+                  {/* 3D Page Bow Highlight & Spine Inner Gutter Contour */}
+                  <div className="absolute inset-0 open-book-page-curve pointer-events-none z-50" />
 
                   {currentPage.elements.length === 0 && (
                     <div
@@ -2453,7 +2537,7 @@ export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
                 )}
                 <button
                   onClick={() => deleteElement(selectedElement.id)}
-                  className="px-2 py-1 rounded bg-[#F2DCDA] text-[#A4524C] inline-flex items-center gap-1 cursor-pointer"
+                  className="px-2 py-1 rounded bg-[#F3DCD0] text-[#A4524C] inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Trash2 className="w-3 h-3" />
                   <span className="hidden sm:inline">Delete</span>
@@ -2542,7 +2626,7 @@ export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
                         <button
                           onClick={() => deletePageAt(idx)}
                           title="Delete page"
-                          className="p-0.5 rounded hover:bg-[#F2DCDA] text-[#A4524C] cursor-pointer"
+                          className="p-0.5 rounded hover:bg-[#F3DCD0] text-[#A4524C] cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
@@ -2649,7 +2733,7 @@ export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
                   <button
                     onClick={() => deleteElement(selectedElement.id)}
                     title="Delete"
-                    className="p-1.5 rounded-md hover:bg-[#F2DCDA] text-[#A4524C] cursor-pointer"
+                    className="p-1.5 rounded-md hover:bg-[#F3DCD0] text-[#A4524C] cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -3052,7 +3136,7 @@ export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
                         elementColorSlot === 'ink'
                           ? selectedElement.textColor || currentAppearance.textColor
                           : elementColorSlot === 'highlight'
-                            ? selectedElement.highlightColor || '#F6E2A3'
+                            ? selectedElement.highlightColor || '#E0AE7F'
                             : elementColorSlot === 'box'
                               ? selectedElement.boxBgColor || '#FBF4EC'
                               : selectedElement.borderColor || '#806B5B'
@@ -3596,6 +3680,17 @@ export const ScrapbookEditor: React.FC<ScrapbookEditorProps> = ({
                         </button>
                       )}
                     </div>
+                    <AestheticPhotoPicker
+                      selected={selectedElement.hiddenLayer.photoSrc}
+                      onSelect={(src) =>
+                        updateElement(selectedElement.id, {
+                          hiddenLayer: { ...selectedElement.hiddenLayer!, photoSrc: src },
+                        })
+                      }
+                      buttonLabel="Pick Aesthetic Picture"
+                      gridCols={2}
+                      maxHeightClass="max-h-40"
+                    />
 
                     {selectedElement.hiddenLayer.photoSrc && (
                       <img

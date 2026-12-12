@@ -17,7 +17,13 @@ import {
   OpenWhenEnvelopeStyle,
   PrivacyLevel,
 } from '../types/scrapbook';
+import {
+  PALETTE_ACCENT_SWATCHES,
+  PALETTE_PAPER_SWATCHES,
+  isColorDark,
+} from '../data/scrapbookPalettes';
 import { readAndOptimizeImageFile } from '../utils/storage';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface OpenWhenViewProps {
   envelopes: OpenWhenEnvelope[];
@@ -40,13 +46,13 @@ const ENVELOPE_STYLES: Array<{
 }> = [
   { id: 'vintage-parchment', label: 'Vintage Parchment', defaultColor: '#F3E2CE' },
   { id: 'pressed-botanical', label: 'Pressed Botanical', defaultColor: '#ECE4D2' },
-  { id: 'crimson-ribbon', label: 'Crimson Ribbon', defaultColor: '#F6E8E4' },
+  { id: 'crimson-ribbon', label: 'Crimson Ribbon', defaultColor: '#F7E9D7' },
   { id: 'airmail-stripe', label: 'Airmail Border', defaultColor: '#FBF4EC' },
   { id: 'linen-keepsake', label: 'Linen Keepsake', defaultColor: '#EFE3D3' },
 ];
 
-const ENVELOPE_COLORS = ['#F3E2CE', '#FBF4EC', '#F2DCDA', '#E0AE7F', '#ECE4D2', '#E8D6C8'];
-const SEAL_COLORS = ['#5B0435', '#A4524C', '#633F34', '#EDA062', '#8A2B45'];
+const ENVELOPE_COLORS = PALETTE_PAPER_SWATCHES;
+const SEAL_COLORS = PALETTE_ACCENT_SWATCHES;
 
 function isEnvelopeUnlocked(env: OpenWhenEnvelope): boolean {
   if (!env.unlockDateISO) return true;
@@ -276,11 +282,15 @@ export const OpenWhenView: React.FC<OpenWhenViewProps> = ({
           {visibleEnvelopes.map((env) => {
             const unlocked = isEnvelopeUnlocked(env);
             const daysLeft = env.unlockDateISO ? daysUntilDate(env.unlockDateISO) : 0;
+            const darkEnv = isColorDark(env.envelopeColor);
+            const darkSeal = isColorDark(env.sealColor);
 
             return (
               <article
                 key={env.id}
-                className="rounded-2xl border border-[#633F34]/25 p-5 shadow-md hover:shadow-xl flex flex-col justify-between relative overflow-hidden transition-all hover:-translate-y-1 paper-fiber-overlay"
+                className={`rounded-2xl border p-5 shadow-md hover:shadow-xl flex flex-col justify-between relative overflow-hidden transition-all hover:-translate-y-1 paper-fiber-overlay ${
+                  darkEnv ? 'border-[#EDA062]/30' : 'border-[#633F34]/25'
+                }`}
                 style={{ backgroundColor: env.envelopeColor }}
               >
                 {/* Style-specific surface accents */}
@@ -297,13 +307,19 @@ export const OpenWhenView: React.FC<OpenWhenViewProps> = ({
                 {env.envelopeStyle === 'crimson-ribbon' && (
                   <div
                     aria-hidden="true"
-                    className="absolute inset-y-0 right-7 w-4 bg-[#5B0435]/18 border-x border-[#5B0435]/20 pointer-events-none"
+                    className={`absolute inset-y-0 right-7 w-4 pointer-events-none border-x ${
+                      darkEnv
+                        ? 'bg-[#EDA062]/22 border-[#EDA062]/28'
+                        : 'bg-[#5B0435]/18 border-[#5B0435]/20'
+                    }`}
                   />
                 )}
                 {env.envelopeStyle === 'pressed-botanical' && (
                   <svg
                     viewBox="0 0 80 80"
-                    className="absolute bottom-2 right-2 w-16 h-16 opacity-18 pointer-events-none text-[#5B0435]"
+                    className={`absolute bottom-2 right-2 w-16 h-16 opacity-22 pointer-events-none ${
+                      darkEnv ? 'text-[#EDA062]' : 'text-[#5B0435]'
+                    }`}
                   >
                     <path
                       d="M15 68 C25 45, 42 30, 62 14 M36 48 C48 47, 56 40, 58 32 M30 52 C22 44, 21 34, 26 26"
@@ -321,8 +337,9 @@ export const OpenWhenView: React.FC<OpenWhenViewProps> = ({
                   className="absolute top-0 inset-x-0 h-22 pointer-events-none"
                   style={{
                     clipPath: 'polygon(0 0, 50% 74%, 100% 0)',
-                    background:
-                      'linear-gradient(180deg, rgba(255,255,255,0.48) 0%, rgba(99,63,52,0.06) 100%)',
+                    background: darkEnv
+                      ? 'linear-gradient(180deg, rgba(255,248,236,0.16) 0%, rgba(16,6,8,0.22) 100%)'
+                      : 'linear-gradient(180deg, rgba(255,255,255,0.48) 0%, rgba(99,63,52,0.06) 100%)',
                   }}
                 />
                 <svg
@@ -333,15 +350,15 @@ export const OpenWhenView: React.FC<OpenWhenViewProps> = ({
                   <polyline
                     points="0,0 150,64 300,0"
                     fill="none"
-                    stroke="#633F34"
-                    strokeOpacity="0.22"
+                    stroke={darkEnv ? '#F7E9D7' : '#633F34'}
+                    strokeOpacity={darkEnv ? '0.28' : '0.22'}
                     strokeWidth="1.5"
                   />
                 </svg>
 
                 {/* Top Meta & Wax Seal */}
                 <div className="relative z-10 flex items-start justify-between gap-2">
-                  <span className="px-2 py-0.5 rounded bg-[#FBF4EC]/85 border border-[#633F34]/15 text-[10px] font-medium text-[#633F34]">
+                  <span className="px-2 py-0.5 rounded bg-[#FBF4EC]/90 border border-[#633F34]/15 text-[10px] font-medium text-[#633F34]">
                     {env.privacy === 'private' ? 'Private Keepsake' : 'Shared Keepsake'}
                   </span>
 
@@ -359,11 +376,11 @@ export const OpenWhenView: React.FC<OpenWhenViewProps> = ({
                         cy="24"
                         r="14"
                         fill="none"
-                        stroke="rgba(255,255,255,0.28)"
+                        stroke={darkSeal ? 'rgba(255,255,255,0.28)' : 'rgba(91,4,53,0.24)'}
                         strokeWidth="1.2"
                       />
                     </svg>
-                    <span className="absolute text-[#FBF4EC]">
+                    <span className={`absolute ${darkSeal ? 'text-[#FBF4EC]' : 'text-[#5B0435]'}`}>
                       {unlocked ? (
                         <MailOpen className="w-4 h-4" />
                       ) : (
@@ -375,15 +392,15 @@ export const OpenWhenView: React.FC<OpenWhenViewProps> = ({
 
                 {/* Envelope Prompt */}
                 <div className="relative z-10 mt-3 space-y-1.5">
-                  <p className="font-handwritten text-2xl text-[#5B0435] leading-snug">
+                  <p className={`font-handwritten text-2xl leading-snug ${darkEnv ? 'text-[#FBF4EC]' : 'text-[#5B0435]'}`}>
                     {env.instruction}
                   </p>
-                  <p className="text-[11px] text-[#633F34]/85">
-                    For <span className="font-semibold text-[#5B0435]">{env.recipientName}</span>
+                  <p className={`text-[11px] ${darkEnv ? 'text-[#F3E2CE]' : 'text-[#633F34]/85'}`}>
+                    For <span className={`font-semibold ${darkEnv ? 'text-[#FBF4EC]' : 'text-[#5B0435]'}`}>{env.recipientName}</span>
                     {env.senderName ? ` · From ${env.senderName}` : ''}
                   </p>
                   {env.unlockDateISO && (
-                    <p className="text-[11px] text-[#A4524C] flex items-center gap-1.5 tabular-nums pt-0.5">
+                    <p className={`text-[11px] flex items-center gap-1.5 tabular-nums pt-0.5 ${darkEnv ? 'text-[#EDA062]' : 'text-[#A4524C]'}`}>
                       <CalendarClock className="w-3.5 h-3.5" />
                       {unlocked
                         ? `Unlocked since ${env.unlockDateISO}`
@@ -393,20 +410,28 @@ export const OpenWhenView: React.FC<OpenWhenViewProps> = ({
                 </div>
 
                 {/* Action Footer */}
-                <div className="relative z-10 mt-5 pt-3 border-t border-[#633F34]/15 flex items-center justify-between">
+                <div
+                  className={`relative z-10 mt-5 pt-3 border-t flex items-center justify-between ${
+                    darkEnv ? 'border-[#FBF4EC]/18' : 'border-[#633F34]/15'
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => handleOpenEnvelope(env)}
                     className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
                       unlocked
-                        ? 'bg-[#5B0435] text-[#FBF4EC] hover:bg-[#49032B]'
-                        : 'bg-[#FBF4EC]/85 text-[#633F34] border border-[#633F34]/18 hover:bg-[#FBF4EC]'
+                        ? darkEnv
+                          ? 'bg-[#EDA062] text-[#3D211B] hover:bg-[#E0AE7F]'
+                          : 'bg-[#5B0435] text-[#FBF4EC] hover:bg-[#49032B]'
+                        : darkEnv
+                          ? 'bg-black/25 text-[#FBF4EC] border border-[#FBF4EC]/25 hover:bg-black/35'
+                          : 'bg-[#FBF4EC]/85 text-[#633F34] border border-[#633F34]/18 hover:bg-[#FBF4EC]'
                     }`}
                   >
                     {unlocked ? (
-                      <MailOpen className="w-3.5 h-3.5 text-[#EDA062]" />
+                      <MailOpen className={`w-3.5 h-3.5 ${darkEnv ? 'text-[#5B0435]' : 'text-[#EDA062]'}`} />
                     ) : (
-                      <Lock className="w-3.5 h-3.5 text-[#A4524C]" />
+                      <Lock className={`w-3.5 h-3.5 ${darkEnv ? 'text-[#EDA062]' : 'text-[#A4524C]'}`} />
                     )}
                     <span>
                       {unlocked
@@ -421,7 +446,11 @@ export const OpenWhenView: React.FC<OpenWhenViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleDeleteEnvelope(env.id)}
-                      className="p-1.5 rounded-lg hover:bg-[#633F34]/10 text-[#A4524C] cursor-pointer"
+                      className={`p-1.5 rounded-lg cursor-pointer ${
+                        darkEnv
+                          ? 'hover:bg-white/10 text-[#EDA062]'
+                          : 'hover:bg-[#633F34]/10 text-[#A4524C]'
+                      }`}
                       title="Delete envelope"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -563,52 +592,78 @@ export const OpenWhenView: React.FC<OpenWhenViewProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-[#5B0435]">Paper:</span>
-                {ENVELOPE_COLORS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setEnvelopeColor(c)}
-                    style={{ backgroundColor: c }}
-                    className={`w-6 h-6 rounded-full border cursor-pointer ${
-                      envelopeColor === c ? 'border-[#5B0435] ring-2 ring-[#EDA062]' : 'border-black/15'
-                    }`}
-                  />
-                ))}
+            <div className="space-y-3">
+              <div>
+                <span className="text-xs font-medium text-[#5B0435] block mb-1.5">Envelope Paper Color:</span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {ENVELOPE_COLORS.map((swatch) => (
+                    <button
+                      key={swatch.value}
+                      type="button"
+                      title={swatch.label}
+                      onClick={() => setEnvelopeColor(swatch.value)}
+                      style={{ backgroundColor: swatch.value }}
+                      className={`w-6 h-6 rounded-full border cursor-pointer transition-transform ${
+                        envelopeColor === swatch.value
+                          ? 'border-[#5B0435] ring-2 ring-[#EDA062] scale-110'
+                          : 'border-black/15 hover:scale-105'
+                      }`}
+                    />
+                  ))}
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-[#5B0435]">Wax Seal:</span>
-                {SEAL_COLORS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setSealColor(c)}
-                    style={{ backgroundColor: c }}
-                    className={`w-6 h-6 rounded-full border cursor-pointer ${
-                      sealColor === c ? 'border-[#5B0435] ring-2 ring-[#EDA062]' : 'border-black/15'
-                    }`}
-                  />
-                ))}
+              <div>
+                <span className="text-xs font-medium text-[#5B0435] block mb-1.5">Wax Seal Color:</span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {SEAL_COLORS.map((swatch) => (
+                    <button
+                      key={swatch.value}
+                      type="button"
+                      title={swatch.label}
+                      onClick={() => setSealColor(swatch.value)}
+                      style={{ backgroundColor: swatch.value }}
+                      className={`w-6 h-6 rounded-full border cursor-pointer transition-transform ${
+                        sealColor === swatch.value
+                          ? 'border-[#5B0435] ring-2 ring-[#EDA062] scale-110'
+                          : 'border-black/15 hover:scale-105'
+                      }`}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EEDCC5] text-xs font-medium text-[#5B0435] cursor-pointer hover:bg-[#E0AE7F]/50">
-                <ImagePlus className="w-4 h-4 text-[#A4524C]" />
-                <span>Tuck Photos Inside ({photos.length}/4)</span>
-                <input type="file" accept="image/*" multiple onChange={handleUploadPhoto} className="hidden" />
-              </label>
+            <div className="space-y-2.5 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EEDCC5] text-xs font-medium text-[#5B0435] cursor-pointer hover:bg-[#E0AE7F]/50">
+                  <ImagePlus className="w-4 h-4 text-[#A4524C]" />
+                  <span>Tuck Photos Inside ({photos.length}/4)</span>
+                  <input type="file" accept="image/*" multiple onChange={handleUploadPhoto} className="hidden" />
+                </label>
 
-              <select
-                value={privacy}
-                onChange={(e) => setPrivacy(e.target.value as PrivacyLevel)}
-                className="px-3 py-1.5 bg-white border border-[#633F34]/20 rounded-lg text-xs text-[#633F34]"
-              >
-                <option value="private">Private (Owner Only)</option>
-                <option value="shared">Shared (Visible to Loved Ones)</option>
-              </select>
+                <select
+                  value={privacy}
+                  onChange={(e) => setPrivacy(e.target.value as PrivacyLevel)}
+                  className="px-3 py-1.5 bg-white border border-[#633F34]/20 rounded-lg text-xs text-[#633F34]"
+                >
+                  <option value="private">Private (Owner Only)</option>
+                  <option value="shared">Shared (Visible to Loved Ones)</option>
+                </select>
+              </div>
+
+              <AestheticPhotoPicker
+                selected={photos}
+                onSelect={(src) =>
+                  setPhotos((prev) =>
+                    prev.includes(src)
+                      ? prev.filter((p) => p !== src)
+                      : [...prev, src].slice(0, 4)
+                  )
+                }
+                buttonLabel="Choose Aesthetic Picture"
+                gridCols={4}
+                maxHeightClass="max-h-44"
+              />
             </div>
 
             {photos.length > 0 && (
@@ -648,65 +703,72 @@ export const OpenWhenView: React.FC<OpenWhenViewProps> = ({
       )}
 
       {/* Letter Reading Modal */}
-      {readingEnv && (
-        <div
-          onClick={() => setReadingEnv(null)}
-          className="fixed inset-0 z-50 bg-[#5B0435]/55 backdrop-blur-xs flex items-center justify-center p-4"
-        >
-          <article
-            onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-xl rounded-2xl border border-[#633F34]/25 p-7 sm:p-9 shadow-2xl space-y-5 relative paper-fiber-overlay transition-all duration-300 ${
-              unfolding ? 'scale-95 opacity-80' : 'scale-100 opacity-100'
-            }`}
-            style={{ backgroundColor: readingEnv.envelopeColor }}
+      {readingEnv && (() => {
+        const darkModal = isColorDark(readingEnv.envelopeColor);
+        return (
+          <div
+            onClick={() => setReadingEnv(null)}
+            className="fixed inset-0 z-50 bg-[#5B0435]/55 backdrop-blur-xs flex items-center justify-center p-4"
           >
-            <button
-              type="button"
-              onClick={() => setReadingEnv(null)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg hover:bg-[#633F34]/10 text-[#633F34] cursor-pointer"
+            <article
+              onClick={(e) => e.stopPropagation()}
+              className={`w-full max-w-xl rounded-2xl border p-7 sm:p-9 shadow-2xl space-y-5 relative paper-fiber-overlay transition-all duration-300 ${
+                darkModal ? 'border-[#EDA062]/35' : 'border-[#633F34]/25'
+              } ${unfolding ? 'scale-95 opacity-80' : 'scale-100 opacity-100'}`}
+              style={{ backgroundColor: readingEnv.envelopeColor }}
             >
-              <X className="w-5 h-5" />
-            </button>
+              <button
+                type="button"
+                onClick={() => setReadingEnv(null)}
+                className={`absolute top-4 right-4 p-1.5 rounded-lg cursor-pointer ${
+                  darkModal
+                    ? 'hover:bg-white/10 text-[#FBF4EC]'
+                    : 'hover:bg-[#633F34]/10 text-[#633F34]'
+                }`}
+              >
+                <X className="w-5 h-5" />
+              </button>
 
-            <div className="space-y-1 border-b border-[#633F34]/15 pb-4">
-              <p className="text-[11px] uppercase tracking-wider font-semibold text-[#A4524C]">
-                {readingEnv.instruction}
-              </p>
-              <h2 className="font-serif-display text-2xl font-semibold text-[#5B0435]">
-                Dearest {readingEnv.recipientName},
-              </h2>
-            </div>
+              <div className={`space-y-1 border-b pb-4 ${darkModal ? 'border-[#FBF4EC]/20' : 'border-[#633F34]/15'}`}>
+                <p className={`text-[11px] uppercase tracking-wider font-semibold ${darkModal ? 'text-[#EDA062]' : 'text-[#A4524C]'}`}>
+                  {readingEnv.instruction}
+                </p>
+                <h2 className={`font-serif-display text-2xl font-semibold ${darkModal ? 'text-[#FBF4EC]' : 'text-[#5B0435]'}`}>
+                  Dearest {readingEnv.recipientName},
+                </h2>
+              </div>
 
-            <div className="bg-[#FBF4EC]/88 rounded-xl p-5 border border-[#633F34]/15 shadow-inner space-y-4 max-h-[55vh] overflow-y-auto">
-              <p className="font-serif-display text-base text-[#5B0435] leading-relaxed whitespace-pre-wrap">
-                {readingEnv.message}
-              </p>
+              <div className="bg-[#FBF4EC]/95 rounded-xl p-5 border border-[#633F34]/15 shadow-inner space-y-4 max-h-[55vh] overflow-y-auto">
+                <p className="font-serif-display text-base text-[#5B0435] leading-relaxed whitespace-pre-wrap">
+                  {readingEnv.message}
+                </p>
 
-              {readingEnv.photos.length > 0 && (
-                <div className="grid grid-cols-2 gap-3 pt-2">
-                  {readingEnv.photos.map((src, idx) => (
-                    <div
-                      key={idx}
-                      className="bg-white p-2 rounded-md border border-[#633F34]/15 shadow-xs"
-                    >
-                      <img src={src} alt="" className="w-full h-36 object-cover rounded-xs" />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                {readingEnv.photos.length > 0 && (
+                  <div className="grid grid-cols-2 gap-3 pt-2">
+                    {readingEnv.photos.map((src, idx) => (
+                      <div
+                        key={idx}
+                        className="bg-white p-2 rounded-md border border-[#633F34]/15 shadow-xs"
+                      >
+                        <img src={src} alt="" className="w-full h-36 object-cover rounded-xs" />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
 
-            <div className="flex items-center justify-between text-xs text-[#633F34]/85">
-              <span className="font-handwritten text-xl text-[#5B0435]">
-                With love{readingEnv.senderName ? `, ${readingEnv.senderName}` : ''}
-              </span>
-              <span className="tabular-nums">
-                Sealed {readingEnv.createdAt.slice(0, 10)}
-              </span>
-            </div>
-          </article>
-        </div>
-      )}
+              <div className={`flex items-center justify-between text-xs ${darkModal ? 'text-[#F3E2CE]' : 'text-[#633F34]/85'}`}>
+                <span className={`font-handwritten text-xl ${darkModal ? 'text-[#FBF4EC]' : 'text-[#5B0435]'}`}>
+                  With love{readingEnv.senderName ? `, ${readingEnv.senderName}` : ''}
+                </span>
+                <span className="tabular-nums">
+                  Sealed {readingEnv.createdAt.slice(0, 10)}
+                </span>
+              </div>
+            </article>
+          </div>
+        );
+      })()}
     </div>
   );
 };

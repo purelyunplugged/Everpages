@@ -21,7 +21,13 @@ import {
   UnsentRecipientCategory,
 } from '../types/scrapbook';
 import { STICKER_LIBRARY } from '../data/stickersAndWashi';
+import {
+  PALETTE_ACCENT_SWATCHES,
+  PALETTE_PAPER_SWATCHES,
+  isColorDark,
+} from '../data/scrapbookPalettes';
 import { readAndOptimizeImageFile } from '../utils/storage';
+import { AestheticPhotoPicker } from './AestheticPhotoPicker';
 
 interface UnsentLettersViewProps {
   letters: UnsentLetter[];
@@ -47,14 +53,14 @@ const PAPER_STYLES: Array<{
   { id: 'cream', label: 'Warm Cream', bg: '#FBF4EC', ink: '#5B0435' },
   { id: 'parchment', label: 'Antique Parchment', bg: '#F3E2CE', ink: '#4A2C23' },
   { id: 'lined', label: 'Notebook Lined', bg: '#FDF9F2', ink: '#4A3628' },
-  { id: 'floral', label: 'Soft Rose Letter', bg: '#F6E8E4', ink: '#5B0435' },
-  { id: 'vintage', label: 'Tea-Stained Vintage', bg: '#EAD4B6', ink: '#4A2C23' },
-  { id: 'dark', label: 'Midnight Ink Paper', bg: '#3B182A', ink: '#FBF4EC' },
+  { id: 'floral', label: 'Warm Ivory Blossom', bg: '#F7E9D7', ink: '#5B0435' },
+  { id: 'vintage', label: 'Tea-Stained Vintage', bg: '#EEDCC5', ink: '#4A2C23' },
+  { id: 'dark', label: 'Crimson Nocturne Paper', bg: '#49032B', ink: '#FBF4EC' },
 ];
 
-const ENVELOPE_COLORS = ['#F3E2CE', '#FBF4EC', '#F2DCDA', '#E0AE7F', '#D9C7B2'];
-const SEAL_COLORS = ['#5B0435', '#A4524C', '#633F34', '#EDA062'];
-const RIBBON_COLORS = ['#EDA062', '#5B0435', '#A4524C', '#633F34'];
+const ENVELOPE_COLORS = PALETTE_PAPER_SWATCHES;
+const SEAL_COLORS = PALETTE_ACCENT_SWATCHES;
+const RIBBON_COLORS = PALETTE_ACCENT_SWATCHES;
 
 function isLetterDateUnlocked(letter: UnsentLetter): boolean {
   if (!letter.openDateISO) return true;
@@ -390,17 +396,21 @@ export const UnsentLettersView: React.FC<UnsentLettersViewProps> = ({
             const dateUnlocked = isLetterDateUnlocked(ltr);
             const daysLeft = ltr.openDateISO ? daysRemaining(ltr.openDateISO) : 0;
             const stamp = stamps.find((s) => s.id === ltr.stampId) ?? stamps[0];
+            const darkEnv = isColorDark(ltr.envelopeColor);
+            const darkSeal = isColorDark(ltr.sealColor);
 
             return (
               <article
                 key={ltr.id}
-                className="rounded-2xl border border-[#633F34]/25 p-5 shadow-md hover:shadow-xl flex flex-col justify-between relative overflow-hidden transition-all hover:-translate-y-1 paper-fiber-overlay"
+                className={`rounded-2xl border p-5 shadow-md hover:shadow-xl flex flex-col justify-between relative overflow-hidden transition-all hover:-translate-y-1 paper-fiber-overlay ${
+                  darkEnv ? 'border-[#EDA062]/30' : 'border-[#633F34]/25'
+                }`}
                 style={{ backgroundColor: ltr.envelopeColor }}
               >
                 {/* Decorative vertical satin ribbon */}
                 <div
                   aria-hidden="true"
-                  className="absolute inset-y-0 left-7 w-3 opacity-35 pointer-events-none"
+                  className="absolute inset-y-0 left-7 w-3 opacity-45 pointer-events-none"
                   style={{ backgroundColor: ltr.ribbonColor }}
                 />
 
@@ -410,8 +420,9 @@ export const UnsentLettersView: React.FC<UnsentLettersViewProps> = ({
                   className="absolute top-0 inset-x-0 h-22 pointer-events-none"
                   style={{
                     clipPath: 'polygon(0 0, 50% 74%, 100% 0)',
-                    background:
-                      'linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(99,63,52,0.07) 100%)',
+                    background: darkEnv
+                      ? 'linear-gradient(180deg, rgba(255,248,236,0.16) 0%, rgba(16,6,8,0.22) 100%)'
+                      : 'linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(99,63,52,0.07) 100%)',
                   }}
                 />
                 <svg
@@ -422,8 +433,8 @@ export const UnsentLettersView: React.FC<UnsentLettersViewProps> = ({
                   <polyline
                     points="0,0 150,64 300,0"
                     fill="none"
-                    stroke="#633F34"
-                    strokeOpacity="0.22"
+                    stroke={darkEnv ? '#F7E9D7' : '#633F34'}
+                    strokeOpacity={darkEnv ? '0.28' : '0.22'}
                     strokeWidth="1.5"
                   />
                 </svg>
@@ -441,7 +452,7 @@ export const UnsentLettersView: React.FC<UnsentLettersViewProps> = ({
                         fill={ltr.sealColor}
                       />
                     </svg>
-                    <span className="absolute text-[#FBF4EC]">
+                    <span className={`absolute ${darkSeal ? 'text-[#FBF4EC]' : 'text-[#5B0435]'}`}>
                       {!dateUnlocked || ltr.sealed ? (
                         <Lock className="w-3.5 h-3.5" />
                       ) : (
@@ -454,26 +465,26 @@ export const UnsentLettersView: React.FC<UnsentLettersViewProps> = ({
                 {/* Envelope Address & Details */}
                 <div className="relative z-10 mt-3 pl-4 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-                    <span className="px-2 py-0.5 rounded bg-[#FBF4EC]/85 text-[#5B0435] font-semibold uppercase tracking-wider">
+                    <span className="px-2 py-0.5 rounded bg-[#FBF4EC]/90 text-[#5B0435] font-semibold uppercase tracking-wider">
                       {ltr.status}
                     </span>
-                    <span className="text-[#A4524C] font-medium">
+                    <span className={`font-medium ${darkEnv ? 'text-[#EDA062]' : 'text-[#A4524C]'}`}>
                       {RECIPIENT_LABELS[ltr.recipientCategory]}
                     </span>
                   </div>
-                  <h2 className="font-serif-display text-xl font-semibold text-[#5B0435] leading-snug">
+                  <h2 className={`font-serif-display text-xl font-semibold leading-snug ${darkEnv ? 'text-[#FBF4EC]' : 'text-[#5B0435]'}`}>
                     {ltr.title}
                   </h2>
-                  <p className="font-handwritten text-xl text-[#633F34]">
+                  <p className={`font-handwritten text-xl ${darkEnv ? 'text-[#F5E6D4]' : 'text-[#633F34]'}`}>
                     To {ltr.recipientName}
                   </p>
                   {ltr.postmarkLabel && (
-                    <p className="font-typewriter text-[10px] tracking-wider text-[#633F34]/70">
+                    <p className={`font-typewriter text-[10px] tracking-wider ${darkEnv ? 'text-[#F3E2CE]/75' : 'text-[#633F34]/70'}`}>
                       [{ltr.postmarkLabel} · {ltr.writtenDateISO}]
                     </p>
                   )}
                   {ltr.openDateISO && (
-                    <p className="text-[11px] text-[#A4524C] flex items-center gap-1 tabular-nums">
+                    <p className={`text-[11px] flex items-center gap-1 tabular-nums ${darkEnv ? 'text-[#EDA062]' : 'text-[#A4524C]'}`}>
                       <CalendarClock className="w-3.5 h-3.5" />
                       {dateUnlocked
                         ? `Available since ${ltr.openDateISO}`
@@ -482,20 +493,28 @@ export const UnsentLettersView: React.FC<UnsentLettersViewProps> = ({
                   )}
                 </div>
 
-                <div className="relative z-10 mt-5 pt-3 pl-4 border-t border-[#633F34]/15 flex items-center justify-between gap-2">
+                <div
+                  className={`relative z-10 mt-5 pt-3 pl-4 border-t flex items-center justify-between gap-2 ${
+                    darkEnv ? 'border-[#FBF4EC]/18' : 'border-[#633F34]/15'
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => handleOpenLetter(ltr)}
                     className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap ${
                       dateUnlocked
-                        ? 'bg-[#5B0435] text-[#FBF4EC] hover:bg-[#49032B]'
-                        : 'bg-[#FBF4EC]/85 text-[#633F34] border border-[#633F34]/20'
+                        ? darkEnv
+                          ? 'bg-[#EDA062] text-[#3D211B] hover:bg-[#E0AE7F]'
+                          : 'bg-[#5B0435] text-[#FBF4EC] hover:bg-[#49032B]'
+                        : darkEnv
+                          ? 'bg-black/25 text-[#FBF4EC] border border-[#FBF4EC]/25'
+                          : 'bg-[#FBF4EC]/85 text-[#633F34] border border-[#633F34]/20'
                     }`}
                   >
                     {dateUnlocked ? (
-                      <MailOpen className="w-3.5 h-3.5 text-[#EDA062]" />
+                      <MailOpen className={`w-3.5 h-3.5 ${darkEnv ? 'text-[#5B0435]' : 'text-[#EDA062]'}`} />
                     ) : (
-                      <Lock className="w-3.5 h-3.5 text-[#A4524C]" />
+                      <Lock className={`w-3.5 h-3.5 ${darkEnv ? 'text-[#EDA062]' : 'text-[#A4524C]'}`} />
                     )}
                     <span>
                       {!dateUnlocked
@@ -511,7 +530,11 @@ export const UnsentLettersView: React.FC<UnsentLettersViewProps> = ({
                       <button
                         type="button"
                         onClick={() => openComposeModal(ltr)}
-                        className="p-1.5 rounded-lg hover:bg-[#633F34]/10 text-[#633F34] cursor-pointer"
+                        className={`p-1.5 rounded-lg cursor-pointer ${
+                          darkEnv
+                            ? 'hover:bg-white/10 text-[#F3E2CE]'
+                            : 'hover:bg-[#633F34]/10 text-[#633F34]'
+                        }`}
                         title="Edit letter"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
@@ -519,7 +542,11 @@ export const UnsentLettersView: React.FC<UnsentLettersViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleDelete(ltr.id)}
-                        className="p-1.5 rounded-lg hover:bg-[#633F34]/10 text-[#A4524C] cursor-pointer"
+                        className={`p-1.5 rounded-lg cursor-pointer ${
+                          darkEnv
+                            ? 'hover:bg-white/10 text-[#EDA062]'
+                            : 'hover:bg-[#633F34]/10 text-[#A4524C]'
+                        }`}
                         title="Delete letter"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -763,66 +790,116 @@ export const UnsentLettersView: React.FC<UnsentLettersViewProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 text-xs pt-1">
-              <div className="flex items-center gap-1.5">
-                <span className="font-medium text-[#5B0435]">Envelope:</span>
-                {ENVELOPE_COLORS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setEnvelopeColor(c)}
-                    style={{ backgroundColor: c }}
-                    className={`w-5 h-5 rounded-full border cursor-pointer ${
-                      envelopeColor === c ? 'ring-2 ring-[#5B0435]' : 'border-black/15'
-                    }`}
-                  />
-                ))}
+            <div className="space-y-2.5 text-xs pt-1">
+              <div>
+                <span className="font-medium text-[#5B0435] block mb-1.5">Envelope Color</span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {ENVELOPE_COLORS.map((swatch) => (
+                    <button
+                      key={swatch.value}
+                      type="button"
+                      title={swatch.label}
+                      onClick={() => setEnvelopeColor(swatch.value)}
+                      style={{ backgroundColor: swatch.value }}
+                      className={`w-6 h-6 rounded-full border cursor-pointer transition-transform ${
+                        envelopeColor === swatch.value
+                          ? 'ring-2 ring-[#5B0435] scale-110 border-[#EDA062]'
+                          : 'border-black/15 hover:scale-105'
+                      }`}
+                    />
+                  ))}
+                </div>
               </div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-medium text-[#5B0435]">Wax Seal:</span>
-                {SEAL_COLORS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setSealColor(c)}
-                    style={{ backgroundColor: c }}
-                    className={`w-5 h-5 rounded-full border cursor-pointer ${
-                      sealColor === c ? 'ring-2 ring-[#EDA062]' : 'border-black/15'
-                    }`}
-                  />
-                ))}
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-medium text-[#5B0435]">Ribbon:</span>
-                {RIBBON_COLORS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setRibbonColor(c)}
-                    style={{ backgroundColor: c }}
-                    className={`w-5 h-5 rounded-full border cursor-pointer ${
-                      ribbonColor === c ? 'ring-2 ring-[#5B0435]' : 'border-black/15'
-                    }`}
-                  />
-                ))}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <span className="font-medium text-[#5B0435] block mb-1.5">Wax Seal</span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {SEAL_COLORS.map((swatch) => (
+                      <button
+                        key={swatch.value}
+                        type="button"
+                        title={swatch.label}
+                        onClick={() => setSealColor(swatch.value)}
+                        style={{ backgroundColor: swatch.value }}
+                        className={`w-6 h-6 rounded-full border cursor-pointer transition-transform ${
+                          sealColor === swatch.value
+                            ? 'ring-2 ring-[#EDA062] scale-110 border-[#5B0435]'
+                            : 'border-black/15 hover:scale-105'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <span className="font-medium text-[#5B0435] block mb-1.5">Ribbon Accent</span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {RIBBON_COLORS.map((swatch) => (
+                      <button
+                        key={swatch.value}
+                        type="button"
+                        title={swatch.label}
+                        onClick={() => setRibbonColor(swatch.value)}
+                        style={{ backgroundColor: swatch.value }}
+                        className={`w-6 h-6 rounded-full border cursor-pointer transition-transform ${
+                          ribbonColor === swatch.value
+                            ? 'ring-2 ring-[#5B0435] scale-110 border-[#EDA062]'
+                            : 'border-black/15 hover:scale-105'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EEDCC5] text-[#5B0435] font-medium cursor-pointer">
-                <ImagePlus className="w-4 h-4 text-[#A4524C]" />
-                <span>Attach Photos ({photos.length}/4)</span>
-                <input type="file" accept="image/*" multiple onChange={handlePhotoUpload} className="hidden" />
-              </label>
+            <div className="space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EEDCC5] text-[#5B0435] font-medium cursor-pointer">
+                  <ImagePlus className="w-4 h-4 text-[#A4524C]" />
+                  <span>Attach Photos ({photos.length}/4)</span>
+                  <input type="file" accept="image/*" multiple onChange={handlePhotoUpload} className="hidden" />
+                </label>
 
-              <label className="inline-flex items-center gap-2 text-[#5B0435] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={sealed}
-                  onChange={(e) => setSealed(e.target.checked)}
-                />
-                <span>Keep envelope sealed until opened</span>
-              </label>
+                <label className="inline-flex items-center gap-2 text-[#5B0435] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={sealed}
+                    onChange={(e) => setSealed(e.target.checked)}
+                  />
+                  <span>Keep envelope sealed until opened</span>
+                </label>
+              </div>
+
+              {photos.length > 0 && (
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {photos.map((src, idx) => (
+                    <div key={idx} className="relative w-14 h-14 rounded-lg overflow-hidden border border-[#633F34]/20 shrink-0">
+                      <img src={src} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => setPhotos((prev) => prev.filter((_, i) => i !== idx))}
+                        className="absolute top-0.5 right-0.5 bg-[#5B0435]/85 text-white rounded-full p-0.5 cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <AestheticPhotoPicker
+                selected={photos}
+                onSelect={(src) =>
+                  setPhotos((prev) =>
+                    prev.includes(src)
+                      ? prev.filter((p) => p !== src)
+                      : [...prev, src].slice(0, 4)
+                  )
+                }
+                buttonLabel="Choose Aesthetic Picture"
+                gridCols={4}
+                maxHeightClass="max-h-44"
+              />
             </div>
 
             <div className="flex justify-end gap-2 pt-3 border-t border-[#633F34]/15">

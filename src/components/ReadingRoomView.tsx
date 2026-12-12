@@ -31,6 +31,8 @@ import {
   BrassBookendRight,
   ShelfBotanicalVase,
   ShelfCandleAndSpectacles,
+  ShelfFramedBotanical,
+  ShelfHorizontalBookStack,
   ShelfHourglass,
   ShelfTeacupStack,
 } from './ShelfDecorProps';
@@ -221,22 +223,51 @@ export const ReadingRoomView: React.FC<ReadingRoomViewProps> = ({
     return (
       <section
         key={shelfStatus}
-        className={`rounded-2xl border border-[#633F34]/22 overflow-hidden shadow-[0_14px_32px_-12px_rgba(61,33,27,0.25)] ${meta.alcoveBg}`}
+        className="bookcase-cabinet rounded-2xl overflow-hidden border border-[#2D1712]/80 relative"
       >
-        {/* Brass & Walnut Shelf Nameplate Header */}
-        <div className="px-5 sm:px-7 py-4 border-b border-[#633F34]/15 flex flex-wrap items-center justify-between gap-3 bg-[#FBF4EC]/55">
-          <div className="flex items-center gap-3.5">
-            <div className="px-3 py-1 rounded bg-[#633F34] border border-[#EDA062]/60 shadow-xs">
-              <span className="font-serif-display text-xs tracking-wide text-[#FBF4EC]">
+        {/* Architectural Carved Crown Molding & Articulated Brass Picture Light Header */}
+        <div className="relative bookcase-timber-trim px-5 sm:px-7 pt-4 pb-4.5 border-b border-[#1E0D0A]/85 flex flex-wrap items-center justify-between gap-3">
+          {/* Carved top cornice bevel */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-b from-[#FFF3DF]/38 to-transparent pointer-events-none"
+          />
+          {/* Subtle Carved Dentil Crown Molding Trim along lower cornice edge */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-[5px] opacity-35 pointer-events-none"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(90deg, #1E0D0A 0px, #1E0D0A 6px, transparent 6px, transparent 13px)',
+            }}
+          />
+
+          <div className="flex items-center gap-3.5 relative z-10">
+            <div className="px-3 py-1 rounded bg-[#2B1510]/90 border border-[#EDA062]/70 shadow-[inset_0_1px_0_rgba(255,244,226,0.22),0_2px_6px_rgba(14,5,3,0.45)]">
+              <span className="font-serif-display text-xs tracking-wide text-[#EDA062]">
                 {shelfBooks.length} {shelfBooks.length === 1 ? 'Volume' : 'Volumes'}
               </span>
             </div>
             <div>
-              <h2 className="font-serif-display text-xl sm:text-2xl font-semibold text-[#5B0435]">
+              <h2 className="font-serif-display text-xl sm:text-2xl font-semibold text-[#FBF4EC] drop-shadow-[0_1px_2px_rgba(18,8,6,0.7)]">
                 {displayTitle}
               </h2>
-              <p className="text-xs text-[#633F34]">{displaySubtitle}</p>
+              <p className="text-xs text-[#E0AE7F]">{displaySubtitle}</p>
             </div>
+          </div>
+
+          {/* Centered Articulated Brass Library Sconce Fixture */}
+          <div
+            aria-hidden="true"
+            className="hidden md:flex flex-col items-center absolute left-1/2 -bottom-[15px] -translate-x-1/2 z-20 pointer-events-none"
+          >
+            {/* Brass Wall Rosette & Neck */}
+            <span className="w-5 h-2 rounded-t-sm bg-gradient-to-b from-[#E0AE7F] to-[#633F34] border border-[#2C140F]/50 shadow-xs" />
+            <span className="w-2 h-2.5 bg-gradient-to-r from-[#633F34] via-[#EDA062] to-[#633F34]" />
+            {/* Curved Picture Light Shade Hood */}
+            <span className="w-28 h-4 rounded-b-full bg-gradient-to-b from-[#EDA062] via-[#C67C46] to-[#633F34] border border-[#FFF2DC]/40 shadow-[0_8px_22px_rgba(237,160,98,0.58)] flex items-end justify-center pb-[1px]">
+              <span className="w-20 h-[2px] rounded-full bg-[#FFF4DF]/80" />
+            </span>
           </div>
 
           <button
@@ -244,99 +275,198 @@ export const ReadingRoomView: React.FC<ReadingRoomViewProps> = ({
             onClick={() =>
               setAddModalState({ open: true, defaultStatus: shelfStatus, editingBook: null })
             }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FBF4EC] border border-[#633F34]/25 text-xs font-medium text-[#5B0435] hover:border-[#5B0435] transition-colors cursor-pointer"
+            className="relative z-10 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#FBF4EC] border border-[#EDA062]/60 text-xs font-medium text-[#5B0435] hover:bg-[#F3E2CE] transition-colors shadow-xs cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5 text-[#A4524C]" />
             <span>Add to Shelf</span>
           </button>
         </div>
 
-        {/* Physical Wooden Shelves */}
-        {shelfBooks.length === 0 ? (
-          <div className="relative shelf-alcove-shadow pt-10">
-            <div className="px-6 pb-4 flex items-end justify-center gap-6 min-h-[150px]">
-              <ShelfCandleAndSpectacles />
-              <div className="text-center max-w-xs pb-3">
-                <p className="font-handwritten text-2xl text-[#633F34]">
-                  An empty wooden shelf waiting for a story.
-                </p>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setAddModalState({ open: true, defaultStatus: shelfStatus, editingBook: null })
-                  }
-                  className="mt-1.5 text-xs font-medium text-[#5B0435] underline cursor-pointer"
-                >
-                  Place a book here
-                </button>
-              </div>
-              <ShelfBotanicalVase />
-            </div>
-            <div className={`h-6 w-full ${meta.plankClass}`} />
+        {/* Bookcase Interior Framed by Fluted Architectural Timber Pilasters */}
+        <div className="flex items-stretch">
+          {/* Left Fluted Pilaster Column */}
+          <div
+            aria-hidden="true"
+            className="hidden sm:flex flex-col justify-between w-4 md:w-6 shrink-0 bookcase-timber-trim border-r border-[#1F0E0B]/75 shadow-[inset_-3px_0_6px_rgba(16,7,5,0.45)] relative overflow-hidden"
+          >
+            <span className="h-3 w-full bg-gradient-to-b from-[#8A5A4A]/45 to-transparent border-b border-[#1E0D0A]/55" />
+            <span
+              className="flex-1 w-full opacity-40"
+              style={{
+                backgroundImage:
+                  'repeating-linear-gradient(90deg, transparent 0px, transparent 3px, rgba(22,10,7,0.65) 3px, rgba(22,10,7,0.65) 5px, rgba(255,235,205,0.14) 5px, rgba(255,235,205,0.14) 6px)',
+              }}
+            />
+            <span className="h-3 w-full bg-gradient-to-t from-[#8A5A4A]/40 to-transparent border-t border-[#1E0D0A]/55" />
           </div>
-        ) : (
-          <div className="divide-y divide-[#633F34]/12">
-            {rows.map((rowBooks, rowIdx) => (
-              <div key={`${shelfStatus}-row-${rowIdx}`} className="relative shelf-alcove-shadow pt-10">
-                {/* Books + Decorative Library Props resting directly on the plank */}
-                <div className="px-5 sm:px-8 flex items-end gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar min-h-[248px]">
-                  <BrassBookendLeft />
 
-                  {rowBooks.map((book, bIdx) => {
-                    const shouldLean =
-                      rowBooks.length >= 3 && bIdx === rowBooks.length - 1 && (rowIdx + decorVariant) % 2 === 0;
-                    const showMidDecor = bIdx === 3 && rowBooks.length > 5;
-
-                    return (
-                      <React.Fragment key={book.id}>
-                        <BookSpine
-                          book={book}
-                          isFeatured={book.id === bookOfTheMonthId}
-                          tiltDeg={shouldLean ? -2.2 : 0}
-                          onClick={() => setOpenedBookId(book.id)}
-                        />
-                        {showMidDecor && (
-                          <div className="px-2 flex items-end shrink-0">
-                            {(decorVariant + rowIdx) % 3 === 0 ? (
-                              <ShelfTeacupStack />
-                            ) : (decorVariant + rowIdx) % 3 === 1 ? (
-                              <ShelfBotanicalVase />
-                            ) : (
-                              <ShelfHourglass />
-                            )}
-                          </div>
-                        )}
-                      </React.Fragment>
-                    );
-                  })}
-
-                  <BrassBookendRight />
-
-                  {/* Right side shelf curiosity prop when row has breathing room */}
-                  <div className="ml-auto pl-4 flex items-end gap-3 shrink-0">
-                    {decorVariant % 4 === 0 && <ShelfBotanicalVase />}
-                    {decorVariant % 4 === 1 && <ShelfCandleAndSpectacles />}
-                    {decorVariant % 4 === 2 && <ShelfTeacupStack />}
-                    {decorVariant % 4 === 3 && <ShelfHourglass />}
+          {/* Recessed Wood-Paneled Interior Shelf Stack */}
+          <div className="flex-1 min-w-0">
+            {shelfBooks.length === 0 ? (
+              <div className="relative shelf-alcove-shadow pt-10">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(ellipse_at_top,rgba(237,160,98,0.24),transparent_72%)]"
+                />
+                <div className="px-6 pb-4 flex items-end justify-center gap-6 min-h-[164px] relative z-10">
+                  <ShelfCandleAndSpectacles />
+                  <div className="text-center max-w-xs pb-4">
+                    <p className="font-handwritten text-2xl text-[#F3E2CE]">
+                      An empty wooden shelf waiting for a story.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAddModalState({ open: true, defaultStatus: shelfStatus, editingBook: null })
+                      }
+                      className="mt-1.5 text-xs font-medium text-[#EDA062] hover:text-[#FBF4EC] underline cursor-pointer"
+                    >
+                      Place a book here
+                    </button>
+                  </div>
+                  <div className="hidden sm:flex items-end gap-4">
+                    <ShelfHorizontalBookStack />
+                    <ShelfFramedBotanical />
                   </div>
                 </div>
-
-                {/* Solid Wooden Shelf Plank + Cast Shadow + Brass Brackets */}
-                <div className={`relative h-6 w-full ${meta.plankClass}`}>
-                  <span
-                    aria-hidden="true"
-                    className="hidden sm:block absolute left-10 -bottom-2.5 w-4 h-2.5 rounded-b-sm bg-[#8C6226] shadow-xs"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="hidden sm:block absolute right-10 -bottom-2.5 w-4 h-2.5 rounded-b-sm bg-[#8C6226] shadow-xs"
-                  />
-                </div>
-                <div className="h-3 bg-gradient-to-b from-[#3D211B]/12 to-transparent pointer-events-none" />
+                <div className="h-[6px] w-full shelf-ledge-top" />
+                <div className={`h-6 w-full ${meta.plankClass}`} />
               </div>
-            ))}
+            ) : (
+              <div>
+                {rows.map((rowBooks, rowIdx) => (
+                  <div key={`${shelfStatus}-row-${rowIdx}`} className="relative shelf-alcove-shadow pt-11">
+                    {/* Warm overhead brass sconce light cone */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-[radial-gradient(ellipse_at_top,rgba(237,160,98,0.24),transparent_72%)]"
+                    />
+
+                    {/* Subtle recessed walnut wood wainscot panel outline on backboard */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-5 top-4 bottom-8 border border-[#FFF2DF]/[0.05] rounded-sm shadow-[inset_0_0_24px_rgba(18,8,5,0.22)]"
+                    />
+
+                    {/* Books + Decorative Library Props resting directly on the plank */}
+                    <div className="relative z-10 px-5 sm:px-8 flex items-end gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar min-h-[252px]">
+                      <BrassBookendLeft />
+
+                      {rowBooks.map((book, bIdx) => {
+                        const shouldLean =
+                          rowBooks.length >= 3 && bIdx === rowBooks.length - 1 && (rowIdx + decorVariant) % 2 === 0;
+                        const showMidDecor = bIdx === 3 && rowBooks.length > 5;
+                        const depthShift = bIdx % 3 === 1 ? -1 : bIdx % 4 === 2 ? 1 : 0;
+
+                        return (
+                          <React.Fragment key={book.id}>
+                            <BookSpine
+                              book={book}
+                              isFeatured={book.id === bookOfTheMonthId}
+                              tiltDeg={shouldLean ? -2.2 : 0}
+                              depthOffsetPx={depthShift}
+                              onClick={() => setOpenedBookId(book.id)}
+                            />
+                            {showMidDecor && (
+                              <div className="px-2 flex items-end shrink-0">
+                                {(decorVariant + rowIdx) % 4 === 0 ? (
+                                  <ShelfTeacupStack />
+                                ) : (decorVariant + rowIdx) % 4 === 1 ? (
+                                  <ShelfBotanicalVase />
+                                ) : (decorVariant + rowIdx) % 4 === 2 ? (
+                                  <ShelfHorizontalBookStack />
+                                ) : (
+                                  <ShelfHourglass />
+                                )}
+                              </div>
+                            )}
+                          </React.Fragment>
+                        );
+                      })}
+
+                      <BrassBookendRight />
+
+                      {/* Right side shelf curiosity vignette when row has breathing room */}
+                      <div className="ml-auto pl-4 flex items-end gap-3.5 shrink-0">
+                        {decorVariant % 4 === 0 && (
+                          <>
+                            <ShelfHorizontalBookStack />
+                            <ShelfBotanicalVase />
+                          </>
+                        )}
+                        {decorVariant % 4 === 1 && (
+                          <>
+                            <ShelfCandleAndSpectacles />
+                            <ShelfFramedBotanical />
+                          </>
+                        )}
+                        {decorVariant % 4 === 2 && (
+                          <>
+                            <ShelfTeacupStack />
+                            <ShelfFramedBotanical />
+                          </>
+                        )}
+                        {decorVariant % 4 === 3 && (
+                          <>
+                            <ShelfHourglass />
+                            <ShelfHorizontalBookStack />
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Shelf Top Resting Ledge Rim + Book Contact Shadow */}
+                    <div className="relative h-[6px] w-full shelf-ledge-top">
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-4 top-0 h-[3px] bg-gradient-to-b from-[#160805]/60 to-transparent pointer-events-none"
+                      />
+                    </div>
+
+                    {/* Solid Wooden Shelf Plank + Cast Shadow + Carved Corbel Brackets */}
+                    <div className={`relative h-6 w-full ${meta.plankClass}`}>
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 top-0 h-[1.5px] bg-[#FFF2DF]/22 pointer-events-none"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="hidden sm:block absolute left-8 -bottom-3 w-5 h-3 rounded-b-md bg-gradient-to-b from-[#633F34] to-[#2C1610] border-x border-b border-[#EDA062]/35 shadow-md"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="hidden sm:block absolute right-8 -bottom-3 w-5 h-3 rounded-b-md bg-gradient-to-b from-[#633F34] to-[#2C1610] border-x border-b border-[#EDA062]/35 shadow-md"
+                      />
+                    </div>
+                    <div className="h-4 bg-gradient-to-b from-[#1C0C08]/45 to-transparent pointer-events-none" />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-        )}
+
+          {/* Right Fluted Pilaster Column */}
+          <div
+            aria-hidden="true"
+            className="hidden sm:flex flex-col justify-between w-4 md:w-6 shrink-0 bookcase-timber-trim border-l border-[#1F0E0B]/75 shadow-[inset_3px_0_6px_rgba(16,7,5,0.45)] relative overflow-hidden"
+          >
+            <span className="h-3 w-full bg-gradient-to-b from-[#8A5A4A]/45 to-transparent border-b border-[#1E0D0A]/55" />
+            <span
+              className="flex-1 w-full opacity-40"
+              style={{
+                backgroundImage:
+                  'repeating-linear-gradient(90deg, transparent 0px, transparent 3px, rgba(22,10,7,0.65) 3px, rgba(22,10,7,0.65) 5px, rgba(255,235,205,0.14) 5px, rgba(255,235,205,0.14) 6px)',
+              }}
+            />
+            <span className="h-3 w-full bg-gradient-to-t from-[#8A5A4A]/40 to-transparent border-t border-[#1E0D0A]/55" />
+          </div>
+        </div>
+
+        {/* Solid Base Plinth Molding */}
+        <div
+          aria-hidden="true"
+          className="h-4 bookcase-timber-trim border-t border-[#24110D]/85 shadow-[inset_0_2px_3px_rgba(255,240,218,0.18)]"
+        />
       </section>
     );
   };
@@ -392,8 +522,14 @@ export const ReadingRoomView: React.FC<ReadingRoomViewProps> = ({
 
       <div className="max-w-[1320px] mx-auto px-4 sm:px-7 pt-6 sm:pt-8 space-y-6">
         {/* Reading Room Architectural Header + Book of the Month Pedestal */}
-        <header className="stationery-card rounded-2xl p-5 sm:p-7 border border-[#633F34]/22">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <header className="relative rounded-2xl p-1.5 sm:p-2 bookcase-timber-trim border border-[#2D1712]/70 shadow-[0_18px_40px_-14px_rgba(38,18,12,0.45)]">
+          <div className="relative stationery-card rounded-xl p-5 sm:p-7 border border-[#633F34]/22 overflow-hidden">
+            {/* Corner Brass Bookplate Trim Brackets */}
+            <span aria-hidden="true" className="pointer-events-none absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-[#EDA062]/65 rounded-tl-xs" />
+            <span aria-hidden="true" className="pointer-events-none absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-[#EDA062]/65 rounded-tr-xs" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-[#EDA062]/65 rounded-bl-xs" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-[#EDA062]/65 rounded-br-xs" />
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
               <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-[#A4524C] font-semibold">
                 <Library className="w-3.5 h-3.5" />
@@ -486,17 +622,34 @@ export const ReadingRoomView: React.FC<ReadingRoomViewProps> = ({
               </div>
             </div>
 
-            {/* Book of the Month Pedestal Display */}
+            {/* Book of the Month Tabletop Wooden & Brass Display Easel */}
             {bookOfTheMonth && (
-              <div className="bg-[#F3E2CE]/80 border border-[#633F34]/22 rounded-xl p-4 flex items-center gap-4 lg:max-w-md shrink-0 shadow-xs">
-                <button
-                  type="button"
-                  onClick={() => setOpenedBookId(bookOfTheMonth.id)}
-                  className="shrink-0 cursor-pointer hover:scale-[1.03] transition-transform"
-                  aria-label={`Open Book of the Month: ${bookOfTheMonth.title}`}
-                >
-                  <BookFrontCoverArt book={bookOfTheMonth} size="sm" />
-                </button>
+              <div className="bg-[#EFE0CC]/85 border border-[#633F34]/28 rounded-xl p-4 pb-5 flex items-center gap-5 lg:max-w-md shrink-0 shadow-[0_10px_24px_-10px_rgba(45,22,16,0.3)]">
+                <div className="relative flex flex-col items-center shrink-0 pt-1">
+                  {/* Wooden A-Frame Easel Back Rest */}
+                  <div
+                    aria-hidden="true"
+                    className="w-16 h-5 -mb-3 rounded-t-md bg-gradient-to-b from-[#74473A] to-[#4A2B22] border border-[#2C140F]/50 shadow-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setOpenedBookId(bookOfTheMonth.id)}
+                    className="relative z-10 shrink-0 cursor-pointer hover:-translate-y-1 hover:scale-[1.03] transition-transform"
+                    aria-label={`Open Book of the Month: ${bookOfTheMonth.title}`}
+                  >
+                    <BookFrontCoverArt book={bookOfTheMonth} size="sm" />
+                  </button>
+                  {/* Solid Brass & Walnut Easel Display Lip */}
+                  <div
+                    aria-hidden="true"
+                    className="relative z-20 -mt-1 w-[108px] h-2.5 rounded-sm bg-gradient-to-b from-[#EDA062] via-[#C67C46] to-[#633F34] border border-[#633F34]/45 shadow-[0_4px_8px_rgba(32,14,10,0.4)]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="w-[100px] h-2 rounded-b-sm bg-gradient-to-b from-[#5D382D] to-[#3B2019] shadow-sm"
+                  />
+                </div>
+
                 <div className="min-w-0 space-y-1.5">
                   <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#A4524C]">
                     <Award className="w-3.5 h-3.5 text-[#EDA062]" />
@@ -518,6 +671,7 @@ export const ReadingRoomView: React.FC<ReadingRoomViewProps> = ({
                 </div>
               </div>
             )}
+          </div>
           </div>
         </header>
 

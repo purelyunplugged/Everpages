@@ -17,7 +17,7 @@ export const MOODBOARD_THEMES: MoodboardThemeTemplate[] = [
     subtitle: 'Sunbaked terracotta, lemon groves, linen & sea salt',
     canvasBgColor: '#F5E4CF',
     paperTexture: 'linen',
-    paletteSwatches: ['#EDA062', '#D97B48', '#5E88A6', '#F6DFB1', '#633F34'],
+    paletteSwatches: ['#EDA062', '#D97B48', '#A4524C', '#E0AE7F', '#633F34'],
     createElements: () => [
       {
         id: 'mbe-it-1',
@@ -69,8 +69,8 @@ export const MOODBOARD_THEMES: MoodboardThemeTemplate[] = [
         rotation: 5,
         zIndex: 4,
         opacity: 1,
-        color: '#5E88A6',
-        label: 'Coastal Noon',
+        color: '#A4524C',
+        label: 'Warm Siena Clay',
       },
       {
         id: 'mbe-it-5',
@@ -107,7 +107,7 @@ export const MOODBOARD_THEMES: MoodboardThemeTemplate[] = [
     subtitle: 'Chamomile steam, woollen blankets & window glass',
     canvasBgColor: '#E8DFD5',
     paperTexture: 'cotton',
-    paletteSwatches: ['#633F34', '#A4524C', '#C4B3A4', '#EEDCC5', '#4F6550'],
+    paletteSwatches: ['#633F34', '#A4524C', '#E0AE7F', '#EEDCC5', '#5B0435'],
     createElements: () => [
       {
         id: 'mbe-rs-1',
@@ -171,7 +171,7 @@ export const MOODBOARD_THEMES: MoodboardThemeTemplate[] = [
     subtitle: 'Pressed meadow blooms, grass stains & Sunday kitchens',
     canvasBgColor: '#F3E5D0',
     paperTexture: 'vintage',
-    paletteSwatches: ['#B9C6AE', '#F2E3A9', '#E8C9C8', '#A4524C', '#806B5B'],
+    paletteSwatches: ['#E0AE7F', '#EDA062', '#F3E2CE', '#A4524C', '#633F34'],
     createElements: () => [
       {
         id: 'mbe-cn-1',
@@ -235,7 +235,7 @@ export const MOODBOARD_THEMES: MoodboardThemeTemplate[] = [
     subtitle: 'Candlelight crimson, pine boughs & wax-sealed parcels',
     canvasBgColor: '#EDE0D2',
     paperTexture: 'parchment',
-    paletteSwatches: ['#5B0435', '#A4524C', '#EDA062', '#3F5943', '#FBF4EC'],
+    paletteSwatches: ['#5B0435', '#A4524C', '#EDA062', '#633F34', '#FBF4EC'],
     createElements: () => [
       {
         id: 'mbe-xh-1',
@@ -260,8 +260,8 @@ export const MOODBOARD_THEMES: MoodboardThemeTemplate[] = [
         rotation: 3,
         zIndex: 3,
         opacity: 1,
-        color: '#3F5943',
-        label: 'Winter Pine',
+        color: '#633F34',
+        label: 'Hearth Timber',
       },
       {
         id: 'mbe-xh-3',
@@ -286,7 +286,7 @@ export const MOODBOARD_THEMES: MoodboardThemeTemplate[] = [
     subtitle: 'Honey light, pressed stems & long shadows',
     canvasBgColor: '#F6E7CF',
     paperTexture: 'watercolor',
-    paletteSwatches: ['#EDA062', '#E0AE7F', '#F2E3A9', '#A4524C', '#633F34'],
+    paletteSwatches: ['#EDA062', '#E0AE7F', '#E8C9AA', '#A4524C', '#633F34'],
     createElements: () => [
       {
         id: 'mbe-ga-1',
@@ -338,7 +338,7 @@ export const MOODBOARD_THEMES: MoodboardThemeTemplate[] = [
     subtitle: 'Deep plum night sky, brass stars & quiet confessions',
     canvasBgColor: '#24111B',
     paperTexture: 'dark',
-    paletteSwatches: ['#24111B', '#5B0435', '#EDA062', '#D8CDE8', '#FBF4EC'],
+    paletteSwatches: ['#24111B', '#5B0435', '#EDA062', '#E0AE7F', '#FBF4EC'],
     createElements: () => [
       {
         id: 'mbe-mm-1',
@@ -456,7 +456,7 @@ export function createSeedOpenWhenNotes(): OpenWhenEnvelope[] {
         'A birthday toast waiting in parchment until your next trip around the sun.',
       photos: [],
       envelopeStyle: 'crimson-ribbon',
-      envelopeColor: '#F2DCDA',
+      envelopeColor: '#F3DFCE',
       sealColor: '#5B0435',
       unlockDateISO: '2027-05-19',
       privacy: 'private',
